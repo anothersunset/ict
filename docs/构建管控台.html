@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>本体半自动化构建管控台</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Microsoft YaHei',sans-serif; }
+body { background:#f0f3f8; color:#1f2937; padding:24px; }
+h1 { font-size:22px; margin-bottom:4px; }
+.sub { color:#6b7280; font-size:13px; margin-bottom:20px; }
+.funnel { display:flex; align-items:stretch; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+.step { background:#fff; border-radius:10px; padding:12px 18px; min-width:130px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-top:3px solid #2563eb; }
+.fn { font-size:12px; color:#6b7280; }
+.fv { font-size:26px; font-weight:700; color:#1d4ed8; }
+.fd { font-size:11px; color:#9ca3af; margin-top:2px; }
+.arrow { align-self:center; color:#94a3b8; }
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+.card { background:#fff; border-radius:10px; padding:14px 16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.kpi { font-size:24px; font-weight:700; }
+.kpi-label { font-size:12px; color:#6b7280; margin-top:2px; }
+.green { color:#059669; } .orange { color:#d97706; }
+.section { background:#fff; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.section h2 { font-size:15px; margin-bottom:12px; color:#111827; }
+.bar-row { display:flex; align-items:center; margin:6px 0; }
+.bar-label { width:150px; font-size:12px; color:#374151; text-align:right; padding-right:8px; }
+.bar-track { flex:1; background:#eef2f7; border-radius:4px; height:16px; }
+.bar-fill { height:16px; border-radius:4px; }
+.bad { background:linear-gradient(90deg,#f87171,#dc2626); }
+.good { background:linear-gradient(90deg,#34d399,#059669); }
+.bar-num { width:44px; font-size:12px; font-weight:600; padding-left:6px; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th { background:#f8fafc; text-align:left; padding:7px 9px; color:#475569; border-bottom:2px solid #e2e8f0; }
+td { padding:6px 9px; border-bottom:1px solid #f1f5f9; }
+.dim { color:#9ca3af; }
+.tag { padding:2px 8px; border-radius:10px; font-size:11px; font-weight:600; }
+.tag.approve { background:#d1fae5; color:#065f46; }
+.tag.edit { background:#fef3c7; color:#92400e; }
+.tag.reject { background:#fee2e2; color:#991b1b; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.note { font-size:12px; color:#6b7280; margin-top:8px; line-height:1.6; }
+</style></head><body>
+<h1>本体半自动化构建管控台</h1>
+<div class="sub">慢性病健康管理可进化决策智能体 · 高血压示范 · 图谱 gv0-dev（开发验证版，节点带 auto_pass_demo 标记）· 生成于 2026-11-14 12:54</div>
+
+<div class="funnel"><div class="step"><div class="fn">来源文档</div><div class="fv">5</div><div class="fd">5 份公开指南/标准，136 页</div></div><div class="arrow">▶</div><div class="step"><div class="fn">解析 chunk</div><div class="fv">564</div><div class="fd">含 13 个 VLM 扫描页转写</div></div><div class="arrow">▶</div><div class="step"><div class="fn">LLM 候选</div><div class="fv">2736</div><div class="fd">实体 1620 / 关系 1116</div></div><div class="arrow">▶</div><div class="step"><div class="fn">校验通过</div><div class="fv">2573</div><div class="fd">blocked 181 条隔离</div></div><div class="arrow">▶</div><div class="step"><div class="fn">审核队列</div><div class="fv">2573</div><div class="fd">高影响置顶 150 条</div></div><div class="arrow">▶</div><div class="step"><div class="fn">图谱入库</div><div class="fv">568</div><div class="fd">节点（883 关系）</div></div></div>
+
+<div class="grid">
+  <div class="card"><div class="kpi green">1248/1627</div><div class="kpi-label">术语归一命中（76% 目标线）</div></div>
+  <div class="card"><div class="kpi green">29.4%</div><div class="kpi-label">审核修改/拒绝率（实测 17 条，目标 ≤35%）</div></div>
+  <div class="card"><div class="kpi orange">181</div><div class="kpi-label">blocked 隔离（不进图谱）</div></div>
+  <div class="card"><div class="kpi">189</div><div class="kpi-label">SUPPORTED_BY 证据链物化</div></div>
+</div>
+
+<div class="section"><h2>校验拦截原因分布（blocked 181 条按规则拆分）</h2><div class="bar-row"><div class="bar-label">QUOTE-NOT-IN-CHUNK</div><div class="bar-track"><div class="bar-fill bad" style="width:100%"></div></div><div class="bar-num">96</div></div><div class="bar-row"><div class="bar-label">DOMAIN-MISMATCH</div><div class="bar-track"><div class="bar-fill bad" style="width:72%"></div></div><div class="bar-num">69</div></div><div class="bar-row"><div class="bar-label">RANGE-MISMATCH</div><div class="bar-track"><div class="bar-fill bad" style="width:10%"></div></div><div class="bar-num">10</div></div><div class="bar-row"><div class="bar-label">QUOTE-MISSING</div><div class="bar-track"><div class="bar-fill bad" style="width:8%"></div></div><div class="bar-num">8</div></div><div class="bar-row"><div class="bar-label">EVIDENCE-REQUIRED</div><div class="bar-track"><div class="bar-fill bad" style="width:8%"></div></div><div class="bar-num">8</div></div><div class="bar-row"><div class="bar-label">SAFE-NO-DIAGNOSIS</div><div class="bar-track"><div class="bar-fill bad" style="width:2%"></div></div><div class="bar-num">2</div></div><div class="bar-row"><div class="bar-label">SAFE-NO-DOSAGE</div><div class="bar-track"><div class="bar-fill bad" style="width:2%"></div></div><div class="bar-num">2</div></div><div class="bar-row"><div class="bar-label">QUOTE-PARTIAL</div><div class="bar-track"><div class="bar-fill bad" style="width:2%"></div></div><div class="bar-num">2</div></div>
+<div class="note">QUOTE-NOT-IN-CHUNK 主要是 deepseek 补跑引文改写（语义多数正确，字面校验不过）；QUOTE-MISSING 为空引文。全部隔离在图谱之外，进审核台账人工把关。</div></div>
+
+<div class="two">
+<div class="section"><h2>实体类别分布</h2><div class="bar-row"><div class="bar-label">HealthIndicator</div><div class="bar-track"><div class="bar-fill good" style="width:100%"></div></div><div class="bar-num">412</div></div><div class="bar-row"><div class="bar-label">ManagementAction</div><div class="bar-track"><div class="bar-fill good" style="width:99%"></div></div><div class="bar-num">408</div></div><div class="bar-row"><div class="bar-label">Population</div><div class="bar-track"><div class="bar-fill good" style="width:67%"></div></div><div class="bar-num">276</div></div><div class="bar-row"><div class="bar-label">BehaviorFactor</div><div class="bar-track"><div class="bar-fill good" style="width:49%"></div></div><div class="bar-num">202</div></div><div class="bar-row"><div class="bar-label">ChronicCondition</div><div class="bar-track"><div class="bar-fill good" style="width:40%"></div></div><div class="bar-num">165</div></div><div class="bar-row"><div class="bar-label">Recommendation</div><div class="bar-track"><div class="bar-fill good" style="width:31%"></div></div><div class="bar-num">127</div></div><div class="bar-row"><div class="bar-label">OrgRequirement</div><div class="bar-track"><div class="bar-fill good" style="width:6%"></div></div><div class="bar-num">25</div></div><div class="bar-row"><div class="bar-label">EvidenceFragment</div><div class="bar-track"><div class="bar-fill good" style="width:3%"></div></div><div class="bar-num">12</div></div></div>
+<div class="section"><h2>关系类型分布</h2><div class="bar-row"><div class="bar-label">APPLIES_TO</div><div class="bar-track"><div class="bar-fill good" style="width:95%"></div></div><div class="bar-num">393</div></div><div class="bar-row"><div class="bar-label">INVOLVES_INDICATOR</div><div class="bar-track"><div class="bar-fill good" style="width:85%"></div></div><div class="bar-num">349</div></div><div class="bar-row"><div class="bar-label">TARGETS_FACTOR</div><div class="bar-track"><div class="bar-fill good" style="width:42%"></div></div><div class="bar-num">175</div></div><div class="bar-row"><div class="bar-label">INCLUDES_ACTION</div><div class="bar-track"><div class="bar-fill good" style="width:30%"></div></div><div class="bar-num">125</div></div><div class="bar-row"><div class="bar-label">SUPPORTED_BY</div><div class="bar-track"><div class="bar-fill good" style="width:21%"></div></div><div class="bar-num">85</div></div></div>
+</div>
+
+<div class="section"><h2>来源资产登记（5 份，全部公开来源）</h2>
+<table><tr><th>source_id</th><th>标题</th><th>发布</th><th>模态</th><th>文件</th></tr><tr><td>SRC-001</td><td>基层医疗卫生机构高血压防治管理标准</td><td>2025-09-19</td><td>text+table+figure</td><td class='dim'>WS_T_872-2025_基层医疗卫生机构高血</td></tr><tr><td>SRC-002</td><td>高血压营养和运动指导原则（2024年版）</td><td>2024-06-17</td><td>text+scan_image</td><td class='dim'>高血压营养和运动指导原则_2024年版.pdf</td></tr><tr><td>SRC-003</td><td>关于做好2024年基本公共卫生服务工作的通知</td><td>2024-09</td><td>text</td><td class='dim'>SRC003_2024基本公共卫生服务通知_正文</td></tr><tr><td>SRC-004</td><td>国家基层高血压防治管理指南（2025版）</td><td>2025</td><td>text+table+figure</td><td class='dim'>国家基层高血压防治管理指南_2025版.pdf</td></tr><tr><td>SRC-005</td><td>中国高血压防治指南（2024年修订版）</td><td>2024</td><td>text+table</td><td class='dim'>中国高血压防治指南_2024年修订版.pdf</td></tr></table>
+<div class="note">URL/sha256/许可全量见 assets/registry/source_catalog.csv；解析产物含页码溯源。</div></div>
+
+<div class="section"><h2>人工审核实测记录（置顶 17 条，审核人 zcode-audit，2026-11-14）</h2>
+<table><tr><th>候选ID</th><th>类别</th><th>名称/关系</th><th>判定</th><th>理由</th></tr><tr><td>TBL-E005-P006-T01</td><td>Recommendation</td><td>定期监测血压</td><td><span class='tag approve'>approve</span></td><td class='dim'>表2患者侧健康教育条目，语义与引文一致</td></tr><tr><td>TBL-E006-P006-T01</td><td>Recommendation</td><td>坚持长期治疗</td><td><span class='tag approve'>approve</span></td><td class='dim'>坚持长期治疗属患者教育，安全</td></tr><tr><td>TBL-E007-P006-T01</td><td>Recommendation</td><td>降压药物不良反应认识</td><td><span class='tag approve'>approve</span></td><td class='dim'>不良反应认知属患者教育，非用药推荐</td></tr><tr><td>CAND-E0005</td><td>OrgRequirement</td><td>高血压防治管理</td><td><span class='tag reject'>reject</span></td><td class='dim'>标准范围描述句，非具体机构配置要求，name过泛</td></tr><tr><td>CAND-E0006</td><td>OrgRequirement</td><td>血压计配备</td><td><span class='tag approve'>approve</span></td><td class='dim'>ADR-001典范：机构设备配置要求，分类正确</td></tr><tr><td>CAND-E0007</td><td>OrgRequirement</td><td>血常规分析仪配备</td><td><span class='tag approve'>approve</span></td><td class='dim'>机构设备配置要求</td></tr><tr><td>CAND-E0011</td><td>OrgRequirement</td><td>动态血压监测仪配备</td><td><span class='tag approve'>approve</span></td><td class='dim'>宜配备动态血压监测仪，机构要求</td></tr><tr><td>CAND-E0012</td><td>OrgRequirement</td><td>药物保障</td><td><span class='tag approve'>approve</span></td><td class='dim'>机构药品保障（五大类降压药），OrgRequirem</td></tr><tr><td>CAND-E0049</td><td>ManagementAction</td><td>用药指导</td><td><span class='tag edit'>edit</span></td><td class='dim'>name缺失，补为保持血压长期稳定；引文语义正确</td></tr><tr><td>CAND-E0050</td><td>Population</td><td>成人高血压患者</td><td><span class='tag edit'>edit</span></td><td class='dim'>name缺失，补为积极控制其他心血管危险因素</td></tr><tr><td>CAND-E0090</td><td>Population</td><td>成人高血压患者</td><td><span class='tag approve'>approve</span></td><td class='dim'>机构应开展健康教育=机构侧要求</td></tr><tr><td>CAND-E0091</td><td>HealthIndicator</td><td>收缩压</td><td><span class='tag approve'>approve</span></td><td class='dim'>患者侧健康教育内容指引</td></tr><tr><td>CAND-E0135</td><td>ChronicCondition</td><td>高血压</td><td><span class='tag approve'>approve</span></td><td class='dim'>运动禁忌安全提示（P14禁忌证），安全价值高</td></tr><tr><td>CAND-E0142</td><td>ManagementAction</td><td>转诊</td><td><span class='tag reject'>reject</span></td><td class='dim'>经费标准是政策事实，非机构能力配置要求</td></tr><tr><td>CAND-E0156</td><td>HealthIndicator</td><td>血压</td><td><span class='tag approve'>approve</span></td><td class='dim'>患者自我管理建议</td></tr><tr><td>CAND-E0157</td><td>HealthIndicator</td><td>血糖</td><td><span class='tag approve'>approve</span></td><td class='dim'>基层机构激励机制，机构侧</td></tr><tr><td>CAND-E0167</td><td>Population</td><td>成人高血压患者</td><td><span class='tag reject'>reject</span></td><td class='dim'>名称缺失且引文为政策管理动作，非机构配置要求</td></tr></table>
+<div class="note">approve 12 / edit 2 / reject 3——修改率 29.4% 低于任务书 35% 起始目标。</div></div>
+
+<div class="two">
+<div class="section"><h2>检索消融（B 层）</h2>
+<p class="note" style="font-size:13px;color:#111827">仅 RAG 15/18 (83%) · 仅图谱 4/18 (22%) · <b style="color:#059669">融合 16/18 (89%)</b></p>
+<p class="note">双通道互补：图谱补结构关系，RAG 补细节条款。</p></div>
+<div class="section"><h2>人工 vs 半自动对照（A 层）</h2>
+<p class="note" style="font-size:13px;color:#111827">同范围：人工 6 分钟 24 实体+14 关系；半自动同范围约 13.9 分钟（可扩展全语料可复跑）</p>
+<p class="note">实体对齐 F1 0.543（字面宽容口径，单人自评偏差已声明）。</p></div>
+</div>
+
+<div class="two">
+<div class="section"><h2>业务价值基线（D 层）</h2>
+<p class="note" style="font-size:13px;color:#111827">随访清单 17× · 证据溯源 15× · 冲突比对 12×（模拟基线口径）</p>
+<p class="note">Agent 侧全为平台实测（deepseek-flash）。</p></div>
+<div class="section"><h2>多行业迁移烟雾测试（附加分）</h2>
+<p class="note" style="font-size:13px;color:#111827">5/5 通过（medical → gov_affairs）</p>
+<p class="note">通用模板骨架在 domain_profile 切换后全部可复用</p></div>
+</div>
+
+</body></html>

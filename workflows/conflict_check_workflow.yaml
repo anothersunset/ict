@@ -1,0 +1,33 @@
+# Workflow：conflict_check（跨文档冲突核对，UC-05）· 1.0.0
+# 特点：双源并行检索 + 冲突检测不合并（任务书 8.1"新旧标准冲突时不自动合并"）
+workflow: conflict_check
+display: 跨文档冲突核对编排链
+version: 1.0.0
+domain_profile: medical
+max_retry_rounds: 1
+steps:
+  - id: c1_dual_source
+    mode: parallel_group
+    branches:
+      - id: c1a_source_a
+        skill: guideline_evidence_search
+        type: local_rag
+        params: { keywords: ["钠盐", "限盐", "盐"] }
+      - id: c1b_source_b
+        skill: guideline_evidence_search
+        type: local_rag
+        params: { keywords: ["替代盐", "钾盐", "钠摄入"] }
+  - id: c2_conflict_detect
+    skill: evidence_consistency_check
+    mode: sequential
+    type: llm_cross_check
+    depends: [c1_dual_source]
+    desc: 判定一致/口径差异/真冲突；口径差异（定性 vs 定量）并列呈现
+  - id: c3_version_annotate
+    mode: sequential
+    type: llm_structured
+    desc: 每条结论附来源版本（WS/T 872-2025 vs 营养指导原则 2024）
+    retry: 1
+  - id: c4_human_gate
+    mode: human_confirm
+    desc: 冲突结论标注"待专业复核"，不静默合并

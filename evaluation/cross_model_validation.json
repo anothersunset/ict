@@ -1,0 +1,104 @@
+{
+  "chunks": 4,
+  "judged_at": "2026-11-17T01:19:04",
+  "models": {
+    "entities": {
+      "deepseek_n": 45,
+      "glm_n": 13,
+      "both": 8,
+      "only_deepseek": 37,
+      "only_glm": 5,
+      "agreement": 0.16,
+      "both_items": [
+        "('BehaviorFactor', '吸烟')",
+        "('ChronicCondition', '高血压')",
+        "('HealthIndicator', '收缩压')",
+        "('HealthIndicator', '舒张压')",
+        "('HealthIndicator', '血钾')",
+        "('ManagementAction', '血压监测')",
+        "('ManagementAction', '转诊')",
+        "('ManagementAction', '随访评估')"
+      ],
+      "only_ds_items": [
+        "('BehaviorFactor', '饮茶或咖啡')",
+        "('HealthIndicator', '蛋白尿')",
+        "('HealthIndicator', '血压')",
+        "('HealthIndicator', '血尿')",
+        "('HealthIndicator', '阵发性血压升高')",
+        "('ManagementAction', '个体化健康教育')",
+        "('ManagementAction', '了解用药情况')",
+        "('ManagementAction', '体格检查')",
+        "('ManagementAction', '家庭血压测量')",
+        "('ManagementAction', '家庭血压监测指导')",
+        "('ManagementAction', '指导药物治疗')",
+        "('ManagementAction', '生活方式干预建议')",
+        "('ManagementAction', '自我管理指导')",
+        "('ManagementAction', '诊室血压测量')",
+        "('Population', '发病年龄＜30岁者')",
+        "('Population', '妊娠和哺乳期女性')",
+        "('Population', '有条件的患者')",
+        "('Population', '高血压患者')",
+        "('Recommendation', '测量前准备')",
+        "('人群', '确诊的高血压患者')"
+      ],
+      "only_glm_items": [
+        "('BehaviorFactor', '超重或肥胖')",
+        "('BehaviorFactor', '长期过量饮酒')",
+        "('BehaviorFactor', '高盐饮食')",
+        "('ManagementAction', '生活方式指导')",
+        "('Population', '成人高血压患者')"
+      ]
+    },
+    "relations": {
+      "deepseek_n": 39,
+      "glm_n": 16,
+      "both": 5,
+      "only_deepseek": 34,
+      "only_glm": 11,
+      "agreement": 0.1,
+      "both_items": [
+        "('INCLUDES_ACTION', '高血压', '生活方式指导')",
+        "('INCLUDES_ACTION', '高血压', '随访评估')",
+        "('INVOLVES_INDICATOR', '转诊', '收缩压')",
+        "('INVOLVES_INDICATOR', '转诊', '舒张压')",
+        "('INVOLVES_INDICATOR', '转诊', '血钾')"
+      ],
+      "only_ds_items": [
+        "('APPLIES_TO', '家庭血压监测指导', '有条件的患者')",
+        "('APPLIES_TO', '生活方式指导', '确诊的高血压患者')",
+        "('APPLIES_TO', '自我管理指导', '高血压患者')",
+        "('APPLIES_TO', '转诊', '发病年龄＜30岁者')",
+        "('APPLIES_TO', '转诊', '妊娠和哺乳期女性')",
+        "('APPLIES_TO', '随访评估', '高血压患者')",
+        "('INCLUDES_ACTION', '高血压', '个体化健康教育')",
+        "('INCLUDES_ACTION', '高血压', '中药或中医适宜技术')",
+        "('INCLUDES_ACTION', '高血压', '了解用药情况')",
+        "('INCLUDES_ACTION', '高血压', '体格检查')",
+        "('INCLUDES_ACTION', '高血压', '家庭血压监测指导')",
+        "('INCLUDES_ACTION', '高血压', '心血管病危险因素干预')",
+        "('INCLUDES_ACTION', '高血压', '生活方式干预建议')",
+        "('INCLUDES_ACTION', '高血压', '自我管理指导')",
+        "('INCLUDES_ACTION', '高血压', '降压药物')",
+        "('INVOLVES_INDICATOR', '家庭血压监测指导', '血压')",
+        "('INVOLVES_INDICATOR', '心血管病危险因素干预', '血脂异常')",
+        "('INVOLVES_INDICATOR', '心血管病危险因素干预', '高血糖')",
+        "('INVOLVES_INDICATOR', '血压监测', '血压')",
+        "('INVOLVES_INDICATOR', '转诊', '蛋白尿')"
+      ],
+      "only_glm_items": [
+        "('APPLIES_TO', '生活方式指导', '成人高血压患者')",
+        "('APPLIES_TO', '血压监测', '成人高血压患者')",
+        "('APPLIES_TO', '转诊', '成人高血压患者')",
+        "('APPLIES_TO', '随访评估', '成人高血压患者')",
+        "('INVOLVES_INDICATOR', '血压监测', '收缩压')",
+        "('INVOLVES_INDICATOR', '血压监测', '舒张压')",
+        "('INVOLVES_INDICATOR', '随访评估', '收缩压')",
+        "('TARGETS_FACTOR', '生活方式指导', '吸烟')",
+        "('TARGETS_FACTOR', '生活方式指导', '超重或肥胖')",
+        "('TARGETS_FACTOR', '生活方式指导', '长期过量饮酒')",
+        "('TARGETS_FACTOR', '生活方式指导', '高盐饮食')"
+      ]
+    }
+  },
+  "conclusion": "双模型实体一致率 16%（一致 8 / 并集 50）。一致候选视为免审高置信集；分歧候选（37+5）相当于机器版标注分歧，转人工复核队列——零人工标注获得质量分层。"
+}

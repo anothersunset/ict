@@ -1,0 +1,46 @@
+{
+  "benchmark_at": "2026-11-14T20:32:23",
+  "graph_query_set": {
+    "n": 94,
+    "pass": 93,
+    "accuracy": 0.989,
+    "by_hop": {
+      "1跳": "79/79",
+      "2跳": "12/12"
+    },
+    "negative": "2/3",
+    "fails": [
+      {
+        "qid": "GQ-093",
+        "q": "图谱中关于\"糖尿病用药剂量\"的内容？",
+        "got_n": 7
+      }
+    ]
+  },
+  "rag_recall_set": {
+    "n": 32,
+    "recall@1": 0.531,
+    "recall@10": 0.938,
+    "recall@20": 0.969,
+    "out_of_20": 1,
+    "fails": [
+      {
+        "qid": "RA-022",
+        "gold": "HTN-GDL-2025-DOC-0004-P007-C037",
+        "pos": 999
+      }
+    ]
+  },
+  "mcp_success_rate": {
+    "total": 51,
+    "success": 50,
+    "rate": 0.98,
+    "errors": []
+  },
+  "targets_9_3": {
+    "graph_query": 0.9,
+    "evidence_trace": 0.95,
+    "mcp_rate": 0.98
+  },
+  "note": "RAG 为本地检索模拟口径；Agent 任务集/红队集走平台调试实测（另跑）"
+}

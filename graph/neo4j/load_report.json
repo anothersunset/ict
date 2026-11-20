@@ -1,0 +1,13 @@
+{
+  "graph_version": "gv0-dev",
+  "mode": "dev_demo_auto_pass（无人工审核条件的开发验证版）",
+  "n_pass_candidates": 2468,
+  "n_docs": 5,
+  "n_fragments": 178,
+  "n_entities": 384,
+  "n_relations": 883,
+  "n_supported_by_materialized": 189,
+  "n_rejected_this_batch": 0,
+  "n_nodes_total": 568,
+  "loaded_at": "2026-11-17T00:24:41"
+}

@@ -1,0 +1,22 @@
+<View className="root" style="maxWidth:720px; fontSize:14px; lineHeight:1.8">
+  <Header value="本体候选审核" style="fontSize:20px; fontWeight:bold; marginBottom:2px"/>
+  <Text name="meta" value="$meta" style="fontSize:16px; fontWeight:600; color:#1d4ed8; marginBottom:2px"/>
+  <Text name="meta2" value="$meta2" style="color:#6b7280; fontSize:12px; marginBottom:6px"/>
+  <Header value="① 引文（逐字）" style="fontSize:13px; color:#6b7280; marginTop:8px"/>
+  <Text name="quote" value="$quote" style="background:#fffbeb; border:1px solid #f59e0b; borderRadius:6px; padding:10px; color:#78350f"/>
+  <Header value="② 上下文（前文 / 后文）" style="fontSize:13px; color:#6b7280; marginTop:10px"/>
+  <Text name="ctx1" value="前：$context_before" style="background:#f8fafc; borderRadius:6px; padding:8px; color:#475569; fontSize:13px"/>
+  <Text name="ctx2" value="后：$context_after" style="background:#f8fafc; borderRadius:6px; padding:8px; color:#475569; fontSize:13px"/>
+  <Header value="③ 图谱查重" style="fontSize:13px; color:#6b7280; marginTop:10px"/>
+  <Text name="graph_dup" value="$graph_dup" style="background:#fef3c7; borderRadius:6px; padding:8px; color:#92400e"/>
+  <Header value="④ 属性" style="fontSize:13px; color:#6b7280; marginTop:10px"/>
+  <Text name="props" value="$props" style="color:#6b7280; fontSize:13px"/>
+  <Header value="⑤ 审核判定" style="fontSize:13px; color:#6b7280; marginTop:12px"/>
+  <Choices name="action" toName="meta" choice="single-radio" required="true">
+    <Choice value="approve">approve 通过</Choice>
+    <Choice value="edit">edit 修改后通过</Choice>
+    <Choice value="reject">reject 拒绝</Choice>
+    <Choice value="defer">defer 暂缓</Choice>
+  </Choices>
+  <TextArea name="note" toName="meta" placeholder="审核理由（reject/edit 必填）" maxRows="3"/>
+</View>

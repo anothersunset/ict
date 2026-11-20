@@ -1,0 +1,5 @@
+﻿question_id,q_type,bind_asset_id,gold_doc_id,gold_page,structure_question,cross_page,question_text,expected_answer,gold_evidence,scorer,score,error_type
+Q001,text_scan,IMG-005S-004,DOC-005S,4,待定,否,指南中关于袖带下缘应在的管理要求具体有哪些内容？（关键词：袖带下缘应在 肘窝上 约两横指）,,DOC-005S P4,,,
+Q012,table,IMG-004-004,DOC-004,4,待定,否,表格中高血压患者运对应的数值和单位分别是多少？（关键词：高血压患者运 动建议 运动类型）,,DOC-004 P4,,,
+Q026,flowchart,IMG-002-002,DOC-002,2,是,否,按照流程图，出现血压管理办公情况时下一步应进入哪个环节？（关键词：血压管理办公 室组织相关专 家制定本指南）,,DOC-002 P2,,,
+Q031,infographic,IMG-009-006,DOC-009,6,待定,否,图中列出的食养原则和建要点具体包括哪些内容？（关键词：食养原则和建 高血压治疗的 根本目标是降）,,DOC-009 P6,,,

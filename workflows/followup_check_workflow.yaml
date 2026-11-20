@@ -1,0 +1,38 @@
+# Workflow：followup_check（随访准备核对，UC-08 跨文档多跳）· 1.0.0
+workflow: followup_check
+display: 随访准备核对编排链
+version: 1.0.0
+domain_profile: medical
+max_retry_rounds: 2
+steps:
+  - id: f1_graph_multihop
+    skill: health_graph_retrieval
+    mode: sequential
+    type: mcp_search
+    params: { topic: "随访 指标 转诊", query_template_id: T2_multihop_from_condition, limit: 30 }
+  - id: f2_kb_verify
+    skill: guideline_evidence_search
+    mode: parallel_group
+    branches:
+      - id: f2a_standard
+        skill: guideline_evidence_search
+        type: local_rag
+        params: { keywords: ["随访", "WS/T 872"] }
+      - id: f2b_guideline
+        skill: guideline_evidence_search
+        type: local_rag
+        params: { keywords: ["国家基层高血压防治管理指南", "目标值"] }
+  - id: f3_evidence_check
+    skill: evidence_consistency_check
+    mode: sequential
+    type: llm_cross_check
+    depends: [f1_graph_multihop, f2_kb_verify]
+  - id: f4_checklist
+    skill: health_plan_draft
+    mode: sequential
+    type: llm_generate
+    depends: [f3_evidence_check]
+    desc: 输出随访资料清单+核对项（复用草案生成器，清单形态）
+  - id: f5_human_gate
+    mode: human_confirm
+    desc: 清单供随访使用，异常指标提示就医

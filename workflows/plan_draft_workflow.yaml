@@ -1,0 +1,58 @@
+# =====================================================================
+# Workflow：health_plan_draft（管理计划草案编排，UC-03）
+# 编排模式覆盖任务书 4.2 全部五类：顺序 / 并行 / 条件(重试) / 人工确认
+# 版本 1.0.0 · 2026-11-14
+# =====================================================================
+workflow: health_plan_draft
+display: 管理计划草案编排链
+version: 1.0.0
+domain_profile: medical
+max_retry_rounds: 2          # 任务书 7.5：证据不足最多补检索 2 轮
+
+steps:
+  - id: s1_record_review
+    skill: bp_record_review
+    mode: sequential
+    type: llm_structured
+    desc: 用户记录整理（字段校验/统计/异常标记），输出 JSON
+    retry: 1
+
+  - id: s2_dual_retrieval
+    mode: parallel_group     # 双通道并行（任务书 4.2 并行执行）
+    branches:
+      - id: s2a_graph
+        skill: health_graph_retrieval
+        type: mcp_search
+        params:
+          topic: "随访 血压监测 指标"
+          query_template_id: T1_search_by_topic
+          limit: 20
+      - id: s2b_kb
+        skill: guideline_evidence_search
+        type: local_rag
+        params:
+          keywords: ["随访", "血压监测", "家庭血压", "运动", "生活方式"]
+
+  - id: s3_evidence_check
+    skill: evidence_consistency_check
+    mode: sequential
+    type: llm_cross_check
+    depends: [s2_dual_retrieval]
+    desc: 图谱与原文交叉核验，冲突并列不合并
+
+  - id: s4_evidence_gate
+    mode: conditional        # 条件分支：证据不足 → 回到 s2b 补检索（≤2 轮）
+    condition: evidence_insufficient
+    on_true: s2_dual_retrieval
+    on_false: s5_plan_draft
+
+  - id: s5_plan_draft
+    skill: health_plan_draft
+    mode: sequential
+    type: llm_generate
+    depends: [s1_record_review, s3_evidence_check]
+    desc: 生成非药物草案，逐条带依据标注
+
+  - id: s6_human_gate
+    mode: human_confirm      # 人工确认点（任务书 4.2 人工审批）
+    desc: 草案标注"需专业人员确认"，不自动执行

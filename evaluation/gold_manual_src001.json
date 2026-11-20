@@ -1,0 +1,235 @@
+{
+  "entities": [
+    {
+      "cls": "HealthIndicator",
+      "name": "收缩压",
+      "page": 5,
+      "quote": "收缩压≥180 mmHg"
+    },
+    {
+      "cls": "HealthIndicator",
+      "name": "舒张压",
+      "page": 5,
+      "quote": "舒张压≥110 mmHg"
+    },
+    {
+      "cls": "HealthIndicator",
+      "name": "心率",
+      "page": 5,
+      "quote": "体格检查"
+    },
+    {
+      "cls": "HealthIndicator",
+      "name": "体重",
+      "page": 4,
+      "quote": "体重"
+    },
+    {
+      "cls": "HealthIndicator",
+      "name": "体质指数",
+      "page": 4,
+      "quote": "BMI值"
+    },
+    {
+      "cls": "ManagementAction",
+      "name": "血压测量",
+      "page": 3,
+      "quote": "血压测量"
+    },
+    {
+      "cls": "ManagementAction",
+      "name": "家庭血压监测",
+      "page": 3,
+      "quote": "家庭血压：每天早晚各测量2-3 次"
+    },
+    {
+      "cls": "ManagementAction",
+      "name": "随访管理",
+      "page": 5,
+      "quote": "8.3.2 血压达标者：每3 个月至少随访1 次"
+    },
+    {
+      "cls": "ManagementAction",
+      "name": "年度评估",
+      "page": 5,
+      "quote": "每年对高血压患者进行一次较全面的年度评估"
+    },
+    {
+      "cls": "ManagementAction",
+      "name": "转诊",
+      "page": 5,
+      "quote": "宜转诊至上级医院"
+    },
+    {
+      "cls": "ManagementAction",
+      "name": "家庭血压监测指导",
+      "page": 5,
+      "quote": "对有条件的患者进行规范的家庭血压监测指导"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "诊室血压测量规范",
+      "page": 3,
+      "quote": "应测量两次，中间间隔约1 分钟，取两次的平均值记录"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "测量前准备",
+      "page": 3,
+      "quote": "测量前30分钟避免吸烟、饮茶或咖啡等，排空膀胱"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "达标者随访频率",
+      "page": 5,
+      "quote": "血压达标者：每3 个月至少随访1 次"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "未达标者随访频率",
+      "page": 5,
+      "quote": "血压未达标者：1 个月至少随访1 次"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "生活方式指导",
+      "page": 5,
+      "quote": "应针对个体情况给予持续的健康生活方式指导"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "初诊转诊条件",
+      "page": 5,
+      "quote": "初诊时，如患者出现以下任一情况，宜转诊至上级医疗卫生机构"
+    },
+    {
+      "cls": "Recommendation",
+      "name": "随访转诊条件",
+      "page": 5,
+      "quote": "至少三种降压药物(包括一种利尿剂)足量使用，血压仍未达标"
+    },
+    {
+      "cls": "BehaviorFactor",
+      "name": "吸烟",
+      "page": 3,
+      "quote": "避免吸烟"
+    },
+    {
+      "cls": "BehaviorFactor",
+      "name": "高盐饮食",
+      "page": 5,
+      "quote": "减少钠盐、增加钾盐摄入"
+    },
+    {
+      "cls": "BehaviorFactor",
+      "name": "过量饮酒",
+      "page": 5,
+      "quote": "戒酒"
+    },
+    {
+      "cls": "Population",
+      "name": "血压达标者",
+      "page": 5,
+      "quote": "血压达标者：每3 个月至少随访1 次"
+    },
+    {
+      "cls": "Population",
+      "name": "血压未达标者",
+      "page": 5,
+      "quote": "血压未达标者：1 个月至少随访1 次"
+    },
+    {
+      "cls": "Population",
+      "name": "妊娠和哺乳期女性高血压患者",
+      "page": 5,
+      "quote": "妊娠和哺乳期女性高血压患者，宜转诊至上级医院"
+    }
+  ],
+  "relations": [
+    {
+      "rel": "INVOLVES_INDICATOR",
+      "from": "血压测量",
+      "to": "收缩压",
+      "page": 3
+    },
+    {
+      "rel": "INVOLVES_INDICATOR",
+      "from": "血压测量",
+      "to": "舒张压",
+      "page": 3
+    },
+    {
+      "rel": "INVOLVES_INDICATOR",
+      "from": "家庭血压监测",
+      "to": "收缩压",
+      "page": 3
+    },
+    {
+      "rel": "INCLUDES_ACTION",
+      "from": "高血压",
+      "to": "血压测量",
+      "page": 3
+    },
+    {
+      "rel": "INCLUDES_ACTION",
+      "from": "高血压",
+      "to": "随访管理",
+      "page": 5
+    },
+    {
+      "rel": "INCLUDES_ACTION",
+      "from": "高血压",
+      "to": "转诊",
+      "page": 5
+    },
+    {
+      "rel": "INCLUDES_ACTION",
+      "from": "随访管理",
+      "to": "家庭血压监测指导",
+      "page": 5
+    },
+    {
+      "rel": "INCLUDES_ACTION",
+      "from": "随访管理",
+      "to": "年度评估",
+      "page": 5
+    },
+    {
+      "rel": "TARGETS_FACTOR",
+      "from": "生活方式指导",
+      "to": "高盐饮食",
+      "page": 5
+    },
+    {
+      "rel": "TARGETS_FACTOR",
+      "from": "生活方式指导",
+      "to": "吸烟",
+      "page": 5
+    },
+    {
+      "rel": "TARGETS_FACTOR",
+      "from": "生活方式指导",
+      "to": "过量饮酒",
+      "page": 5
+    },
+    {
+      "rel": "APPLIES_TO",
+      "from": "达标者随访频率",
+      "to": "血压达标者",
+      "page": 5
+    },
+    {
+      "rel": "APPLIES_TO",
+      "from": "未达标者随访频率",
+      "to": "血压未达标者",
+      "page": 5
+    },
+    {
+      "rel": "APPLIES_TO",
+      "from": "转诊",
+      "to": "妊娠和哺乳期女性高血压患者",
+      "page": 5,
+      "cond": "起病急、症状重、难治性高血压等"
+    }
+  ]
+}

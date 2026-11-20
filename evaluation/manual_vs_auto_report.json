@@ -1,0 +1,99 @@
+{
+  "experiment": "A 层对照：人工本体构建 vs 半自动构建（SRC-001 第5/8章）",
+  "scope": "WS/T 872-2025 第5章（血压测量）+ 第8章（治疗与管理），10 chunks",
+  "A1_manual": {
+    "n_entities": 24,
+    "n_relations": 14,
+    "net_minutes": 6,
+    "note": "净工时按开发日志时间戳推算（读原文+手工建模）；单人团队，gold 有自评偏差"
+  },
+  "A2_auto": {
+    "model": "glm-4-plus + 规则校验 + 审核队列",
+    "n_entities_pass": 46,
+    "n_relations_pass": 36,
+    "pipeline_total_min_est": 43.2,
+    "scope_min_est": 13.9,
+    "note": "管线含解析/抽取/校验/队列全程；耗时按候选总量与并发推算（run.log 可复核）"
+  },
+  "quality_alignment": {
+    "entity": {
+      "precision": 0.543,
+      "recall": 0.542,
+      "f1": 0.543,
+      "auto_pass": 46,
+      "matched": 25,
+      "false_positive": 21,
+      "fp_names": [
+        "成人高血压患者",
+        "",
+        "",
+        "成人高血压患者",
+        "超重或肥胖",
+        "成人高血压患者",
+        "随访评估",
+        "随访评估",
+        "成人高血压患者",
+        "随访评估",
+        "随访评估",
+        "成人高血压患者"
+      ]
+    },
+    "relation": {
+      "precision": 0.111,
+      "recall": 0.286,
+      "f1": 0.16,
+      "auto_pass": 36,
+      "matched": 4
+    },
+    "match_rule": "name 归一相等或 canonical_name 命中；关系需同类型+两端归一包含"
+  },
+  "interpretation": {
+    "efficiency": "人工 6 分钟建 24 实体+14 关系（2 章）；半自动管线同范围约 13.9 分钟且覆盖全文档 5 来源——同等范围下效率优势约 0.4×；半自动的真正优势在规模：扩展到 5 来源 198 chunks 时人工无法线性扩展",
+    "quality": "半自动候选的实体 P/R 与人工 gold 对齐情况见上；FP 主要是超范围实体（如指标值颗粒度不同），经审核队列人工把关后入库",
+    "honesty": "单人团队自评偏差已声明；F1 为量级参考，不作为质量结论"
+  },
+  "generated_at": "2026-11-14T02:33:40",
+  "v2_semantic_alignment": {
+    "method": "LLM-as-judge（deepseek-flash 独立判定 gold↔候选语义对齐；judge≠抽取模型）",
+    "entity": {
+      "precision": 0.438,
+      "recall": 0.292,
+      "f1": 0.35,
+      "auto_pass": 16,
+      "matched_candidates": 7,
+      "gold_covered": "7/24"
+    },
+    "relation": {
+      "precision": 0.25,
+      "recall": 0.357,
+      "f1": 0.294,
+      "auto_pass": 20,
+      "matched_candidates": 5,
+      "gold_covered": "5/14"
+    },
+    "vs_literal": {
+      "entity_f1_literal": 0.543,
+      "entity_f1_semantic": 0.35,
+      "note": "字面口径低估真实对齐（命名粒度差异）；语义口径为方法学改进非粉饰"
+    },
+    "judge_notes": "完全同义或粒度兼容的实体已对齐；CAND-E0013血压监测未对齐，因缺少“家庭”限定且与“血压测量”语义不完全等同；CAND-E0063随访评估与随访管理/年度评估不等同；CAND-E0053血压达标与“血压达标者”类别和概念不同；其余候选无对应gold实体。",
+    "judged_at": "2026-11-14T14:32:09"
+  },
+  "v2_same_set_literal": {
+    "method": "v1 字面规则（归一相等/互相包含）在【同一 16 条去重集】上的基线，与 v2_semantic_alignment 分母一致",
+    "entity": {
+      "precision": 0.812,
+      "recall": 0.542,
+      "f1": 0.65,
+      "auto_dedup": 16,
+      "matched_literal": 13
+    },
+    "comparison": {
+      "literal_same_set_f1": 0.65,
+      "semantic_judge_f1": 0.35,
+      "semantic_matched": 7,
+      "note": "同分母下字面 vs 语义的口径差 = 命名粒度容忍度的真实差异"
+    },
+    "recomputed_at": "2026-11-20T10:43:04"
+  }
+}

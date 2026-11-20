@@ -1,0 +1,8 @@
+FROM graphrag-v3-api:latest
+WORKDIR /app
+COPY deployment/requirements_mcp.txt /app/requirements_mcp.txt
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r /app/requirements_mcp.txt
+COPY mcp_server/server.py /app/mcp_server/server.py
+ENV HTN_AGENT_ROOT=/app
+EXPOSE 8300
+CMD ["python", "mcp_server/server.py"]

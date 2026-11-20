@@ -1,0 +1,1 @@
+{"jsonrpc": "2.0", "id": 20, "method": "tools/call", "params": {"name": "search_scanned_image", "arguments": {"query": "成人高血压患者食养原则的五条要点", "top_k": 3}}}

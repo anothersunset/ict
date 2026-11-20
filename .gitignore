@@ -1,0 +1,43 @@
+# === 密钥与环境凭据（严禁入库） ===
+.env
+*.env
+.env.*
+deployment/.env
+deployment/nb_access_key.txt
+*secret*
+*credential*
+*.pem
+*.key
+
+# === Python 虚拟环境与缓存 ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+experiment_ingest/e3x_venv/
+
+# === 大体积模型、二进制与可重生成缓存 ===
+experiment_ingest/models/
+experiment_ingest/raster_volumes/
+experiment_ingest/split_volumes/
+experiment_ingest/infographic_raw/
+experiment_ingest/e3x_index/*.npz
+assets/raw/
+deployment/tessdata/
+deployment/*.traineddata
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.onnx
+
+# === 日志与临时文件 ===
+*.log
+*.bak
+*.bak-*
+_tmp_*
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

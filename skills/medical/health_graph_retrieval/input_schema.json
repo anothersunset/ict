@@ -1,0 +1,49 @@
+{
+  "skill": "health_graph_retrieval",
+  "version": "1.0.0",
+  "input": {
+    "type": "object",
+    "properties": {
+      "user_query": {
+        "type": "string",
+        "description": "用户任务描述"
+      },
+      "context": {
+        "type": "object",
+        "description": "会话上下文（已提供记录/已确认约束）"
+      }
+    },
+    "required": [
+      "user_query"
+    ]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object",
+        "description": "结构化结果"
+      },
+      "citations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "source_id": {},
+            "location": {},
+            "quote": {}
+          }
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "result"
+    ]
+  }
+}

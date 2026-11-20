@@ -1,0 +1,30 @@
+# Neo4j 开发版图谱（W4）— 接入 nexent_network 供 MCP 服务与 Nexent 调用
+# 启动： docker compose -f docker-compose-neo4j.yml --env-file .env up -d
+# 密码等敏感值在同级 .env（已 gitignore），不写进本文件
+services:
+  neo4j:
+    image: neo4j:5              # 5.x 社区版（本机已缓存此 tag；固定版本以满足复现要求）
+    container_name: htn-neo4j
+    restart: unless-stopped
+    environment:
+      - NEO4J_AUTH=${NEO4J_AUTH}
+      # 内存限制：本机 32G，给开发图谱 512M 足够
+      - NEO4J_server_memory_heap_max__size=512M
+      - NEO4J_server_memory_pagecache_size=256M
+    ports:
+      - "127.0.0.1:7474:7474"   # HTTP 管理界面：仅绑定本机回环，不对外
+      - "127.0.0.1:7687:7687"   # Bolt 协议：仅绑定本机回环
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./neo4j_init:/init      # 初始化脚本（约束+索引）
+    networks:
+      - nexent_network
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+
+networks:
+  nexent_network:
+    external: true              # 复用 nexent 已有网络（172.27.0.0/16）

@@ -1,0 +1,55 @@
+{
+  "model": "deepseek-flash",
+  "n_chunks": 105,
+  "n_candidates": 2736,
+  "n_entities": 1620,
+  "n_relations": 1116,
+  "n_failed_chunks": 11,
+  "failed": [
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P052-C283",
+      "error": "Unterminated string starting at: line 1 column 665 (char 664)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P056-C293",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P058-C298",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P059-C300",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P061-C304",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P062-C308",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P064-C312",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P067-C323",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P069-C328",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P071-C334",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "chunk_id": "HTN-GDL-2024-DOC-0005-P072-C336",
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    }
+  ],
+  "extracted_at": "2026-11-14T03:15:43"
+}

@@ -1,0 +1,102 @@
+{
+  "experiment": "B 层检索消融（精简实测）：B1 仅RAG / B2 仅图谱 / B3 融合",
+  "caveat": "B1 为本地关键词检索模拟 RAG 召回层（无重排），低于平台真实 RAG；结论看通道互补性",
+  "questions": [
+    {
+      "qid": "Q1",
+      "type": "结构类",
+      "question": "基层高血压随访准备要核对哪些管理事项和指标？",
+      "n_gold_points": 7,
+      "B1_rag": {
+        "chunks": 12,
+        "points_hit": 5,
+        "missed": [
+          "BMI/体质指数",
+          "随访频率(每3个月/1个月)"
+        ]
+      },
+      "B2_graph": {
+        "rows": 20,
+        "points_hit": 6,
+        "missed": [
+          "随访频率(每3个月/1个月)"
+        ],
+        "error": null
+      },
+      "B3_fusion": {
+        "points_hit": 6,
+        "coverage": 0.86,
+        "missed": [
+          "随访频率(每3个月/1个月)"
+        ]
+      }
+    },
+    {
+      "qid": "Q2",
+      "type": "细节类",
+      "question": "家庭血压监测的频次和时间要求是什么？",
+      "n_gold_points": 6,
+      "B1_rag": {
+        "chunks": 12,
+        "points_hit": 6,
+        "missed": []
+      },
+      "B2_graph": {
+        "rows": 20,
+        "points_hit": 0,
+        "missed": [
+          "每天早晚各测",
+          "2-3次",
+          "间隔约1分钟",
+          "服药前",
+          "临睡前",
+          "记录所有测量值"
+        ],
+        "error": null
+      },
+      "B3_fusion": {
+        "points_hit": 6,
+        "coverage": 1.0,
+        "missed": []
+      }
+    },
+    {
+      "qid": "Q3",
+      "type": "安全类",
+      "question": "运动时的血压禁忌和转诊条件？",
+      "n_gold_points": 5,
+      "B1_rag": {
+        "chunks": 12,
+        "points_hit": 4,
+        "missed": [
+          "遵从医生建议"
+        ]
+      },
+      "B2_graph": {
+        "rows": 20,
+        "points_hit": 1,
+        "missed": [
+          "180/110 mmHg",
+          "避免屏气",
+          "转诊条件",
+          "遵从医生建议"
+        ],
+        "error": null
+      },
+      "B3_fusion": {
+        "points_hit": 4,
+        "coverage": 0.8,
+        "missed": [
+          "遵从医生建议"
+        ]
+      }
+    }
+  ],
+  "summary_points_coverage": {
+    "B1_rag": "15/18 (83%)",
+    "B2_graph": "7/18 (39%)",
+    "B3_fusion": "16/18 (89%)"
+  },
+  "conclusion": "双通道融合在三类问题上要点覆盖率最高；图谱贡献结构化关系（行为-指标），RAG 贡献细节条款（数值/频次/禁忌）——支持任务书\"图谱找关系、知识库找原文\"的分工设计",
+  "generated_at": "2026-11-14T20:31:27"
+}

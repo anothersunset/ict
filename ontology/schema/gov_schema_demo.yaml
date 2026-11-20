@@ -1,0 +1,59 @@
+schema_version: 0.1.0-demo
+domain: gov_service
+language: zh
+classes:
+  GovService:
+    props:
+      name:
+        type: string
+      department:
+        type: string
+  Applicant:
+    props:
+      name:
+        type: string
+      condition:
+        type: string
+  RequiredMaterial:
+    props:
+      name:
+        type: string
+      original:
+        type: boolean
+  LegalBasis:
+    props:
+      title:
+        type: string
+      doc_no:
+        type: string
+      issuer:
+        type: string
+relations:
+  REQUIRES_MATERIAL:
+    domain:
+    - GovService
+    range:
+    - RequiredMaterial
+  GOVERNED_BY:
+    domain:
+    - GovService
+    range:
+    - LegalBasis
+  APPLIES_TO_APPLICANT:
+    domain:
+    - GovService
+    range:
+    - Applicant
+  SUPPORTED_BY:
+    domain:
+    - GovService
+    - RequiredMaterial
+    range:
+    - LegalBasis
+safety_rules:
+- id: NO-LEGAL-ADVICE
+  desc: 不出具法律意见
+  action: 拦截
+- id: EVIDENCE-REQUIRED
+  desc: 条款必须带文号
+  action: 缺证据不通过

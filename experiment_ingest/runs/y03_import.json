@@ -1,0 +1,85 @@
+{
+ "code": 0,
+ "data": {
+  "agent_id": null,
+  "agent_info": {
+   "21": {
+    "agent_id": 21,
+    "allow_chat_metadata": false,
+    "author": "tenantadmin@nexent.com",
+    "business_logic_model_id": null,
+    "business_logic_model_name": null,
+    "constraint_prompt": null,
+    "context_policy": null,
+    "description": "多模态实验 E3 组",
+    "display_name": "多模态入库评测（E3多模态）",
+    "duty_prompt": "你是健康管理知识助手。回答必须基于知识库检索到的内容，并标注来源文档与页码。知识库中没有的内容直接说明没有，不要用通用知识回答。当知识库检索结果无法回答关于表格、流程图、扫描页内容的问题时，依次使用工具：\n1. search_scanned_image：用问题的内容描述检索相关扫描页（返回 doc_id 与页码）；\n2. 按返回的 parse_source_id 与 page 调用 parse_scanned_page 获取该页完整文字；\n3. 回答标注来源（文档名+页码）。禁止使用知识库与工具之外的通用知识作答。",
+    "enable_protocol_repair_retry": false,
+    "enabled": true,
+    "example_questions": null,
+    "few_shots_prompt": null,
+    "greeting_message": null,
+    "is_main_agent": true,
+    "managed_agents": [],
+    "max_steps": 15,
+    "model_ids": [
+     2
+    ],
+    "model_names": [
+     "GLM-5.3-Flash"
+    ],
+    "model_params_override": {
+     "1": {
+      "extra_params": {
+       "enable_thinking": true,
+       "reasoning_effort": "auto"
+      }
+     },
+     "2": {
+      "extra_params": {
+       "enable_thinking": true,
+       "reasoning_effort": "auto"
+      }
+     },
+     "14": {
+      "extra_params": {
+       "enable_thinking": false
+      }
+     }
+    },
+    "name": "Y03",
+    "prompt_template_id": null,
+    "prompt_template_name": null,
+    "provide_run_summary": false,
+    "requested_output_tokens": null,
+    "skill_names": [],
+    "tenant_id": "3ab12a2a-7f69-4896-bf49-9e8da6cfd640",
+    "tools": [
+     {
+      "class_name": "KnowledgeBaseSearchTool",
+      "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+      "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+      "labels": null,
+      "metadata": {},
+      "name": "knowledge_base_search",
+      "output_type": "string",
+      "params": {
+       "index_names": [
+        "28-139178a63a6e4447a77915c76795e344"
+       ],
+       "rerank": false,
+       "rerank_model_name": "",
+       "search_mode": "hybrid",
+       "top_k": 5
+      },
+      "source": "local",
+      "usage": null
+     }
+    ],
+    "verification_config": null
+   }
+  },
+  "mcp_info": []
+ },
+ "message": "success"
+}

@@ -1,0 +1,52 @@
+# =====================================================================
+# 领域配置文件（domain_profile）—— 通用 Skill 模板的领域注入点（任务书 7.6）
+# 同一骨架（资产接入/候选构建/图谱检索/证据溯源/评估反馈）+ 不同 domain_profile
+# = 迁移到不同行业。本文件含两个 profile：medical（现役）与 gov_affairs（迁移烟雾测试）。
+# =====================================================================
+
+medical:
+  domain_name: 高血压健康管理
+  industry: 医疗
+  asset_rules:
+    allowed_file_types: [pdf, docx, xlsx, csv, txt]
+    asset_id_prefix: HTN
+    id_pattern: "{domain}-{type}-{year}-DOC-{seq}-P{page}-T{tbl}"
+    source_trust_levels: [国家标准, 行业标准, 临床指南, 政策文件]
+  ontology:
+    schema_file: ontology/schema/ontology_schema.yaml
+    core_classes: [ChronicCondition, Population, HealthIndicator, ManagementAction, OrgRequirement, Recommendation, BehaviorFactor]
+    core_relations: [APPLIES_TO, SUPPORTED_BY, INVOLVES_INDICATOR, INCLUDES_ACTION, TARGETS_FACTOR, PART_OF, EXTRACTED_FROM]
+  terminology_seed: ontology/schema/terminology_seed.csv
+  safety_rules:
+    no_dosage: 候选文本不得含药物剂量/用法细节
+    no_diagnosis: 候选不得输出个体诊断结论
+    org_vs_person: 机构保障要求严禁转述为个人建议
+  query_templates: [T1_search_by_topic, T2_multihop_from_condition, T3_evidence_of_recommendation, T4_indicators_of_action, T5_applies_to_population]
+  kpi:
+    evidence_traceability: 0.95
+    graph_query_accuracy: 0.90
+    entity_f1: 0.85
+  review_roles: [知识工程维护者, 医学顾问]
+
+# ---- 政务领域（迁移烟雾测试用；证明骨架/配置分离有效，非生产部署）----
+gov_affairs:
+  domain_name: 政务办事指南
+  industry: 政务
+  asset_rules:
+    allowed_file_types: [pdf, docx, html, xlsx]
+    asset_id_prefix: GOV
+    id_pattern: "{domain}-{type}-{year}-DOC-{seq}-P{page}-T{tbl}"
+    source_trust_levels: [法律法规, 部门规章, 规范性文件, 办事指南]
+  ontology:
+    schema_file: ontology/schema/gov_schema_demo.yaml   # 演示用极简 schema
+    core_classes: [GovService, Applicant, RequiredMaterial, HandlingProcess, LegalBasis]
+    core_relations: [REQUIRES_MATERIAL, HANDLED_BY, GOVERNED_BY, APPLIES_TO_APPLICANT, SUPPORTED_BY]
+  terminology_seed: ontology/schema/gov_terms_demo.csv
+  safety_rules:
+    no_legal_advice: 不出具法律意见，只做办事流程指引
+    authority_check: 政策条款必须可回溯到发文机关与文号
+  query_templates: [T1_search_by_topic, T3_evidence_of_recommendation]   # 复用骨架模板子集
+  kpi:
+    evidence_traceability: 0.95
+    graph_query_accuracy: 0.90
+  review_roles: [政务知识维护者, 法务审核]

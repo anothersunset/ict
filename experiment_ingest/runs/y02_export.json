@@ -1,0 +1,85 @@
+{
+ "code": 0,
+ "data": {
+  "agent_id": 21,
+  "agent_info": {
+   "21": {
+    "agent_id": 21,
+    "allow_chat_metadata": false,
+    "author": "tenantadmin@nexent.com",
+    "business_logic_model_id": null,
+    "business_logic_model_name": null,
+    "constraint_prompt": null,
+    "context_policy": null,
+    "description": "多模态实验",
+    "display_name": "多模态入库评测（转写）",
+    "duty_prompt": "你是健康管理知识助手。回答必须基于知识库检索到的内容，并标注来源文档与页码。知识库中没有的内容直接说明没有，不要用通用知识回答。",
+    "enable_protocol_repair_retry": false,
+    "enabled": true,
+    "example_questions": null,
+    "few_shots_prompt": null,
+    "greeting_message": null,
+    "is_main_agent": true,
+    "managed_agents": [],
+    "max_steps": 15,
+    "model_ids": [
+     2
+    ],
+    "model_names": [
+     "GLM-5.3-Flash"
+    ],
+    "model_params_override": {
+     "1": {
+      "extra_params": {
+       "enable_thinking": true,
+       "reasoning_effort": "auto"
+      }
+     },
+     "2": {
+      "extra_params": {
+       "enable_thinking": true,
+       "reasoning_effort": "auto"
+      }
+     },
+     "14": {
+      "extra_params": {
+       "enable_thinking": false
+      }
+     }
+    },
+    "name": "Y02",
+    "prompt_template_id": null,
+    "prompt_template_name": null,
+    "provide_run_summary": false,
+    "requested_output_tokens": null,
+    "skill_names": [],
+    "tenant_id": "3ab12a2a-7f69-4896-bf49-9e8da6cfd640",
+    "tools": [
+     {
+      "class_name": "KnowledgeBaseSearchTool",
+      "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+      "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+      "labels": null,
+      "metadata": {},
+      "name": "knowledge_base_search",
+      "output_type": "string",
+      "params": {
+       "index_names": [
+        "30-7df8baa940a7460388db98fa9fe1cbc5"
+       ],
+       "rerank": false,
+       "rerank_model_name": "",
+       "search_mode": "hybrid",
+       "top_k": 3
+      },
+      "source": "local",
+      "usage": null
+     }
+    ],
+    "verification_config": null
+   }
+  },
+  "mcp_info": []
+ },
+ "message": "success"
+}

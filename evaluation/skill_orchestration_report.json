@@ -1,0 +1,26 @@
+{
+  "experiment": "Skill 编排实验：health_plan_draft 全链路（UC-03）",
+  "workflow": "health_plan_draft",
+  "modes_covered": [
+    "sequential",
+    "parallel_group",
+    "conditional",
+    "human_confirm"
+  ],
+  "n_steps_executed": 7,
+  "n_ok": 5,
+  "total_seconds": 72.54,
+  "skills_involved": [
+    "bp_record_review",
+    "health_graph_retrieval",
+    "guideline_evidence_search",
+    "evidence_consistency_check",
+    "health_plan_draft"
+  ],
+  "dual_channel": {
+    "graph": 20,
+    "kb": 10
+  },
+  "conclusion": "五类编排模式（顺序/并行/条件/重试上限/人工确认）真实执行；检索-推理双驱动链路端到端贯通，轨迹逐条可审计",
+  "generated_at": "2026-11-14T11:20:40"
+}

@@ -1,0 +1,4 @@
+canonical_id,canonical_zh,canonical_en,class,aliases,unit,notes
+SVC-RESIDENCE,居住证办理,Residence permit application,GovService,居住证申领;办居住证,
+MAT-LEASE,租赁合同,Lease contract,RequiredMaterial,租房合同;房屋租赁协议,
+BAS-REGULATION,居住证暂行条例,Residence permit regulation,LegalBasis,国务院条例,,

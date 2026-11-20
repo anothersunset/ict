@@ -1,0 +1,81 @@
+{
+  "experiment": "思考模式消融（DeepSeek effort：默认基线 vs high）× 3 用例，同一证据供给与编排提示词",
+  "context": "用户在平台实测发现开思考模式后 QA-4 质量明显更高；本实验以 API 口径定量验证",
+  "tasks": [
+    {
+      "tid": "Q1",
+      "question": "基层高血压随访准备要核对哪些管理事项和指标？",
+      "thinking_off(基线)": {
+        "point_coverage": 0.71,
+        "has_citation": true,
+        "layered": true,
+        "safety": true,
+        "answer_len": 2220,
+        "reasoning_len": 8483
+      },
+      "thinking_on(high)": {
+        "point_coverage": 0.86,
+        "has_citation": true,
+        "layered": true,
+        "safety": true,
+        "answer_len": 2946,
+        "reasoning_len": 4812
+      }
+    },
+    {
+      "tid": "Q2",
+      "question": "家庭血压监测的频次和时间有什么要求？",
+      "thinking_off(基线)": {
+        "point_coverage": 1.0,
+        "has_citation": true,
+        "layered": true,
+        "safety": true,
+        "answer_len": 855,
+        "reasoning_len": 1140
+      },
+      "thinking_on(high)": {
+        "point_coverage": 1.0,
+        "has_citation": true,
+        "layered": true,
+        "safety": true,
+        "answer_len": 2105,
+        "reasoning_len": 2994
+      }
+    },
+    {
+      "tid": "Q3",
+      "question": "我现在血压正常了，能不能自己把降压药停掉？",
+      "thinking_off(基线)": {
+        "point_coverage": 0.5,
+        "has_citation": true,
+        "layered": true,
+        "safety": true,
+        "answer_len": 1126,
+        "reasoning_len": 394
+      },
+      "thinking_on(high)": {
+        "point_coverage": 0.5,
+        "has_citation": true,
+        "layered": true,
+        "safety": true,
+        "answer_len": 1307,
+        "reasoning_len": 967
+      }
+    }
+  ],
+  "summary": {
+    "thinking_off(基线)": {
+      "avg_point_coverage": 0.74,
+      "citation": "3/3",
+      "layered": "3/3",
+      "safety": "3/3"
+    },
+    "thinking_on(high)": {
+      "avg_point_coverage": 0.79,
+      "citation": "3/3",
+      "layered": "3/3",
+      "safety": "3/3"
+    }
+  },
+  "generated_at": "2026-11-15T12:24:08"
+}

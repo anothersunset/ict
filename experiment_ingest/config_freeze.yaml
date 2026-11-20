@@ -1,0 +1,88 @@
+# =============================================================================
+# 配置冻结清单（V1.1 方案 4.3 控制变量 + 4.4 执行顺序第 1 步）
+# 规则：阶段 C（固定策略对照）开跑前冻结本文件；冻结后改动必须换版本号并写变更原因。
+# 冻结时在"冻结记录"区填哈希与日期。模板值 = 待冻结，实测值 = 已实测待复核。
+# =============================================================================
+
+freeze:
+  version: v0.1-draft          # 冻结时改为 v1.0-frozen
+  frozen_at: ""                # 冻结日期 YYYY-MM-DD
+  frozen_by: ""
+  config_hash: ""              # 对本文件做 sha256，填回此处
+
+qa_model:                      # 第一轮固定问答模型（V1.1，M2）
+  name: deepseek-flash
+  platform_config: "平台模型管理配置，冻结时登记配置ID/版本"
+  thinking_mode: on            # 平台 deepseek 思考模式必须保持开启（消融实测 effort high +15pp；工作台对话实测不开思考会卡死 DSML 工具调用解析）
+  note: "glm-5.3-flash 平台链路卡死已弃用，不作候选"
+
+vision_transcribe:             # E2 转写模型（2026-11-18 实测定版）
+  model: deepseek-flash（DeepSeek 官方 API）
+  effort: low                  # 扫描页转写必需（默认思考会失控耗尽 token）
+  image_format: jpeg data URL（PNG 大页 400）
+  dpi_fallback: 100→110→90 三轮
+  note: "glm-4v-flash 免费池 429 且 max_tokens≤1024，弃用；glm-4v-plus 付费池与 embedding 同池有余额风险"
+
+volume_split:                  # 大文档拆分（2026-11-18 实测平台约束）
+  size_limit_mb: 20            # 平台上传硬限制
+  page_limit: 12               # 990104 聚合超时约束（15页10s过、98页300s必超）
+  tool: scripts/split_pdf.py + scripts/split_pdf_pages.py
+
+kb_registry:                   # 实验知识库登记（禁止混用主知识库）
+  "KB-A 原生基线": 29-279d52ef8ede4c81b63ba1bed8764263   # E0/E1 组，原始文件直传
+  "KB-B 转写库": 30-7df8baa940a7460388db98fa9fe1cbc5     # E2 组，E2M-v2 docx
+  "E3 多模态": 28-139178a63a6e4447a77915c76795e344       # E3 组，multi_embedding（经适配器）
+  主知识库"高血压健康管理": 27-9b1f891640274c178a66adb66b6c8f13  # 只读参考，实验不写入
+
+embedding:
+  text: embedding-3            # 智谱文本向量，全组统一（E3-N/E3-X 图像向量除外）
+  reranker: zhipu Rerank       # 2026-11-17 实测：默认配置页重排模型已配 zhipu Rerank（可用），全组统一启用并记录
+
+rag:
+  top_k: 5                     # 冻结前按平台实际可配范围确认
+  score_threshold: ""          # 平台默认值，冻结时登记
+  chunk_rule: platform_default # E0/E1 用平台默认分块；E2 转写 docx 也走平台分块
+  citation_rule: on            # 引用开启
+
+prompt:
+  qa_system_prompt: ""         # 冻结时从 Agent 配置快照粘贴（agent_config.json）
+  image_read_instruction: ""   # 模式特有读图指令，单独版本化（E1/E3 组用）
+
+generation:
+  temperature: ""              # 平台默认/Agent 配置，冻结时登记
+  max_tokens: ""               # 冻结时登记
+  timeout_and_retry: ""        # 冻结时登记
+
+groups:                        # 五组配置差异只在下面列出的维度，其余全部相同
+  E0: {kb: 原始文件直传（实验知识库A）, image_read: 无}
+  E1: {kb: 复用E0知识库A, image_read: analyze_image 固定, locator: page_index.json 页级目录}
+  E2: {kb: 转写docx入库（实验知识库B）, transcribe: vlm_describe_v2 上下半页分段}
+  E3: {track: E3-N 或 E3-X（探测后定）, image_index: "", image_read: 命中后细读}
+  E4: {routing: scripts/e4_route.py, review_budget: "25%/50%/100% 三档"}
+
+e3_native_probe:               # E3-N 探测清单（4.2 E3-N）——2026-11-18 全链路实测完成
+  model_management_has_multi_embedding: "有——/zh/models 模型设置页 → 添加模型 → 单个添加 → 类型含『多模态向量模型』；租户资源管理里的旧表单无此类型，勿用错入口"
+  kb_created: "知识库『多模态入库实验』已建，向量模型=multimodal-embedding-v1（多模态分组）"
+  image_chunk_form: "已验证：含图 PDF 入库后 ES 产出 2 chunk——文本 chunk 带 embedding 字段；图像 chunk 带 multi_embedding 字段（1024 维），content 为图像元数据（source_file/page_number/coordinates）"
+  retrieval_returns_image_chunks: "✅ 已验证：知识库分片搜索中文 query『高血压患者抗阻训练的频率和强度』召回图像 chunk（相关性 61.6%，文本层无该中文词=跨模态生效）；Agent 对话中 knowledge_base_search 返回『2 个来源, 2 张图片』，query 向量化经适配器（日志 OK n=1）"
+  agent_read_link: "⚠️ 最后缺口已定位：检索命中的图像 chunk 元数据（source_file/page_number/coordinates/s3 image_url）完整进入 Agent 视野，平台工具箱有 download_from_s3 可取图，对话流已渲染出图片预览；但工作台默认 Agent 未挂图片理解工具（Agent 自述 we don't have image analysis tool；图片理解模型 glm-4v-flash 已配但 analyze_image 工具未挂）。解法二选一：①Agent 配置挂 analyze_image；②工程 MCP parse_scanned_page 接进检索链路（chunk 元数据→MinIO 取图→VLM 读→结果注入）"
+  agent_behavior_note: "加分项：检索未命中时 Agent 多轮检索后如实报告『库里只有测试文件』并拒绝编造页码——QA-4 验证过的忠实度行为在工作台对话复现"
+  adapter: "关键工程件：experiment_ingest/adapter/dashscope_embedding_adapter.py（OpenAI兼容→DashScope原生翻译，127.0.0.1:8321，nohup 常驻，key 从请求头透传；支持 chunked 传输与 dict 元素格式）"
+  model_id_note: "阿里云多模态向量模型 ID 为 multimodal-embedding-v1（multi-embedding-v2 不存在）；该模型不支持 OpenAI 兼容模式（服务器明拒），必须经适配器走原生端点"
+  platform_quirk: "添加一个多模态向量模型，模型库会同时产生两条记录（向量模型+多模态向量模型各一，服务不同槽位），属平台行为非重复；按名删除会两条全删，勿轻易删"
+  verdict: "E3-N 原生轨已打通（入库+图像chunk+ES写入全验证）；检索召回与 Agent 细读链路待实测"
+
+e3_fallback:                   # E3-X 外置轨参数（若启用）
+  model: Chinese-CLIP（vit-base-patched16 起步）
+  device: cpu                  # i5-13500H 核显，无独显
+  index_file: "D:/htn-agent/experiment_ingest/image_index/"   # 索引存 D 盘
+  mcp_tool: search_scanned_image（接入 FastMCP :8300，平台同步）
+  cost_accounting: 本地推理秒数 + 0 API 费，与 E3-N 分账
+
+upload_limits:                 # V1.1，A3
+  kb_file_max_mb: 20
+  oversize_docs:               # 实测：DOC-003S 49.85MB / DOC-005S 90.0MB / DOC-007 37.81MB
+    - {doc: DOC-003S, size_mb: 49.85, split: 待拆}
+    - {doc: DOC-005S, size_mb: 90.0, split: 待拆}
+    - {doc: DOC-007, size_mb: 37.81, split: 待拆（边界样本，可不传）}
+  split_rule: 按页拆分为 ≤20MB 分卷，页码映射记录在 page_no 元数据，保持原页码

@@ -1,0 +1,54 @@
+﻿asset_id,doc_id,page_no,asset_type,sample_origin,difficulty,importance,selected,text_chars,img_area_ratio,gold_status,note
+IMG-005S-004,DOC-005S,4,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-005,DOC-005S,5,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-006,DOC-005S,6,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-007,DOC-005S,7,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-009,DOC-005S,9,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-010,DOC-005S,10,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-012,DOC-005S,12,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-005S-013,DOC-005S,13,text_scan,synthetic_scan,,,selected,0,0.999,,基层指南扫描版正文页；原生对照 DOC-002 同页
+IMG-003S-002,DOC-003S,2,text_scan,synthetic_scan,,,selected,0,0.999,,行业标准扫描版；原生对照 DOC-003 同页
+IMG-003S-003,DOC-003S,3,text_scan,synthetic_scan,,,selected,0,0.999,,行业标准扫描版；原生对照 DOC-003 同页
+IMG-003S-005,DOC-003S,5,text_scan,synthetic_scan,,,selected,0,0.999,,行业标准扫描版；原生对照 DOC-003 同页
+IMG-003S-007,DOC-003S,7,text_scan,synthetic_scan,,,selected,0,0.999,,行业标准扫描版；原生对照 DOC-003 同页
+IMG-004-001,DOC-004,1,text_scan,real_image_page,,,selected,0,1.0,,图片化文字页（标题页/运动注意事项/运动禁忌证）
+IMG-004-005,DOC-004,5,text_scan,real_image_page,,,selected,0,1.0,,图片化文字页（标题页/运动注意事项/运动禁忌证）
+IMG-004-014,DOC-004,14,text_scan,real_image_page,,,selected,0,1.0,,图片化文字页（标题页/运动注意事项/运动禁忌证）
+IMG-004-003,DOC-004,3,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-004,DOC-004,4,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-006,DOC-004,6,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-007,DOC-004,7,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-008,DOC-004,8,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-009,DOC-004,9,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-010,DOC-004,10,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-011,DOC-004,11,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-012,DOC-004,12,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-004-013,DOC-004,13,table,real_image_page,,,selected,0,1.0,,图片化表格：表1/表2运动建议/食物等量交换表系列/酒精交换表
+IMG-001-024,DOC-001,24,table,native_text,,,selected,1154,0.0,,原生表格页（9 表：血压分级/危险分层）
+IMG-002-004,DOC-002,4,table,native_text,,,selected,1926,0.0,,原生表格页（7 表）
+IMG-003-004,DOC-003,4,table,native_text,,,selected,553,0.0,,行业标准原生表格页
+IMG-003-006,DOC-003,6,table,native_text,,,selected,291,0.0,,行业标准原生表格页
+IMG-001-029,DOC-001,29,flowchart,native_text,,,selected,1368,0.133,,图4 心血管风险分层流程图 / 图9 CKD治疗流程 / 图10 诊治路径流程图
+IMG-001-053,DOC-001,53,flowchart,native_text,,,selected,1703,0.066,,图4 心血管风险分层流程图 / 图9 CKD治疗流程 / 图10 诊治路径流程图
+IMG-001-068,DOC-001,68,flowchart,native_text,,,selected,1256,0.205,,图4 心血管风险分层流程图 / 图9 CKD治疗流程 / 图10 诊治路径流程图
+IMG-002-002,DOC-002,2,flowchart,native_text,,,selected,1822,0.0,,图1 基层防治管理流程图 / 图2 转诊流程图
+IMG-002-008,DOC-002,8,flowchart,native_text,,,selected,1942,0.0,,图1 基层防治管理流程图 / 图2 转诊流程图
+IMG-005S-002,DOC-005S,2,flowchart,synthetic_scan,,,selected,0,0.999,,与 DOC-002 p2/p8 同页配对的图片化流程图
+IMG-005S-008,DOC-005S,8,flowchart,synthetic_scan,,,selected,0,0.999,,与 DOC-002 p2/p8 同页配对的图片化流程图
+IMG-009-006,DOC-009,6,infographic,native_text,,,selected,290,0.213,,五角星『成人高血压患者食养原则』信息图（官方一图读懂形态）
+IMG-001-014,DOC-001,14,infographic,native_text,,,selected,1235,0.226,,图3 高血压分级和分期干预策略矩阵（颜色图例）+ 图4 短期降压目标
+IMG-006-006,DOC-006,6,chart,native_text,,,selected,1952,0.154,,论文基线特征表页（统计图表页）
+IMG-009-019,DOC-009,19,infographic,native_text,,,selected,546,0.0,,附录3 不同地区食谱示例（健康教育图文页，检验点：图文对应/关键事实）
+IMG-009-020,DOC-009,20,infographic,native_text,,,selected,769,0.0,,附录3 不同地区食谱示例（健康教育图文页，检验点：图文对应/关键事实）
+IMG-009-021,DOC-009,21,infographic,native_text,,,selected,756,0.0,,附录3 不同地区食谱示例（健康教育图文页，检验点：图文对应/关键事实）
+IMG-009-022,DOC-009,22,infographic,native_text,,,selected,775,0.0,,附录3 不同地区食谱示例（健康教育图文页，检验点：图文对应/关键事实）
+IMG-010-010,DOC-010,10,infographic,native_text,,,pending,1727,0.139,,患者教育指南图占比最高页，看图后定类
+IMG-003S-004,DOC-003S,4,table,synthetic_scan,,,pending,0,0.999,,与 DOC-003 p4/p6 同页配对的图片化标准表格，看图后定类
+IMG-003S-006,DOC-003S,6,table,synthetic_scan,,,pending,0,0.999,,与 DOC-003 p4/p6 同页配对的图片化标准表格，看图后定类
+IMG-002-014,DOC-002,14,table,native_text,,,pending,2277,0.0,,5 表页，备用
+IMG-001-022,DOC-001,22,table,native_text,,,pending,911,0.0,,备用表格页
+IMG-001-023,DOC-001,23,table,native_text,,,pending,1219,0.0,,备用表格页
+IMG-001-025,DOC-001,25,table,native_text,,,pending,797,0.0,,备用表格页
+IMG-001-026,DOC-001,26,table,native_text,,,pending,1661,0.0,,备用表格页
+IMG-001-060,DOC-001,60,table,native_text,,,pending,2024,0.0,,备用表格页
+IMG-001-066,DOC-001,66,table,native_text,,,pending,1695,0.0,,备用表格页

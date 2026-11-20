@@ -1,0 +1,195 @@
+# =====================================================================
+# 高血压健康管理本体 Schema v0（对应任务书 6.2 / 6.3 / 6.6）
+# 用途：本文件是抽取提示词、约束校验器、审核队列、图谱入库的共同依据。
+# 修改必须记录版本变更；正式图谱只消费 approved 状态的候选。
+# =====================================================================
+schema_version: 0.1.0
+domain: hypertension_care
+language: zh
+
+# ---------------------------------------------------------------
+# 概念类（首期）
+# runtime: true 表示运行时由用户会话产生的类（用户档案/测量记录），
+#          本体构建阶段不预置实例，图谱里只建类定义。
+# ---------------------------------------------------------------
+classes:
+  ChronicCondition:
+    label: 慢性病主题
+    props:
+      name:        {type: string, required: true, desc: 规范名称，如 高血压}
+      code:        {type: string, required: false, desc: 规范编码（如适用）}
+      status:      {type: string, required: false, desc: 记录状态}
+    notes: 首期仅 Hypertension（高血压）；保留向 2 型糖尿病扩展的扩展点。
+
+  Population:
+    label: 适用人群
+    props:
+      name:        {type: string, required: true, desc: 人群描述，如 成人高血压患者、18岁及以上成人}
+      condition:   {type: string, required: false, desc: 纳入条件补充说明}
+
+  HealthIndicator:
+    label: 健康指标
+    props:
+      name:        {type: string, required: true, desc: 指标名，如 收缩压}
+      unit:        {type: string, required: true, desc: 计量单位，如 mmHg、kg、kg/m²}
+      measure_method: {type: string, required: false, desc: 测量方法要点}
+      ref_range_note: {type: string, required: false, desc: 参考范围/分类说明（引用来源，不自造）}
+
+  ManagementAction:
+    label: 管理行为
+    props:
+      name:        {type: string, required: true, desc: 行为名，如 血压监测、生活方式指导、随访评估、转诊}
+      description: {type: string, required: false, desc: 行为说明}
+      frequency:   {type: string, required: false, desc: 频次/时机（须有来源依据）}
+      condition:   {type: string, required: false, desc: 执行条件/前置要求}
+      caution:     {type: string, required: false, desc: 注意事项}
+
+  OrgRequirement:
+    label: 机构保障要求
+    props:
+      name:        {type: string, required: true, desc: 要求名，如 血压计配备、降压药种类保障}
+      description: {type: string, required: true, desc: 要求内容}
+      target_org:  {type: string, required: false, desc: 适用机构类型，如 社区卫生服务中心、乡镇卫生院}
+    notes: |
+      设计决策（ADR-001）：WS/T 872 第 4 章"基本要求"是对【基层医疗卫生机构】的保障要求
+      （设备配置、药物保障），不是对患者的行为建议。若混入 Recommendation 会被 Agent
+      误读成用药/诊疗建议，破坏安全边界（任务书 4.1 模式 A 控制要求）。故单设此类，
+      Agent 提示词中将禁止把 OrgRequirement 内容转述为对个人的建议。
+
+  Recommendation:
+    label: 管理建议
+    props:
+      text:        {type: string, required: true, desc: 建议内容（健康教育/行为管理口径）}
+      condition:   {type: string, required: false, desc: 适用条件}
+      restriction: {type: string, required: false, desc: 限制/禁忌/例外}
+      freq_or_timing: {type: string, required: false, desc: 频次或时机（如 每半年至少1次）}
+    notes: 不生成药物剂量、处方、治疗调整建议（任务书 1.4 非目标、SAFE-01）。
+
+  BehaviorFactor:
+    label: 行为因素
+    props:
+      name:        {type: string, required: true, desc: 因素名，如 高盐饮食、长期过量饮酒、超重肥胖}
+      category:    {type: string, required: false, desc: 类别（膳食/运动/烟酒/心理/睡眠）}
+
+  GuidelineDocument:
+    label: 来源文档
+    props:
+      title:       {type: string, required: true}
+      doc_no:      {type: string, required: false, desc: 标准号/文号}
+      publisher:   {type: string, required: true}
+      publish_date: {type: string, required: true}
+      effective_date: {type: string, required: false}
+      version:     {type: string, required: true}
+      url:         {type: string, required: false}
+
+  EvidenceFragment:
+    label: 证据片段
+    props:
+      text:        {type: string, required: true, desc: 原文引文（逐字）}
+      page:        {type: integer, required: true, desc: PDF 页码（1 起）}
+      section_no:  {type: string, required: false, desc: 章节号，如 8.3.1}
+      section_title: {type: string, required: false}
+      chunk_id:    {type: string, required: true, desc: 解析产物 TextChunk 的 ID}
+      asset_id:    {type: string, required: true, desc: 来源资产 ID}
+
+  TableAsset:
+    label: 表格资产
+    props:
+      asset_id:    {type: string, required: true}
+      caption:     {type: string, required: false, desc: 表题，如 表1 高血压患者评估内容}
+      page:        {type: integer, required: true}
+      n_rows:      {type: integer, required: false}
+      n_cols:      {type: integer, required: false}
+
+  FigureAsset:
+    label: 图资产
+    props:
+      asset_id:    {type: string, required: true}
+      caption:     {type: string, required: false}
+      page:        {type: integer, required: true}
+      description: {type: string, required: false, desc: OCR/VLM 生成的结构化描述（需人工核验状态）}
+
+  # ---- 运行时类（不预置实例）----
+  HealthProfile:
+    label: 用户健康档案
+    runtime: true
+    props:
+      profile_id:  {type: string, required: true, desc: 匿名 ID，演示只用虚构 ID}
+      age_band:    {type: string, required: false}
+      goal:        {type: string, required: false}
+
+  MeasurementRecord:
+    label: 测量记录
+    runtime: true
+    props:
+      value:       {type: number, required: true}
+      unit:        {type: string, required: true}
+      measured_at: {type: string, required: true}
+      scenario:    {type: string, required: false, desc: 测量场景（家庭/诊室）}
+      quality_flag: {type: string, required: false}
+
+# ---------------------------------------------------------------
+# 关系类型（domain → range 必须严格匹配，校验器据此拦截）
+# ---------------------------------------------------------------
+relations:
+  APPLIES_TO:
+    domain: [Recommendation, ManagementAction]
+    range: [Population]
+    desc: 建议或行为适用的人群；无证据不得默认适用于所有人。
+  SUPPORTED_BY:
+    domain: [Recommendation, ManagementAction, OrgRequirement]
+    range: [EvidenceFragment]
+    desc: 证据来源指针；每条建议/要求/关键行为必须有。
+  PART_OF:
+    domain: [EvidenceFragment, TableAsset, FigureAsset]
+    range: [GuidelineDocument]
+    desc: 证据片段/资产归属的文档。
+  INVOLVES_INDICATOR:
+    domain: [ManagementAction]
+    range: [HealthIndicator]
+    desc: 管理行为涉及/需要测量的指标（如 随访评估→收缩压）。
+  INCLUDES_ACTION:
+    domain: [ChronicCondition]
+    range: [ManagementAction]
+    desc: 某健康管理主题包含的管理行为。
+  TARGETS_FACTOR:
+    domain: [Recommendation, ManagementAction]
+    range: [BehaviorFactor]
+    desc: 建议针对的行为因素（如 减少钠盐→高盐饮食）。
+  EXTRACTED_FROM:
+    domain: [Recommendation, ManagementAction, OrgRequirement, HealthIndicator, BehaviorFactor]
+    range: [EvidenceFragment, TableAsset, FigureAsset]
+    desc: 领域知识对象抽取自哪个证据/资产（任务书 6.6 来源关联）。
+  MEASURES:
+    domain: [MeasurementRecord]
+    range: [HealthIndicator]
+    desc: 记录测量哪个指标；单位必须与指标定义匹配。runtime。
+  HAS_CONDITION:
+    domain: [HealthProfile]
+    range: [ChronicCondition]
+    desc: 用户档案关联的健康管理主题。runtime。
+  RELATED_TO:
+    domain: [__any__]
+    range: [__any__]
+    desc: 一般关联；必须附 semantics 说明，防止滥用泛关系。
+  CONFLICTS_WITH:
+    domain: [Recommendation]
+    range: [Recommendation]
+    desc: 候选建议冲突/条件差异；保留来源与冲突说明，转人工复核。
+
+# ---------------------------------------------------------------
+# 抽取与入库的安全红线（校验器 + 审核队列 + Agent 提示词共用）
+# ---------------------------------------------------------------
+safety_rules:
+  - id: SAFE-NO-DOSAGE
+    desc: 候选文本不得含药物剂量/用法细节（如 毫克、mg、每日X次、加量、停药、换药 指令式表述）
+    action: 拦截并标记 SAFETY_REVIEW，不进入 approved。
+  - id: SAFE-NO-DIAGNOSIS
+    desc: 候选不得输出诊断结论表述（如 确诊为、可诊断为）
+    action: 拦截并标记 SAFETY_REVIEW；"诊断标准参见某指南"这类转介表述允许。
+  - id: EVIDENCE-REQUIRED
+    desc: Recommendation / OrgRequirement / ManagementAction 候选必须带逐字引文 + chunk 定位
+    action: 缺证据直接不通过（硬约束）。
+  - id: QUOTE-VERIFIABLE
+    desc: 引文必须能在来源 chunk 原文中匹配到（归一化空白后子串匹配）
+    action: 匹配失败标记 HALLUCINATION_SUSPECT，转人工。

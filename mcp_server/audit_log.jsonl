@@ -1,0 +1,11 @@
+{"ts": "2026-11-20T10:05:58", "tool": "manual_test", "user_account": "x"}
+{"ts": "2026-11-20T10:08:07", "tool": "search_graph", "user_account": "doctor@htn-demo.com", "user_groups": ["G-DOCTOR"], "tenant_id": "tenant_huakang", "acl_mode": "open"}
+{"ts": "2026-11-20T10:09:40", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "strict"}
+{"ts": "2026-11-20T10:36:29", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T10:39:03", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T10:39:31", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T10:39:57", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T10:40:32", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T10:41:11", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T10:41:42", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}
+{"ts": "2026-11-20T12:37:29", "tool": "search_graph", "user_account": "", "user_groups": [], "tenant_id": "", "acl_mode": "open"}

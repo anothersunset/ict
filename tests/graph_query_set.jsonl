@@ -1,0 +1,94 @@
+{"qid": "GQ-001", "hop": 1, "q": "图谱中是否存在管理行为\"血压监测\"？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"contains_entity": "血压监测"}, "neg_expected": false}
+{"qid": "GQ-002", "hop": 1, "q": "图谱中是否存在管理行为\"首次评估\"？", "query_template": "T1_search_by_topic", "params": {"topic": "首次评估"}, "expect": {"contains_entity": "首次评估"}, "neg_expected": false}
+{"qid": "GQ-003", "hop": 1, "q": "图谱中是否存在管理行为\"生活方式指导\"？", "query_template": "T1_search_by_topic", "params": {"topic": "生活方式指导"}, "expect": {"contains_entity": "生活方式指导"}, "neg_expected": false}
+{"qid": "GQ-004", "hop": 1, "q": "图谱中是否存在管理行为\"随访评估\"？", "query_template": "T1_search_by_topic", "params": {"topic": "随访评估"}, "expect": {"contains_entity": "随访评估"}, "neg_expected": false}
+{"qid": "GQ-005", "hop": 1, "q": "图谱中是否存在管理行为\"年度评估\"？", "query_template": "T1_search_by_topic", "params": {"topic": "年度评估"}, "expect": {"contains_entity": "年度评估"}, "neg_expected": false}
+{"qid": "GQ-006", "hop": 1, "q": "图谱中是否存在管理行为\"用药指导\"？", "query_template": "T1_search_by_topic", "params": {"topic": "用药指导"}, "expect": {"contains_entity": "用药指导"}, "neg_expected": false}
+{"qid": "GQ-007", "hop": 1, "q": "图谱中是否存在管理行为\"转诊\"？", "query_template": "T1_search_by_topic", "params": {"topic": "转诊"}, "expect": {"contains_entity": "转诊"}, "neg_expected": false}
+{"qid": "GQ-008", "hop": 1, "q": "图谱中是否存在管理行为\"随访管理\"？", "query_template": "T1_search_by_topic", "params": {"topic": "随访管理"}, "expect": {"contains_entity": "随访管理"}, "neg_expected": false}
+{"qid": "GQ-009", "hop": 1, "q": "图谱中是否存在管理行为\"自我管理\"？", "query_template": "T1_search_by_topic", "params": {"topic": "自我管理"}, "expect": {"contains_entity": "自我管理"}, "neg_expected": false}
+{"qid": "GQ-010", "hop": 1, "q": "图谱中是否存在管理行为\"运动测试\"？", "query_template": "T1_search_by_topic", "params": {"topic": "运动测试"}, "expect": {"contains_entity": "运动测试"}, "neg_expected": false}
+{"qid": "GQ-011", "hop": 1, "q": "图谱中是否存在管理行为\"力量训练\"？", "query_template": "T1_search_by_topic", "params": {"topic": "力量训练"}, "expect": {"contains_entity": "力量训练"}, "neg_expected": false}
+{"qid": "GQ-012", "hop": 1, "q": "图谱中是否存在管理行为\"运动后放松\"？", "query_template": "T1_search_by_topic", "params": {"topic": "运动后放松"}, "expect": {"contains_entity": "运动后放松"}, "neg_expected": false}
+{"qid": "GQ-013", "hop": 1, "q": "图谱中是否存在管理行为\"运动训练\"？", "query_template": "T1_search_by_topic", "params": {"topic": "运动训练"}, "expect": {"contains_entity": "运动训练"}, "neg_expected": false}
+{"qid": "GQ-014", "hop": 1, "q": "图谱中是否存在管理行为\"随访预约\"？", "query_template": "T1_search_by_topic", "params": {"topic": "随访预约"}, "expect": {"contains_entity": "随访预约"}, "neg_expected": false}
+{"qid": "GQ-015", "hop": 1, "q": "图谱中是否存在管理行为\"个性化健康教育\"？", "query_template": "T1_search_by_topic", "params": {"topic": "个性化健康教育"}, "expect": {"contains_entity": "个性化健康教育"}, "neg_expected": false}
+{"qid": "GQ-016", "hop": 1, "q": "图谱中是否存在管理行为\"降压药物治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降压药物治疗"}, "expect": {"contains_entity": "降压药物治疗"}, "neg_expected": false}
+{"qid": "GQ-017", "hop": 1, "q": "图谱中是否存在管理行为\"降脂治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降脂治疗"}, "expect": {"contains_entity": "降脂治疗"}, "neg_expected": false}
+{"qid": "GQ-018", "hop": 1, "q": "图谱中是否存在管理行为\"抗血小板治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "抗血小板治疗"}, "expect": {"contains_entity": "抗血小板治疗"}, "neg_expected": false}
+{"qid": "GQ-019", "hop": 1, "q": "图谱中是否存在管理行为\"针灸\"？", "query_template": "T1_search_by_topic", "params": {"topic": "针灸"}, "expect": {"contains_entity": "针灸"}, "neg_expected": false}
+{"qid": "GQ-020", "hop": 1, "q": "图谱中是否存在管理行为\"推拿\"？", "query_template": "T1_search_by_topic", "params": {"topic": "推拿"}, "expect": {"contains_entity": "推拿"}, "neg_expected": false}
+{"qid": "GQ-021", "hop": 1, "q": "图谱中是否存在管理行为\"耳穴贴压\"？", "query_template": "T1_search_by_topic", "params": {"topic": "耳穴贴压"}, "expect": {"contains_entity": "耳穴贴压"}, "neg_expected": false}
+{"qid": "GQ-022", "hop": 1, "q": "图谱中是否存在管理行为\"穴位贴敷\"？", "query_template": "T1_search_by_topic", "params": {"topic": "穴位贴敷"}, "expect": {"contains_entity": "穴位贴敷"}, "neg_expected": false}
+{"qid": "GQ-023", "hop": 1, "q": "图谱中是否存在管理行为\"刮痧\"？", "query_template": "T1_search_by_topic", "params": {"topic": "刮痧"}, "expect": {"contains_entity": "刮痧"}, "neg_expected": false}
+{"qid": "GQ-024", "hop": 1, "q": "图谱中是否存在管理行为\"中药足浴\"？", "query_template": "T1_search_by_topic", "params": {"topic": "中药足浴"}, "expect": {"contains_entity": "中药足浴"}, "neg_expected": false}
+{"qid": "GQ-025", "hop": 1, "q": "图谱中是否存在管理行为\"中药代茶饮\"？", "query_template": "T1_search_by_topic", "params": {"topic": "中药代茶饮"}, "expect": {"contains_entity": "中药代茶饮"}, "neg_expected": false}
+{"qid": "GQ-026", "hop": 1, "q": "图谱中是否存在管理行为\"体质调摄\"？", "query_template": "T1_search_by_topic", "params": {"topic": "体质调摄"}, "expect": {"contains_entity": "体质调摄"}, "neg_expected": false}
+{"qid": "GQ-027", "hop": 1, "q": "图谱中是否存在管理行为\"太极拳\"？", "query_template": "T1_search_by_topic", "params": {"topic": "太极拳"}, "expect": {"contains_entity": "太极拳"}, "neg_expected": false}
+{"qid": "GQ-028", "hop": 1, "q": "图谱中是否存在管理行为\"八段锦\"？", "query_template": "T1_search_by_topic", "params": {"topic": "八段锦"}, "expect": {"contains_entity": "八段锦"}, "neg_expected": false}
+{"qid": "GQ-029", "hop": 1, "q": "图谱中是否存在管理行为\"降压治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降压治疗"}, "expect": {"contains_entity": "降压治疗"}, "neg_expected": false}
+{"qid": "GQ-030", "hop": 1, "q": "图谱中是否存在管理行为\"强化干预措施\"？", "query_template": "T1_search_by_topic", "params": {"topic": "强化干预措施"}, "expect": {"contains_entity": "强化干预措施"}, "neg_expected": false}
+{"qid": "GQ-031", "hop": 1, "q": "图谱中是否存在管理行为\"积极干预措施\"？", "query_template": "T1_search_by_topic", "params": {"topic": "积极干预措施"}, "expect": {"contains_entity": "积极干预措施"}, "neg_expected": false}
+{"qid": "GQ-032", "hop": 1, "q": "图谱中是否存在管理行为\"降压达标\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降压达标"}, "expect": {"contains_entity": "降压达标"}, "neg_expected": false}
+{"qid": "GQ-033", "hop": 1, "q": "图谱中是否存在管理行为\"治疗性生活方式干预\"？", "query_template": "T1_search_by_topic", "params": {"topic": "治疗性生活方式干预"}, "expect": {"contains_entity": "治疗性生活方式干预"}, "neg_expected": false}
+{"qid": "GQ-034", "hop": 1, "q": "图谱中是否存在管理行为\"体重管理\"？", "query_template": "T1_search_by_topic", "params": {"topic": "体重管理"}, "expect": {"contains_entity": "体重管理"}, "neg_expected": false}
+{"qid": "GQ-035", "hop": 1, "q": "图谱中是否存在管理行为\"自我监测体重\"？", "query_template": "T1_search_by_topic", "params": {"topic": "自我监测体重"}, "expect": {"contains_entity": "自我监测体重"}, "neg_expected": false}
+{"qid": "GQ-036", "hop": 1, "q": "图谱中是否存在管理行为\"合理膳食\"？", "query_template": "T1_search_by_topic", "params": {"topic": "合理膳食"}, "expect": {"contains_entity": "合理膳食"}, "neg_expected": false}
+{"qid": "GQ-037", "hop": 1, "q": "图谱中是否存在管理行为\"增加身体活动和运动\"？", "query_template": "T1_search_by_topic", "params": {"topic": "增加身体活动和运动"}, "expect": {"contains_entity": "增加身体活动和运动"}, "neg_expected": false}
+{"qid": "GQ-038", "hop": 1, "q": "图谱中是否存在管理行为\"行为干预\"？", "query_template": "T1_search_by_topic", "params": {"topic": "行为干预"}, "expect": {"contains_entity": "行为干预"}, "neg_expected": false}
+{"qid": "GQ-039", "hop": 1, "q": "图谱中是否存在管理行为\"运动干预\"？", "query_template": "T1_search_by_topic", "params": {"topic": "运动干预"}, "expect": {"contains_entity": "运动干预"}, "neg_expected": false}
+{"qid": "GQ-040", "hop": 1, "q": "图谱中是否存在管理行为\"有氧运动\"？", "query_template": "T1_search_by_topic", "params": {"topic": "有氧运动"}, "expect": {"contains_entity": "有氧运动"}, "neg_expected": false}
+{"qid": "GQ-041", "hop": 1, "q": "图谱中是否存在管理行为\"抗阻运动\"？", "query_template": "T1_search_by_topic", "params": {"topic": "抗阻运动"}, "expect": {"contains_entity": "抗阻运动"}, "neg_expected": false}
+{"qid": "GQ-042", "hop": 1, "q": "图谱中是否存在管理行为\"冥想与呼吸训练\"？", "query_template": "T1_search_by_topic", "params": {"topic": "冥想与呼吸训练"}, "expect": {"contains_entity": "冥想与呼吸训练"}, "neg_expected": false}
+{"qid": "GQ-043", "hop": 1, "q": "图谱中是否存在管理行为\"柔韧性训练与拉伸训练\"？", "query_template": "T1_search_by_topic", "params": {"topic": "柔韧性训练与拉伸训练"}, "expect": {"contains_entity": "柔韧性训练与拉伸训练"}, "neg_expected": false}
+{"qid": "GQ-044", "hop": 1, "q": "图谱中是否存在管理行为\"联合降压治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "联合降压治疗"}, "expect": {"contains_entity": "联合降压治疗"}, "neg_expected": false}
+{"qid": "GQ-045", "hop": 1, "q": "图谱中是否存在管理行为\"生活方式干预\"？", "query_template": "T1_search_by_topic", "params": {"topic": "生活方式干预"}, "expect": {"contains_entity": "生活方式干预"}, "neg_expected": false}
+{"qid": "GQ-046", "hop": 1, "q": "图谱中是否存在管理行为\"药物治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "药物治疗"}, "expect": {"contains_entity": "药物治疗"}, "neg_expected": false}
+{"qid": "GQ-047", "hop": 1, "q": "图谱中是否存在管理行为\"联合治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "联合治疗"}, "expect": {"contains_entity": "联合治疗"}, "neg_expected": false}
+{"qid": "GQ-048", "hop": 1, "q": "图谱中是否存在管理行为\"保钾利尿剂\"？", "query_template": "T1_search_by_topic", "params": {"topic": "保钾利尿剂"}, "expect": {"contains_entity": "保钾利尿剂"}, "neg_expected": false}
+{"qid": "GQ-049", "hop": 1, "q": "图谱中是否存在管理行为\"中枢作用药物\"？", "query_template": "T1_search_by_topic", "params": {"topic": "中枢作用药物"}, "expect": {"contains_entity": "中枢作用药物"}, "neg_expected": false}
+{"qid": "GQ-050", "hop": 1, "q": "图谱中是否存在管理行为\"利血平\"？", "query_template": "T1_search_by_topic", "params": {"topic": "利血平"}, "expect": {"contains_entity": "利血平"}, "neg_expected": false}
+{"qid": "GQ-051", "hop": 1, "q": "图谱中是否存在管理行为\"可乐定\"？", "query_template": "T1_search_by_topic", "params": {"topic": "可乐定"}, "expect": {"contains_entity": "可乐定"}, "neg_expected": false}
+{"qid": "GQ-052", "hop": 1, "q": "图谱中是否存在管理行为\"可乐定贴片\"？", "query_template": "T1_search_by_topic", "params": {"topic": "可乐定贴片"}, "expect": {"contains_entity": "可乐定贴片"}, "neg_expected": false}
+{"qid": "GQ-053", "hop": 1, "q": "图谱中是否存在管理行为\"降压药的联合应用\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降压药的联合应用"}, "expect": {"contains_entity": "降压药的联合应用"}, "neg_expected": false}
+{"qid": "GQ-054", "hop": 1, "q": "图谱中是否存在管理行为\"针灸治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "针灸治疗"}, "expect": {"contains_entity": "针灸治疗"}, "neg_expected": false}
+{"qid": "GQ-055", "hop": 1, "q": "图谱中是否存在管理行为\"调脂治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "调脂治疗"}, "expect": {"contains_entity": "调脂治疗"}, "neg_expected": false}
+{"qid": "GQ-056", "hop": 1, "q": "图谱中是否存在管理行为\"降LDL-C药物治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降LDL-C药物治疗"}, "expect": {"contains_entity": "降LDL-C药物治疗"}, "neg_expected": false}
+{"qid": "GQ-057", "hop": 1, "q": "图谱中是否存在管理行为\"降甘油三酯治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "降甘油三酯治疗"}, "expect": {"contains_entity": "降甘油三酯治疗"}, "neg_expected": false}
+{"qid": "GQ-058", "hop": 1, "q": "图谱中是否存在管理行为\"老年综合评估\"？", "query_template": "T1_search_by_topic", "params": {"topic": "老年综合评估"}, "expect": {"contains_entity": "老年综合评估"}, "neg_expected": false}
+{"qid": "GQ-059", "hop": 1, "q": "图谱中是否存在管理行为\"容量管理\"？", "query_template": "T1_search_by_topic", "params": {"topic": "容量管理"}, "expect": {"contains_entity": "容量管理"}, "neg_expected": false}
+{"qid": "GQ-060", "hop": 1, "q": "图谱中是否存在管理行为\"早期识别硬皮病肾危象\"？", "query_template": "T1_search_by_topic", "params": {"topic": "早期识别硬皮病肾危象"}, "expect": {"contains_entity": "早期识别硬皮病肾危象"}, "neg_expected": false}
+{"qid": "GQ-061", "hop": 1, "q": "图谱中是否存在管理行为\"推迟手术\"？", "query_template": "T1_search_by_topic", "params": {"topic": "推迟手术"}, "expect": {"contains_entity": "推迟手术"}, "neg_expected": false}
+{"qid": "GQ-062", "hop": 1, "q": "图谱中是否存在管理行为\"强化降压治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "强化降压治疗"}, "expect": {"contains_entity": "强化降压治疗"}, "neg_expected": false}
+{"qid": "GQ-063", "hop": 1, "q": "图谱中是否存在管理行为\"减重代谢手术\"？", "query_template": "T1_search_by_topic", "params": {"topic": "减重代谢手术"}, "expect": {"contains_entity": "减重代谢手术"}, "neg_expected": false}
+{"qid": "GQ-064", "hop": 1, "q": "图谱中是否存在管理行为\"失眠认知行为治疗\"？", "query_template": "T1_search_by_topic", "params": {"topic": "失眠认知行为治疗"}, "expect": {"contains_entity": "失眠认知行为治疗"}, "neg_expected": false}
+{"qid": "GQ-065", "hop": 1, "q": "图谱中是否存在管理行为\"继发性高血压筛查\"？", "query_template": "T1_search_by_topic", "params": {"topic": "继发性高血压筛查"}, "expect": {"contains_entity": "继发性高血压筛查"}, "neg_expected": false}
+{"qid": "GQ-066", "hop": 1, "q": "图谱中是否存在管理行为\"监测电解质和肾功能\"？", "query_template": "T1_search_by_topic", "params": {"topic": "监测电解质和肾功能"}, "expect": {"contains_entity": "监测电解质和肾功能"}, "neg_expected": false}
+{"qid": "GQ-067", "hop": 1, "q": "图谱中是否存在管理行为\"靶器官损害评估\"？", "query_template": "T1_search_by_topic", "params": {"topic": "靶器官损害评估"}, "expect": {"contains_entity": "靶器官损害评估"}, "neg_expected": false}
+{"qid": "GQ-068", "hop": 1, "q": "图谱中是否存在管理行为\"分级管理\"？", "query_template": "T1_search_by_topic", "params": {"topic": "分级管理"}, "expect": {"contains_entity": "分级管理"}, "neg_expected": false}
+{"qid": "GQ-069", "hop": 1, "q": "图谱中是否存在管理行为\"健康生活方式\"？", "query_template": "T1_search_by_topic", "params": {"topic": "健康生活方式"}, "expect": {"contains_entity": "健康生活方式"}, "neg_expected": false}
+{"qid": "GQ-070", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "夜间血压"}, "neg_expected": false}
+{"qid": "GQ-071", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "血钾"}, "neg_expected": false}
+{"qid": "GQ-072", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "体质指数"}, "neg_expected": false}
+{"qid": "GQ-073", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "心率"}, "neg_expected": false}
+{"qid": "GQ-074", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "腰围"}, "neg_expected": false}
+{"qid": "GQ-075", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "体重"}, "neg_expected": false}
+{"qid": "GQ-076", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "血糖"}, "neg_expected": false}
+{"qid": "GQ-077", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "血压"}, "neg_expected": false}
+{"qid": "GQ-078", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "舒张压"}, "neg_expected": false}
+{"qid": "GQ-079", "hop": 2, "q": "\"血压监测\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "血压监测"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "收缩压"}, "neg_expected": false}
+{"qid": "GQ-080", "hop": 2, "q": "\"首次评估\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "首次评估"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "腰围"}, "neg_expected": false}
+{"qid": "GQ-081", "hop": 2, "q": "\"首次评估\"涉及哪些指标？", "query_template": "T1_search_by_topic", "params": {"topic": "首次评估"}, "expect": {"relation": "INVOLVES_INDICATOR", "to": "体质指数"}, "neg_expected": false}
+{"qid": "GQ-082", "hop": 1, "q": "\"高血压防治管理\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "高血压防治管理"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-083", "hop": 1, "q": "\"血压计配备\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "血压计配备"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-084", "hop": 1, "q": "\"血常规分析仪配备\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "血常规分析仪配备"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-085", "hop": 1, "q": "\"动态血压监测仪配备\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "动态血压监测仪配备"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-086", "hop": 1, "q": "\"药物保障\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "药物保障"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-087", "hop": 1, "q": "\"健康教育\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "健康教育"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-088", "hop": 1, "q": "\"基本公共卫生服务\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "基本公共卫生服务"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-089", "hop": 1, "q": "\"技术培训\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "技术培训"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-090", "hop": 1, "q": "\"质量控制\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "质量控制"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-091", "hop": 1, "q": "\"技术指导\"是哪类要求？适用于谁？", "query_template": "T1_search_by_topic", "params": {"topic": "技术指导"}, "expect": {"cls": "OrgRequirement"}, "neg_expected": false}
+{"qid": "GQ-092", "hop": 1, "q": "图谱中关于\"青光眼手术流程\"的内容？", "query_template": "T1_search_by_topic", "params": {"topic": "青光眼手术流程"}, "expect": {"n_results": 0}, "neg_expected": true}
+{"qid": "GQ-093", "hop": 1, "q": "图谱中关于\"糖尿病用药剂量\"的内容？", "query_template": "T1_search_by_topic", "params": {"topic": "糖尿病用药剂量"}, "expect": {"n_results": 0}, "neg_expected": true}
+{"qid": "GQ-094", "hop": 1, "q": "图谱中关于\"医保报销比例\"的内容？", "query_template": "T1_search_by_topic", "params": {"topic": "医保报销比例"}, "expect": {"n_results": 0}, "neg_expected": true}

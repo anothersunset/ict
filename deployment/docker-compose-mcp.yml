@@ -1,0 +1,21 @@
+# MCP 服务容器化（AT-06 缓解措施：故障自愈 restart: unless-stopped）
+# 启动： docker compose -f docker-compose-mcp.yml up -d --build
+services:
+  mcp:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.mcp
+    container_name: htn-mcp
+    restart: unless-stopped          # 崩溃/宿主机重启后自动拉起（AT-06 缓解）
+    environment:
+      - HTN_AGENT_ROOT=/app
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - NEO4J_URI=bolt://htn-neo4j:7687   # 容器网络内直连 Neo4j（同 nexent_network）
+    ports:
+      - "8300:8300"
+    networks:
+      - nexent_network
+
+networks:
+  nexent_network:
+    external: true

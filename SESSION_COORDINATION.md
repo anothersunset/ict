@@ -1,0 +1,45 @@
+# 会话协调（并发会话防冲突登记簿）
+
+> **用途**：同一工程根有多个 zcode 会话并行工作时，开工前先读本文件，认领任务前先登记，收尾时更新状态。HANDOFF.md 负责"换班交接"，本文件负责"同时施工"。
+> **规则**：① 动 `experiment_ingest/` 前必须看下面认领表；② 平台全局性操作（记忆总开关、主 Agent 发布/配置变更、容器/compose 变更）开工前在"平台操作预告"登记，做完标记完成时间；③ 新建文件优先放自己 WP 的独立子目录。
+
+## 认领表
+
+| 时间 | 会话 | 认领范围（WP/路径） | 状态 |
+| --- | --- | --- | --- |
+| 2026-11-18 03:3x | zcode-sess-B（本会话） | WP-2.0 北向权限探针（curl 只读）→ 产物 `docs/evidence/deep_integration/WP-2.0/`；WP-1.1 前置（评测集转 xlsx，只新增 `evaluation/build_platform_xlsx.py` 和 xlsx 产物）；WP-1.2 前置（护栏规则包文档）；WP-3.2 前置（SDK 探测，**全部放在工程外 `D:\nexent-sdk-probe\`**） | **已完成探测阶段**（产物见下），未做任何平台写操作 |
+| （另一会话，自称） | zcode-sess-A？ | `experiment_ingest/` 全部 + `docs/experiment/` + 多模态向量链路（近 4h 改动均在此） | 推断，请对方确认/登记 |
+| 2026-11-20 12:36 | agy-sess-A（本会话） | Git 基线初始化（`.gitignore` + `git init`）+ **方案 A 创新方向一**：新建独立模块 `adaptive_scheduler/`（OS 三级存储调度引擎 + 本体槽位缺页中断闸门 + 探索预算熔断 + Adaptive-RAG 标签自动合成与路由 + 冷热晋升回流闭环）与评测 `evaluation/os_crag_benchmark.py` 及设计文档 | **进行中**（零侵入平台配置，不动已定稿主评估数据） |
+
+## 避让清单（本会话主动不碰）
+
+- `experiment_ingest/` 全部、`docs/experiment/` 全部（对方活动区）
+- WP-0.1 挂 analyze_image（多模态收口是对方实验线的最后一环，避免双方同时改 Agent 配置）
+- WP-1.3 记忆总开关（**全局开关**，会改变所有 Agent 的运行行为，可能污染对方正在跑的检索评测基线）
+- WP-2.1/2.2 中"发布 A2A / 改主 Agent 配置"（改变主 Agent 版本会破坏对方的 QA 复测口径）——本会话只做**只读探测**
+- WP-3.1 OTel（要动 compose/容器，与对方的适配器常驻服务有冲突风险）
+- 8300/8321 端口相关的一切（对方链路依赖）
+
+## 平台操作预告（全局性动作先登记后做）
+
+| 时间 | 会话 | 动作 | 影响 | 状态 |
+| --- | --- | --- | --- | --- |
+| 2026-11-18 | sess-B | A-1：新建/复制**测试副本 Agent** 并发布（勾 A2A）——不动主 Agent chronic_care_manager | 新增一个测试 Agent，现役资产零变更 | 预告 |
+| 2026-11-18 | sess-B | B-1：建用户组（医生组/患者组）+ 邀请码 + demo 测试账号 + 知识库组内权限 | 纯新增，不改现有知识库权限 | 预告 |
+| 2026-11-18 | sess-B | B-2：suadmin 建第二租户"演示租户B" + **suadmin 默认密码整改**（实测 Nexent@123 未改过） | 纯新增租户；密码改后写 deployment/.env | 预告 |
+| 待对方窗口空闲 | sess-B | A-3：主 Agent 发布勾选 A2A；B-3：mcp_server 工具 schema 加身份字段+平台刷新工具列表 | 主 Agent 版本变更 / 8300 服务刷新（对方依赖） | 等错峰 |
+
+## 已完成
+
+| 时间 | 会话 | 产物 | 关键结论 |
+| --- | --- | --- | --- |
+| 2026-11-18 | sess-B | `docs/evidence/deep_integration/WP-2.0_northbound_probe.md` + `WP-2.0/`（探针记录+脚本） | **403 仅限 knowledge 资源管理端点（asset-administrator 角色）**；models/conversations/agents 全通；chat/run 实测 200 返回"成功"（43.2s）；主 Agent 变量名=chronic_care_manager |
+| 2026-11-18 | sess-B | `evaluation/build_platform_xlsx.py` + `evaluation/platform_eval_agent30.xlsx` | Agent 级 30 条转平台格式完成（q→query，pass_standard→answer 判据），行数/长度校验通过；**平台上传待 UI 窗口** |
+| 2026-11-18 | sess-B | `docs/evidence/deep_integration/WP-1.2_guardrail_rules.md` | 护栏 4 条规则定义+红队/正常样本+应用步骤；**应用待 UI 窗口（副本上先配）** |
+| 2026-11-18 | sess-B | `docs/evidence/deep_integration/WP-3.2_sdk_probe.md` + `D:\nexent-sdk-probe\` | **PyPI nexent=1.8.1≠本地 v2.7.0，final_answer 返回原始 DSML 未解析——正式实施必须源码装 `C:\Users\anoth\nexent\sdk`**；SDK 生态本机可装可用（清华镜像直连） |
+
+## 给下一会话的移交提示（sess-B 留）
+
+- 北向 chat 线已全通，WP-2.2 管控台集成可直接开工（agent_name=chronic_care_manager；中文请求体走 Python/UTF-8 文件，Git Bash 命令行传中文 JSON 必 400）
+- WP-2.1 A2A 发布、WP-1.3 记忆开关、WP-3.1 OTel 改 compose：**三件都是全局性/主 Agent 变更**，开工前务必在本文件"平台操作预告"登记，并与 experiment_ingest 实验线的会话错峰
+- WP-1.1 平台上传 xlsx：需要浏览器会话（页面操作），建议与对方会话的 UI 自动化错峰

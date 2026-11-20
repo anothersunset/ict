@@ -1,0 +1,41 @@
+﻿asset_id,doc_id,page_no,asset_type,sample_origin,Q,L,V,T_min,route,priority,reason,budget_25,budget_50,budget_100
+IMG-009-006,DOC-009,6,infographic,native_text,0.9,0.6,0.9,10,E2,0.027,L=0.6 可文本表达，转写入库,,审,审
+IMG-001-014,DOC-001,14,infographic,native_text,0.9,0.6,0.9,10,E2,0.027,L=0.6 可文本表达，转写入库,,,审
+IMG-004-014,DOC-004,14,text_scan,real_image_page,0.5,0.2,0.9,5,REVIEW,0.018,Q=0.5 低 且 V=0.9 高，转重解析/人工审核,审,审,审
+IMG-001-029,DOC-001,29,flowchart,native_text,0.9,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,审,审
+IMG-001-053,DOC-001,53,flowchart,native_text,0.9,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,审,审
+IMG-001-068,DOC-001,68,flowchart,native_text,0.9,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-002-002,DOC-002,2,flowchart,native_text,0.9,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-002-008,DOC-002,8,flowchart,native_text,0.9,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-005S-002,DOC-005S,2,flowchart,synthetic_scan,0.5,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-005S-008,DOC-005S,8,flowchart,synthetic_scan,0.5,0.8,0.9,20,E3,0.018,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-009-024,DOC-009,24,infographic,native_text,0.9,0.6,0.6,10,E2,0.018,L=0.6 可文本表达，转写入库,,,审
+IMG-006-006,DOC-006,6,chart,native_text,0.9,0.6,0.6,10,E2,0.018,L=0.6 可文本表达，转写入库,,,审
+IMG-004-004,DOC-004,4,table,real_image_page,0.5,0.5,0.9,15,REVIEW,0.015,Q=0.5 低 且 V=0.9 高，转重解析/人工审核,审,审,审
+IMG-001-024,DOC-001,24,table,native_text,0.9,0.5,0.9,15,E2,0.015,L=0.5 可文本表达，转写入库,,审,审
+IMG-005S-006,DOC-005S,6,text_scan,synthetic_scan,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-005S-009,DOC-005S,9,text_scan,synthetic_scan,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-005S-010,DOC-005S,10,text_scan,synthetic_scan,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-003S-003,DOC-003S,3,text_scan,synthetic_scan,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-003S-005,DOC-003S,5,text_scan,synthetic_scan,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-004-001,DOC-004,1,text_scan,real_image_page,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-004-005,DOC-004,5,text_scan,real_image_page,0.5,0.2,0.6,5,REVIEW,0.012,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-001-009,DOC-001,9,flowchart,native_text,0.9,0.8,0.6,20,E3,0.012,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-001-011,DOC-001,11,flowchart,native_text,0.9,0.8,0.6,20,E3,0.012,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-010-010,DOC-010,10,flowchart,native_text,0.9,0.8,0.6,20,E3,0.012,L=0.8 高（flowchart），保留图像检索,,,审
+IMG-004-003,DOC-004,3,table,real_image_page,0.5,0.5,0.6,15,REVIEW,0.01,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,审,审,审
+IMG-004-012,DOC-004,12,table,real_image_page,0.5,0.5,0.6,15,REVIEW,0.01,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,,审,审
+IMG-004-013,DOC-004,13,table,real_image_page,0.5,0.5,0.6,15,REVIEW,0.01,Q=0.5 低 且 V=0.6 高，转重解析/人工审核,,审,审
+IMG-002-004,DOC-002,4,table,native_text,0.9,0.5,0.6,15,E2,0.01,L=0.5 可文本表达，转写入库,,审,审
+IMG-003-004,DOC-003,4,table,native_text,0.9,0.5,0.6,15,E2,0.01,L=0.5 可文本表达，转写入库,,审,审
+IMG-009-019,DOC-009,19,infographic,native_text,0.9,0.6,0.3,10,E2,0.009,L=0.6 可文本表达，转写入库,,,审
+IMG-009-020,DOC-009,20,infographic,native_text,0.9,0.6,0.3,10,E2,0.009,L=0.6 可文本表达，转写入库,,,审
+IMG-009-021,DOC-009,21,infographic,native_text,0.9,0.6,0.3,10,E2,0.009,L=0.6 可文本表达，转写入库,,,审
+IMG-009-023,DOC-009,23,infographic,native_text,0.9,0.6,0.3,10,E2,0.009,L=0.6 可文本表达，转写入库,,,审
+IMG-009-025,DOC-009,25,infographic,native_text,0.9,0.6,0.3,10,E2,0.009,L=0.6 可文本表达，转写入库,,,审
+IMG-010-027,DOC-010,27,infographic,native_text,0.9,0.6,0.3,10,E2,0.009,L=0.6 可文本表达，转写入库,,,审
+IMG-005S-004,DOC-005S,4,text_scan,synthetic_scan,0.5,0.2,0.3,5,HOLD,0.006,Q=0.5 低 且 V=0.3 低，暂缓入库,审,审,审
+IMG-005S-013,DOC-005S,13,text_scan,synthetic_scan,0.5,0.2,0.3,5,HOLD,0.006,Q=0.5 低 且 V=0.3 低，暂缓入库,审,审,审
+IMG-004-006,DOC-004,6,table,real_image_page,0.5,0.5,0.3,15,HOLD,0.005,Q=0.5 低 且 V=0.3 低，暂缓入库,审,审,审
+IMG-004-009,DOC-004,9,table,real_image_page,0.5,0.5,0.3,15,HOLD,0.005,Q=0.5 低 且 V=0.3 低，暂缓入库,审,审,审
+IMG-004-011,DOC-004,11,table,real_image_page,0.5,0.5,0.3,15,HOLD,0.005,Q=0.5 低 且 V=0.3 低，暂缓入库,审,审,审

@@ -1,0 +1,14 @@
+[
+ {
+  "file": "D:/htn-agent/assets/raw/国家基层高血压防治管理指南_2025版.pdf",
+  "expect_min_chunks": 20
+ },
+ {
+  "file": "D:/htn-agent/experiment_ingest/split_volumes/DOC-009_v01.pdf",
+  "expect_min_chunks": 5
+ },
+ {
+  "file": "D:/htn-agent/experiment_ingest/split_volumes/DOC-005S_vol2.pdf",
+  "expect_min_chunks": 1
+ }
+]

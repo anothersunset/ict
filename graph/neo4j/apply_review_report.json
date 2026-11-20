@@ -1,0 +1,2857 @@
+{
+  "experiment": "AT-08：apply_review 版本发布实验",
+  "review_source": "review_queue.csv（人工审核 17 条：approve12/edit2/reject3）",
+  "result": {
+    "published_version": "gv1-rc1",
+    "base_version": "gv0-dev",
+    "n_approve_edit": 14,
+    "n_reject": 3,
+    "changes": [
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "成人高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "18周岁及以上成人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压防治管理",
+        "review_action": "reject"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压计配备",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "血常规分析仪配备",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "动态血压监测仪配备",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "药物保障",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压监测",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "收缩压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "舒张压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "首次评估",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "生活方式指导",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高盐饮食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "超重或肥胖",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "长期过量饮酒",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "随访评估",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "年度评估",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "心率",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "身高",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "体重",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "体质指数",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "腰围",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "用药指导",
+        "review_action": "edit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压达标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "保持血压长期稳定",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "积极控制其他心血管危险因素",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "吸烟",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "转诊",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "随访管理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血钾",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "自我管理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "坚持长期治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "药物不良反应认识",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "健康教育",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "运动测试",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "力量训练",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "运动后放松",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "运动训练",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "遵从医生建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "心电图",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "左心室流出道压差",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "基本公共卫生服务",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "技术培训",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "质量控制",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "技术指导",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "65岁及以上老年人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "0～6岁儿童",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "孕产妇",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "2型糖尿病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "慢阻肺病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "血糖",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "2型糖尿病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "慢阻肺病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "配备数字化智能化设备终端",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "随访预约",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "个性化健康教育",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "城乡居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "有需要的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "重点人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "白大衣高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "隐蔽性高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压药物治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降脂治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "抗血小板治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "低密度脂蛋白胆固醇",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高密度脂蛋白胆固醇",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "总胆固醇",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "空腹血糖",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "糖化血红蛋白",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "建议行口服葡萄糖耐量试验（OGTT）检测空腹和糖负荷后2 h 血糖，或检测糖化血红蛋白",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "针灸",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "推拿",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "耳穴贴压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "穴位贴敷",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "刮痧",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "中药足浴",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "中药代茶饮",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "体质调摄",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "太极拳",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "八段锦",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压及其危害",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压危险因素及其管理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "健康生活方式的内容及其重要性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "规范家庭血压测量的方法",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "定期监测血压的方法及其重要性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "自我管理的方法及其重要性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "坚持长期治疗的必要性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "对降压药物不良反应的正确认识",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "中青年人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "农村居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "男性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "女性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "城市居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "少数民族人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "h尿钠排泄量",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "心理社会因素",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "空气污染",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肿瘤治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高海拔",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "地区居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "低海拔地区居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "西藏居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "缺乏体力活动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "教育程度低",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "不合理的城市设计",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "城市的碎片化",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "缺乏健康食品供应",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "人口密度过高",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "不适宜步行出行",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "公园或绿地面积不足",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "35岁及以上成人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压健康管理规范",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压监测设备配备",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压监测",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "尿白蛋白与肌酐比值",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "脉搏波传导速度",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "踝/臂血压指数",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "内膜中层厚度",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "颈-股动脉脉搏波传导速度",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "尿酸",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "荟萃分析[133]",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "启动降压药物治疗的时机",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压治疗的目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "65~79岁老年人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "80岁及以上高龄老年人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高危和很高危患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "无严重合并症但已有亚临床靶器官损害的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "低中危的正常高值血压人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "强化干预措施",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "积极干预措施",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "采取强化降压的治疗策略",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "诊室血压控制目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "明确血压目标值",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压变异性",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压目标范围内时间",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压达标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "治疗性生活方式干预",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "正常高值血压者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减少钠盐摄入,增加钾摄入",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "限制钠盐摄入",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减少钠盐摄入",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "选择低钠富钾替代盐",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减少烹调用盐及含钠高的调味品",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减少含钠盐量较高的加工食品",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "使用定量盐勺",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "增加富钾食物摄入",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "不建议服用钾补充剂",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "合理膳食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "DASH饮食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "CHH饮食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "辣膳食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "体重指数",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "体重管理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "自我监测体重",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "合理膳食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "增加身体活动和运动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "行为干预",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "戒烟",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "限制饮酒",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "运动干预",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "有氧运动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "抗阻运动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "冥想与呼吸训练",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "柔韧性训练与拉伸训练",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "不推荐高强度运动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压控制良好的高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压没有得到控制者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "精神压力",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "联合降压治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "生活方式干预",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "药物治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压药应用的基本原则",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "联合治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "保钾利尿剂",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "中枢作用药物",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "利血平",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "可乐定",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "可乐定贴片",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压药的联合应用",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "器械治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "药物依从性差",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压诊治经验",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "继发性高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "中医药应用",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "情志不遂",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "饮食不节",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "久病过劳",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "年迈体虚",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "针灸治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "针灸干预研究",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "餐后2h血糖",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血糖控制目标放宽",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "糖尿病药物治疗建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "综合控制代谢性心血管危险因素",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "调脂治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压联合调脂治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "确定LDL-C目标值",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "首选他汀类药物治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "启用贝特类或Omega-3多不饱和脂肪酸治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "尽早进行血脂等各项ASCVD危险因素筛查",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高胆固醇血症",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "非高密度脂蛋白胆固醇",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "甘油三酯",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降LDL-C药物治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降甘油三酯治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血清尿酸",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "控制血压的同时补充叶酸",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "生活方式干预",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "靶器官损害筛查",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "随访观察",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "诊室外血压测量",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压药物治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "个体化调整服药时间",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "老年ISH",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "青少年ISH",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "单纯舒张期高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "并存多种共病或老年综合征患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "衰弱患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "老年人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "老年综合评估",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "日常活动能力",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "认知功能",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "儿童",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "3~17岁儿童青少年",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "孕妇",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "妊娠期高血压疾病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "普及心脑血管疾病相关健康教育",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "控制危险因素",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "低血流动力学因素",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并认知障碍患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压控制建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "认知功能障碍",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "痴呆",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压控制策略",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压控制目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "强化降压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "缓慢降压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压治疗目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "体力活动不足",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高龄老年人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "开始药物治疗的老年患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "老年患者血压监测建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "脉压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "规律身体活动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "健康膳食",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "50~60岁以上人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "50岁以下中青年",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并颈动脉狭窄",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并肾脏疾病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "CKD",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "合并症状性颅外颈动脉狭窄的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "存在颈动脉粥样硬化的高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "无蛋白尿的CKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "有蛋白尿的CKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "糖尿病和非糖尿病肾病的CKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "eGFR",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "CKD合并高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血液透析患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "腹膜透析患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "容量管理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "腹膜透析患者血压控制目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P050-C274",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "糖尿病患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并肥胖患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减重（低热量饮食与增加体力活动）",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "改善生活方式与降压药联合",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肥胖高血压患者降压目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P051-C278",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "合并PAD的高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "存在糖尿病和CKD的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "70岁以上老年人",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "PAD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "存在下肢动脉疾病的高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "伴有颈动脉狭窄的高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并慢性HFpEF患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并急性心力衰竭患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "平均动脉压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "慢性肾脏病",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "CKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "夜间血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "老年CKD合并高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "65~79 岁的老年CKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高龄老年(≥80 岁)CKD 患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "白蛋白排泌率(AER)",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "蛋白排泌率(PER)",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "白蛋白肌酐比(ACR)",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "蛋白肌酐比值(PCR)",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "糖尿病合并高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "2型糖尿病患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "应特别强调针对超重和肥胖的干预措施",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "一般糖尿病患者的血压控制目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P051-C277",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肥胖人群降压目标建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "改善生活方式与降压药结合建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减重建议（低热量饮食与增加体力活动）",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "代谢综合征",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "健康膳食和合理运动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "适当增加运动",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肿瘤患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肿瘤治疗期间血压目标值",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肿瘤治疗期间诊室外血压测量",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "家庭自测血压用于监测",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "戒烟并提供戒烟指导",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减少环境暴露",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "环境暴露（空气污染、燃料烟雾、职业粉尘）",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "早期识别硬皮病肾危象",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "推迟手术",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血压控制目标为<140/90 mmHg",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "术中血压波动幅度不超过基础血压的30%",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P055-C290",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肾实质性高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "饮食限盐",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "强化降压治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "ADPKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P057-C295",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "PAD患者血压控制目标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "颈动脉狭窄患者降压治疗建议",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P049-C269",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高龄老年(≥80岁)CKD患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "如能耐受可考虑进一步降低血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并肥胖的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并严重肥胖的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "减重代谢手术",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "代谢综合征治疗强调综合干预及全面达标",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "术前血压仍高于180/110 mmHg 的患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "难治性高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "失眠障碍",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "焦虑抑郁",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "合并焦虑抑郁的高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并失眠障碍患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "失眠认知行为治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "继发性高血压筛查",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "睡眠健康教育",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "电解质",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肾功能",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "监测电解质和肾功能",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P061-C306",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "靶器官损害评估",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压急症患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并急性缺血性脑卒中患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并急性出血性脑卒中患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "急性缺血性脑卒中后24小时内血压升高应谨慎处理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "急性出血性脑卒中应先综合评估血压再决定是否降压治疗",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "35岁及以上常住居民",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "首诊测血压制度",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P068-C325",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压易患人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "分级管理",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "建立慢性病管理信息系统与远程管理平台",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "建立医联体远程会诊与数据传输系统",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "HTN-GDL-2024-DOC-0005-P068-C326",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "生活方式指导",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "建议改变生活方式并适当减少钠摄入量",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "推荐肺功能检查以尽早发现和诊断COPD",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "严格限盐",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "肾功能减退患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "原发性醛固酮增多症",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "初诊高血压患者",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "血醛固酮/肾素比值",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "库欣综合征",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "甲状腺功能亢进症",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "甲状腺功能减退症",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "先天性肾上腺增生",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "单基因遗传性高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并肾上腺意外瘤、低血钾、糖脂代谢紊乱的人群",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "儿童起病的高血压合并低血钾同时出现低肾素、低醛固酮",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "个体化降压方案",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "控制性降压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "避免过快降压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "主动脉夹层患者迅速降压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压合并主动脉夹层",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "高血压",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "健康生活方式",
+        "review_action": "inherit"
+      },
+      {
+        "op": "clone_node",
+        "name": "定期监测血压",
+        "review_action": "approve"
+      },
+      {
+        "op": "clone_node",
+        "name": "降压药物不良反应认识",
+        "review_action": "approve"
+      }
+    ],
+    "n_relations_cloned": 1082,
+    "n_rejected_marked": 1,
+    "n_nodes_in_new_version": 568
+  },
+  "rollback": "MCP server.py 环境变量 NEO4J_GRAPH_VERSION 切换 graph_version 即回滚（查询层过滤，两版本共存）",
+  "generated_at": "2026-11-14T17:42:14"
+}

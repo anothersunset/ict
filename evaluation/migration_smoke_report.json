@@ -1,0 +1,35 @@
+{
+  "test": "多行业迁移烟雾测试（medical → gov_affairs）",
+  "n_tests": 5,
+  "n_pass": 5,
+  "conclusion": "通用模板骨架在 domain_profile 切换后全部可复用",
+  "note": "政务 profile 为演示性烟雾测试，未开展政务领域生产部署（任务书 7.6 口径）",
+  "tested_at": "2026-11-14T02:30:54",
+  "results": [
+    {
+      "test": "T1 schema 替换",
+      "pass": true,
+      "detail": "领域特定项交集 0（须为0）；共享溯源关系 ['SUPPORTED_BY']（≥1 合理）"
+    },
+    {
+      "test": "T2 术语词表替换",
+      "pass": true,
+      "detail": "政务词表 3 条，类 {'RequiredMaterial', 'LegalBasis', 'GovService'} 全部落在政务 schema 内"
+    },
+    {
+      "test": "T3 查询模板裁剪",
+      "pass": true,
+      "detail": "政务 ['T1_search_by_topic', 'T3_evidence_of_recommendation'] ⊆ 医疗 ['T1_search_by_topic', 'T2_multihop_from_condition', 'T3_evidence_of_recommendation', 'T4_indicators_of_action', 'T5_applies_to_population']: True"
+    },
+    {
+      "test": "T4 安全红线替换",
+      "pass": true,
+      "detail": "医疗红线 ['no_diagnosis', 'no_dosage', 'org_vs_person'] / 政务红线 ['authority_check', 'no_legal_advice']"
+    },
+    {
+      "test": "T5 骨架零改动复用",
+      "pass": true,
+      "detail": "政务词表加载 8 别名映射；\"居住证办理\"命中=True"
+    }
+  ]
+}

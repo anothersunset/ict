@@ -1,0 +1,8 @@
+{
+  "n_transcribed": 13,
+  "n_failed": 0,
+  "n_vlm_chunks": 13,
+  "n_chunks_merged": 564,
+  "model": "glm-4v-plus",
+  "ran_at": "2026-11-14T02:28:29"
+}

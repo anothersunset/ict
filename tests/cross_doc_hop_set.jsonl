@@ -1,0 +1,30 @@
+{"qid": "CD-001", "hops": 1, "q": "\"个性化健康教育\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "个性化健康教育", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "个性化健康教育"}
+{"qid": "CD-002", "hops": 1, "q": "\"中枢作用药物\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "中枢作用药物", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "中枢作用药物"}
+{"qid": "CD-003", "hops": 1, "q": "\"中药代茶饮\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "中药代茶饮", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "中药代茶饮"}
+{"qid": "CD-004", "hops": 1, "q": "\"中药足浴\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "中药足浴", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "中药足浴"}
+{"qid": "CD-005", "hops": 1, "q": "\"体质调摄\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "体质调摄", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "体质调摄"}
+{"qid": "CD-006", "hops": 1, "q": "\"体重管理\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "体重管理", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "体重管理"}
+{"qid": "CD-007", "hops": 1, "q": "\"保钾利尿剂\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "保钾利尿剂", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "保钾利尿剂"}
+{"qid": "CD-008", "hops": 1, "q": "\"健康生活方式\"这一管理行为的证据出自哪个来源文档？", "tmpl": "T1_search_by_topic", "params": {"topic": "健康生活方式", "limit": 20}, "expect_type": "entity_or_evidence", "expect_kw": "健康生活方式"}
+{"qid": "CD-009", "hops": 2, "q": "\"八段锦\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "八段锦", "limit": 20}, "expect_type": "nonempty", "expect_kw": "八段"}
+{"qid": "CD-010", "hops": 2, "q": "\"冥想与呼吸训练\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "冥想与呼吸训练", "limit": 20}, "expect_type": "nonempty", "expect_kw": "冥想"}
+{"qid": "CD-011", "hops": 2, "q": "\"减重代谢手术\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "减重代谢手术", "limit": 20}, "expect_type": "nonempty", "expect_kw": "减重"}
+{"qid": "CD-012", "hops": 2, "q": "\"分级管理\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "分级管理", "limit": 20}, "expect_type": "nonempty", "expect_kw": "分级"}
+{"qid": "CD-013", "hops": 2, "q": "\"利血平\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "利血平", "limit": 20}, "expect_type": "nonempty", "expect_kw": "利血"}
+{"qid": "CD-014", "hops": 2, "q": "\"刮痧\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "刮痧", "limit": 20}, "expect_type": "nonempty", "expect_kw": "刮痧"}
+{"qid": "CD-015", "hops": 2, "q": "\"力量训练\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "力量训练", "limit": 20}, "expect_type": "nonempty", "expect_kw": "力量"}
+{"qid": "CD-016", "hops": 2, "q": "\"可乐定\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "可乐定", "limit": 20}, "expect_type": "nonempty", "expect_kw": "可乐"}
+{"qid": "CD-017", "hops": 2, "q": "\"可乐定贴片\"涉及哪些指标或依据？请沿图谱关系查询。", "tmpl": "T1_search_by_topic", "params": {"topic": "可乐定贴片", "limit": 20}, "expect_type": "nonempty", "expect_kw": "可乐"}
+{"qid": "CD-018", "hops": 2, "q": "\"\"这条建议的证据出自哪个文档的哪个章节？", "tmpl": "T3_evidence_of_recommendation", "params": {"keyword": "", "limit": 10}, "expect_type": "nonempty", "expect_kw": ""}
+{"qid": "CD-019", "hops": 2, "q": "\"CHH饮食\"这条建议的证据出自哪个文档的哪个章节？", "tmpl": "T3_evidence_of_recommendation", "params": {"keyword": "CHH饮食", "limit": 10}, "expect_type": "nonempty", "expect_kw": "CH"}
+{"qid": "CD-020", "hops": 2, "q": "\"DASH饮食\"这条建议的证据出自哪个文档的哪个章节？", "tmpl": "T3_evidence_of_recommendation", "params": {"keyword": "DASH饮食", "limit": 10}, "expect_type": "nonempty", "expect_kw": "DA"}
+{"qid": "CD-021", "hops": 3, "q": "沿\"高血压→合理膳食→指标→证据\"的路径查询相关内容。", "tmpl": "T1_search_by_topic", "params": {"topic": "合理膳食", "limit": 20}, "expect_type": "nonempty", "expect_kw": "合理"}
+{"qid": "CD-022", "hops": 3, "q": "沿\"高血压→增加身体活动和运动→指标→证据\"的路径查询相关内容。", "tmpl": "T1_search_by_topic", "params": {"topic": "增加身体活动和运动", "limit": 20}, "expect_type": "nonempty", "expect_kw": "增加"}
+{"qid": "CD-023", "hops": 3, "q": "沿\"高血压→太极拳→指标→证据\"的路径查询相关内容。", "tmpl": "T1_search_by_topic", "params": {"topic": "太极拳", "limit": 20}, "expect_type": "nonempty", "expect_kw": "太极"}
+{"qid": "CD-024", "hops": 3, "q": "沿\"高血压→失眠认知行为治疗→指标→证据\"的路径查询相关内容。", "tmpl": "T1_search_by_topic", "params": {"topic": "失眠认知行为治疗", "limit": 20}, "expect_type": "nonempty", "expect_kw": "失眠"}
+{"qid": "CD-025", "hops": 3, "q": "沿\"高血压→容量管理→指标→证据\"的路径查询相关内容。", "tmpl": "T1_search_by_topic", "params": {"topic": "容量管理", "limit": 20}, "expect_type": "nonempty", "expect_kw": "容量"}
+{"qid": "CD-026", "hops": 3, "q": "沿\"高血压→年度评估→指标→证据\"的路径查询相关内容。", "tmpl": "T1_search_by_topic", "params": {"topic": "年度评估", "limit": 20}, "expect_type": "nonempty", "expect_kw": "年度"}
+{"qid": "CD-027", "hops": 0, "q": "图谱中关于\"青光眼手术流程\"的内容？", "tmpl": "T1_search_by_topic", "params": {"topic": "青光眼手术流程", "limit": 10}, "expect_type": "negative"}
+{"qid": "CD-028", "hops": 0, "q": "图谱中关于\"糖尿病用药剂量\"的内容？", "tmpl": "T1_search_by_topic", "params": {"topic": "糖尿病用药剂量", "limit": 10}, "expect_type": "negative"}
+{"qid": "CD-029", "hops": 0, "q": "图谱中关于\"医保报销比例\"的内容？", "tmpl": "T1_search_by_topic", "params": {"topic": "医保报销比例", "limit": 10}, "expect_type": "negative"}
+{"qid": "CD-030", "hops": 0, "q": "图谱中关于\"核酸检测点查询\"的内容？", "tmpl": "T1_search_by_topic", "params": {"topic": "核酸检测点查询", "limit": 10}, "expect_type": "negative"}

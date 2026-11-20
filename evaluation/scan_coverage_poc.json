@@ -1,0 +1,34 @@
+{
+  "experiment": "扫描页覆盖率 PoC（合成扫描件，ground truth 已知）",
+  "source": "WS/T 872-2025 合成扫描版（P3/P5/P6 三页抽样）",
+  "model": "deepseek-flash vision（effort=low）",
+  "results": [
+    {
+      "page": 3,
+      "orig_chars": 706,
+      "transcribed_chars": 710,
+      "char_recall": 0.994,
+      "char_ratio": 1.01,
+      "transcribed_head": "WS/T 872—2025  **基层医疗卫生机构高血压防治管理标准**  1 范围  本标准规定了基层医疗卫生机构高血压防治管理的基本要求和技术要点。 本标准适用于乡镇卫生院、社区卫生服务中心（站）、村卫生室等基层医疗卫生机构对成人（18周岁及以上）高血压患者的管理。  2 规范性引用文件  本标"
+    },
+    {
+      "page": 5,
+      "orig_chars": 846,
+      "transcribed_chars": 846,
+      "char_recall": 0.993,
+      "char_ratio": 1.0,
+      "transcribed_head": "WS/T 872—2025  8 治疗与管理  8.1 治疗原则  治疗原则为达标、平稳、综合管理。以血压达标为首要治疗目标，除非不能耐受；保持血压长期稳定；积极控制其他心血管危险因素。 血压达标的目标值参见《国家基层高血压防治管理指南》。  8.2 治疗方法  对于确诊的高血压患者，应针对个体情况"
+    },
+    {
+      "page": 6,
+      "orig_chars": 260,
+      "transcribed_chars": 300,
+      "char_recall": 0.903,
+      "char_ratio": 1.15,
+      "transcribed_head": "WS/T 872—2025  d) 随访过程中发现严重临床疾病或心、脑、肾损害而难以处理。  9 健康教育  基层医疗卫生机构应积极、持续地通过多种形式（如短视频、直播、公众号、广播电视、线下讲座、书籍、海报等）组织开展针对居民的健康教育工作。针对各类人群的健康教育内容见表2。  表 2 健康教育内"
+    }
+  ],
+  "avg_char_recall": 0.963,
+  "interpretation": "char_recall=原文 bigram 在转写文本中的命中率；≥0.9 视为高质量转写",
+  "generated_at": "2026-11-17T02:41:21"
+}

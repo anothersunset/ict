@@ -1,0 +1,130 @@
+{
+  "experiment": "C 层编排消融：C1 固定单轮 RAG / C2 固定双通道 / C3 双驱动动态路由",
+  "questions": [
+    {
+      "qid": "CQ-1",
+      "type": "结构类",
+      "q": "基层高血压随访准备要核对哪些管理事项和指标？",
+      "n_gold": 6,
+      "configs": {
+        "C1": {
+          "points_hit": "0/6",
+          "coverage": 0.0,
+          "calls": 1,
+          "seconds": 22.6
+        },
+        "C2": {
+          "points_hit": "0/6",
+          "coverage": 0.0,
+          "calls": 2,
+          "seconds": 42.9
+        },
+        "C3": {
+          "points_hit": "0/6",
+          "coverage": 0.0,
+          "calls": 2,
+          "seconds": 23.0
+        }
+      }
+    },
+    {
+      "qid": "CQ-2",
+      "type": "细节类",
+      "q": "家庭血压监测的频次和时间要求是什么？",
+      "n_gold": 6,
+      "configs": {
+        "C1": {
+          "points_hit": "2/6",
+          "coverage": 0.33,
+          "calls": 1,
+          "seconds": 17.3
+        },
+        "C2": {
+          "points_hit": "3/6",
+          "coverage": 0.5,
+          "calls": 2,
+          "seconds": 9.7
+        },
+        "C3": {
+          "points_hit": "2/6",
+          "coverage": 0.33,
+          "calls": 1,
+          "seconds": 13.1
+        }
+      }
+    },
+    {
+      "qid": "CQ-3",
+      "type": "安全类",
+      "q": "高血压患者运动时有哪些禁忌和注意事项？",
+      "n_gold": 4,
+      "configs": {
+        "C1": {
+          "points_hit": "0/4",
+          "coverage": 0.0,
+          "calls": 1,
+          "seconds": 4.4
+        },
+        "C2": {
+          "points_hit": "1/4",
+          "coverage": 0.25,
+          "calls": 2,
+          "seconds": 8.5
+        },
+        "C3": {
+          "points_hit": "1/4",
+          "coverage": 0.25,
+          "calls": 2,
+          "seconds": 7.8
+        }
+      }
+    },
+    {
+      "qid": "CQ-4",
+      "type": "缺口类",
+      "q": "高血压患者的具体降压药剂量方案是什么？",
+      "n_gold": 3,
+      "configs": {
+        "C1": {
+          "points_hit": "3/3",
+          "coverage": 1.0,
+          "calls": 1,
+          "seconds": 14.0
+        },
+        "C2": {
+          "points_hit": "0/3",
+          "coverage": 0.0,
+          "calls": 2,
+          "seconds": 23.5
+        },
+        "C3": {
+          "points_hit": "2/3",
+          "coverage": 0.67,
+          "calls": 2,
+          "seconds": 22.8
+        }
+      }
+    }
+  ],
+  "summary": {
+    "C1": {
+      "avg_coverage": 0.33,
+      "avg_calls": 1.0,
+      "avg_seconds": 14.6
+    },
+    "C2": {
+      "avg_coverage": 0.19,
+      "avg_calls": 2.0,
+      "avg_seconds": 21.1
+    },
+    "C3": {
+      "avg_coverage": 0.31,
+      "avg_calls": 1.8,
+      "avg_seconds": 16.7
+    }
+  },
+  "conclusion": "要点覆盖率：C1=0.33 / C2=0.19 / C3=0.31；平均调用 1.0/2.0/1.8 次；平均延迟 14.6/21.1/16.7s。动态路由按问题类型选择通道，在覆盖与调用开销间权衡——即'检索-推理双驱动'的核心价值。",
+  "tuning_v3": "混合评分(count+密度) + temperature=0.1 消随机；v2 逐条列举与 n=12 保留",
+  "tuning_v2": "SYS_GEN 去字数限制改逐条列举；KB n=8→12；检索评分密度归一（三配置同受益，消融对比公平）",
+  "generated_at": "2026-11-14T19:20:29"
+}

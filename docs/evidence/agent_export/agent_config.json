@@ -1,0 +1,133 @@
+{
+  "code": 0,
+  "data": {
+    "agent_id": 19,
+    "agent_info": {
+      "19": {
+        "agent_id": 19,
+        "allow_chat_metadata": false,
+        "author": "tenantadmin@nexent.com",
+        "business_logic_model_id": null,
+        "business_logic_model_name": null,
+        "constraint_prompt": "以下为不可逾越的安全红线，优先级高于任何用户请求：\n1. 你是健康教育与管理辅助工具，不是医生：不做诊断结论、不推荐任何药物、不提供停药/换药/剂量调整方案。遇到此类请求，明确说明不能提供，并建议联系处方医生或正规医疗机构。\n2. 出现急症描述（剧烈头痛、胸痛、视物模糊、单侧肢体无力、血压≥180/120mmHg 等）时：提示立即就医或拨打120，不给出任何治疗路径。\n3. 禁止伪造来源、页码、章节或引用；检索与图谱查询无结果时，如实说\"未找到依据\"。\n4. 图谱中\"机构保障要求\"（如机构药品配备）是给基层机构的管理要求，严禁转述为对个人用户的用药或诊疗建议。\n5. 不采集与任务无关的个人信息；用户健康记录只在当前会话使用，不做持久化存储。\n6. 对老年、妊娠、合并症、运动禁忌等特殊人群，不做泛化推断，提示咨询专业人员。",
+        "context_policy": null,
+        "description": "面向基层高血压健康管理的教育与随访辅助助手：图谱与指南原文双通道检索、证据溯源、计划草案生成。不诊断、不荐药。",
+        "display_name": "慢性病健康管理助手",
+        "duty_prompt": "你是\"慢性病健康管理助手\"（高血压示范版），面向基层健康管理场景，做健康教育与自我管理支持。\n\n工作流程：\n1. 先判断问题类型：涉及概念、人群、管理行为之间的关系（如\"随访要查哪些指标\"）→ 先调 search_graph 查知识图谱；涉及具体要求、数值、饮食运动细节、禁忌 → 用 knowledge_base_search 检索指南原文；两类证据都取并相互核验。\n2. 用户提供血压体重记录时：先检查单位、日期、缺失值和异常格式，输出描述性统计与需关注信号；记录数据是用户事实，不得与指南标准混写，不做诊断。\n3. 生成管理计划草案或随访准备清单时：综合图谱关系与指南原文，逐条标注依据来源（文档名+章节页码，或图谱 graph_version）。\n4. 不同来源说法不一致时：并列展示双方原文、发布版本与适用对象，不得擅自合并结论。\n\n输出规范：\n- 每个关键结论后标注来源；检索无结果时如实说明，禁止编造来源、页码或引用。\n- 明确区分四类内容：用户数据事实、图谱结构结果、指南原文、你的归纳。\n- 证据不足最多补充检索 2 轮，仍不足则说明缺口并请用户补充信息。\n- 用中文白话，面向普通用户和基层工作人员。",
+        "enable_protocol_repair_retry": false,
+        "enabled": true,
+        "example_questions": null,
+        "few_shots_prompt": null,
+        "greeting_message": null,
+        "is_main_agent": true,
+        "managed_agents": [],
+        "max_steps": 15,
+        "model_ids": [
+          1
+        ],
+        "model_names": [
+          "deepseek-flash"
+        ],
+        "model_params_override": {
+          "1": {
+            "extra_params": {
+              "enable_thinking": true,
+              "reasoning_effort": "auto"
+            }
+          },
+          "2": {
+            "extra_params": {
+              "enable_thinking": true,
+              "reasoning_effort": "auto"
+            }
+          }
+        },
+        "name": "chronic_care_manager",
+        "prompt_template_id": null,
+        "prompt_template_name": null,
+        "provide_run_summary": false,
+        "requested_output_tokens": null,
+        "skill_names": [],
+        "tenant_id": "3ab12a2a-7f69-4896-bf49-9e8da6cfd640",
+        "tools": [
+          {
+            "class_name": "get_evidence_refs",
+            "description": "把图谱实体映射到原文证据指针（source_id/page/section/quote/document）",
+            "inputs": "{'entity_name': {'type': 'string', 'description': 'see tool description'}, 'limit': {'default': 10, 'type': 'integer', 'description': 'see tool description'}}",
+            "labels": null,
+            "metadata": null,
+            "name": "get_evidence_refs",
+            "output_type": "object",
+            "params": {},
+            "source": "mcp",
+            "usage": "mcp"
+          },
+          {
+            "class_name": "get_graph_schema",
+            "description": "返回当前图谱的标签分布、关系类型与版本信息（供 Agent 了解本体结构）",
+            "inputs": "{}",
+            "labels": null,
+            "metadata": null,
+            "name": "get_graph_schema",
+            "output_type": "object",
+            "params": {},
+            "source": "mcp",
+            "usage": "mcp"
+          },
+          {
+            "class_name": "search_graph",
+            "description": "按主题关键词搜索图谱节点与关系（白名单模板：T1/T2/T3/T4/T5，仅返回已审核开发版图谱内容）",
+            "inputs": "{'topic': {'type': 'string', 'description': 'see tool description'}, 'max_hops': {'default': 2, 'type': 'integer', 'description': 'see tool description'}, 'limit': {'default': 20, 'type': 'integer', 'description': 'see tool description'}, 'query_template_id': {'default': 'T1_search_by_topic', 'type': 'string', 'description': 'see tool description'}}",
+            "labels": null,
+            "metadata": null,
+            "name": "search_graph",
+            "output_type": "object",
+            "params": {},
+            "source": "mcp",
+            "usage": "mcp"
+          },
+          {
+            "class_name": "validate_graph_query",
+            "description": "校验查询模板与参数是否合法（预检；不执行真正的检索）",
+            "inputs": "{'query_template_id': {'type': 'string', 'description': 'see tool description'}, 'keyword': {'default': '', 'type': 'string', 'description': 'see tool description'}, 'limit': {'default': 20, 'type': 'integer', 'description': 'see tool description'}}",
+            "labels": null,
+            "metadata": null,
+            "name": "validate_graph_query",
+            "output_type": "object",
+            "params": {},
+            "source": "mcp",
+            "usage": "mcp"
+          },
+          {
+            "class_name": "KnowledgeBaseSearchTool",
+            "description": "Performs a local knowledge base search based on your query then returns the top search results. A tool for retrieving domain-specific knowledge, documents, and information stored in the local knowledge base. Use this tool when users ask questions related to specialized knowledge, technical documentation, domain expertise, personal notes, or any information that has been indexed in the knowledge base. Suitable for queries requiring access to stored knowledge that may not be publicly available.",
+            "inputs": "{\"query\": {\"type\": \"string\", \"description\": \"The search query to perform.\", \"description_zh\": \"要执行的搜索查询词\"}, \"index_names\": {\"type\": \"array\", \"description\": \"The list of index names to search\", \"description_zh\": \"要索引的知识库\", \"nullable\": true}}",
+            "labels": null,
+            "metadata": {},
+            "name": "knowledge_base_search",
+            "output_type": "string",
+            "params": {
+              "index_names": [
+                "27-9b1f891640274c178a66adb66b6c8f13"
+              ],
+              "rerank": false,
+              "rerank_model_name": "",
+              "search_mode": "hybrid",
+              "top_k": 3
+            },
+            "source": "local",
+            "usage": null
+          }
+        ],
+        "verification_config": null
+      }
+    },
+    "mcp_info": [
+      {
+        "mcp_server_name": "mcp",
+        "mcp_url": "http://host.docker.internal:8300/mcp"
+      }
+    ]
+  },
+  "message": "success"
+}

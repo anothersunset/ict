@@ -1,0 +1,28 @@
+{
+  "n_candidates": 2754,
+  "status_counts": {
+    "pass": 2468,
+    "warn": 105,
+    "blocked": 181
+  },
+  "flag_counts": {
+    "V1": 0,
+    "V2": 0,
+    "V3": 0,
+    "V4": 0,
+    "V5": 0,
+    "V6": 0,
+    "DOMAIN-MISMATCH": 69,
+    "QUOTE-NOT-IN-CHUNK": 96,
+    "QUOTE-PARTIAL": 30,
+    "RANGE-MISMATCH": 10,
+    "SAFE-NO-DIAGNOSIS": 2,
+    "QUOTE-MISSING": 50,
+    "QUOTE-ELSEWHERE": 35,
+    "SAFE-NO-DOSAGE": 2,
+    "EVIDENCE-REQUIRED": 8
+  },
+  "n_term_normalized": 1248,
+  "n_entities_total": 1627,
+  "validated_at": "2026-11-14T12:53:19"
+}
