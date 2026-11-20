@@ -1,0 +1,28 @@
+# 医疗零信任 FGA MCP 服务（方案 B 容器化部署，默认隔离端口 8309 零干扰宿主机 8300）
+# 复用本机已有 deployment-mcp:latest 镜像，直连现役 htn-neo4j:7687（密钥自动从挂载的 deployment/.env 读取）
+# 启动：docker compose -f deployment/docker-compose-mcp-fga.yml up -d
+# 若需正式接管 8300：停止宿主机 8300 后把下方 8309 改为 8300 即可
+name: htn-mcp-fga
+services:
+  mcp-fga:
+    image: deployment-mcp:latest
+    container_name: htn-mcp-fga
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python", "-u", "mcp_server/server.py"]
+    environment:
+      - HTN_AGENT_ROOT=/app
+      - NEO4J_URI=bolt://htn-neo4j:7687
+      - HTN_MCP_ACL_MODE=fga
+      - HTN_MCP_PORT=8309
+      - HTN_MCP_AUDIT_LOG=/app/mcp_server/fga_audit_log.jsonl
+    volumes:
+      - ..:/app
+    ports:
+      - "8309:8309"
+    networks:
+      - nexent_network
+
+networks:
+  nexent_network:
+    external: true

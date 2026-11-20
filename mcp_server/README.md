@@ -49,3 +49,10 @@
 
 - T1 对 topic 做 N-gram 子串展开（DBG-05 修复）：Agent 传整句（"高血压随访 管理事项 指标"）也能命中（0→20 条）；代价是可能返回较宽结果集，由 Agent 自行筛选。
 - 服务重启需在 Nexent MCP 仓库点"连通性校验"刷新状态。
+
+## 2026-11-20 方案 B 升级：医疗零信任 FGA 策略引擎（`fga_policy.py`）
+
+- 声明全量 5 项 Nexent 官方约定身份字段：`user_account / user_name / user_groups / tenant_id / tenant_name`（平台自动从会话注入，模型不可见不可伪造）。
+- 通过 `HTN_MCP_ACL_MODE=fga` 启用四级医疗角色内容级裁剪（`ADMIN_KNOWLEDGE` 全量读写、`CLINICAL_DOCTOR` 全量临床+机构保障只读、`CLINICAL_NURSE` 屏蔽 `OrgRequirement`、`PATIENT_PUBLIC` 硬隔离 `OrgRequirement` 与机构管理词并强制 PII 脱敏+患者安全声明；跨租户与匿名直接拒绝）。
+- 业务入参实时运行 Prompt Injection 身份伪造检测，违规企图写入带 SHA-256 防篡改摘要的 `fga_audit_log.jsonl`。
+- 容器化隔离验证部署：`docker compose -f deployment/docker-compose-mcp-fga.yml up -d`（默认 `:8309`，零干扰宿主机 `:8300`）。

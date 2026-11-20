@@ -17,11 +17,18 @@ from pathlib import Path
 from fastmcp import FastMCP
 from neo4j import GraphDatabase
 
-# 工程根：容器内用环境变量 HTN_AGENT_ROOT 覆盖（容器化部署），本机默认 D:/htn-agent
-PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT', 'D:/htn-agent'))
-GRAPH_VERSION = 'gv0-dev'
+# 工程根：容器内用环境变量 HTN_AGENT_ROOT 覆盖（容器化部署），本机默认自动兼容 Windows/WSL
+_DEFAULT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT', str(_DEFAULT_ROOT)))
+GRAPH_VERSION = os.environ.get('NEO4J_GRAPH_VERSION', 'gv0-dev')
 NEO4J_URI = os.environ.get('NEO4J_URI', 'bolt://localhost:7687')
 NEO4J_USER = 'neo4j'
+
+# 引入零信任 FGA 策略引擎（兼容脚本直跑与模块导入）
+_THIS_DIR = str(Path(__file__).resolve().parent)
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+import fga_policy  # noqa: E402
 
 def get_password():
     pw = os.environ.get('NEO4J_PASSWORD')
@@ -87,7 +94,7 @@ def driver():
 def rows_to_json(records):
     return [dict(r) for r in records]
 
-def wrap(data, template_id, error=None, caller=None):
+def wrap(data, template_id, error=None, caller=None, fga_summary=None):
     payload = {
         'request_schema_version': '1.0',
         'query_template_id': template_id,
@@ -98,43 +105,66 @@ def wrap(data, template_id, error=None, caller=None):
     }
     if caller is not None:
         payload['caller_identity'] = caller   # B-3 平台注入身份回显（透传证据）
+    if fga_summary is not None:
+        payload['fga_policy_applied'] = fga_summary  # 方案 B 零信任 FGA 内容过滤回执
     return json.dumps(payload, ensure_ascii=False)
 
 
 # ------------------------------------------------------------------
-# B-3 身份透传与 ACL（2026-11-20）
-# 平台对 inputSchema 中声明的 user_account/user_groups/tenant_id 约定字段
-# 自动注入登录者身份（模型不可见不可伪造）。工具端职责：
-#   1) 审计落盘 audit_log.jsonl；2) caller_identity 回显；3) strict 模式组校验。
-# ACL 模式由环境变量 HTN_MCP_ACL_MODE 控制：open（默认，放行+审计）/ strict（无组即拒）。
+# B-3 + 方案 B：零信任身份透传与 FGA 三元组内容过滤（2026-11-20 升级）
+# 平台对 inputSchema 中声明的 user_account/user_name/user_groups/tenant_id/tenant_name
+# 约定字段自动注入登录者可信身份（模型不可见不可伪造）。工具端职责：
+#   1) 角色解析 + 跨租户硬阻断；2) 参数防伪造注入检测；
+#   3) 实体类×文档域×ADR-001×PII 细粒度内容级过滤；4) pathlib 防篡改审计落盘。
+# ACL 模式由环境变量 HTN_MCP_ACL_MODE 控制：
+#   open（兼容旧脚本：无身份放行，有身份则执行 FGA 内容过滤）/
+#   fga（推荐零信任：匿名与跨租户拒访 + 全量四维内容级过滤）/
+#   strict（无用户组即拒访 + 全量四维内容级过滤）。
 # ------------------------------------------------------------------
 _ACL_MODE = os.environ.get('HTN_MCP_ACL_MODE', 'open').strip().lower()
-_AUDIT_LOG = Path(__file__).resolve().parent / 'audit_log.jsonl'
+_AUDIT_LOG = Path(os.environ.get('HTN_MCP_AUDIT_LOG', str(Path(__file__).resolve().parent / 'audit_log.jsonl')))
+_ALLOWED_TENANTS = {
+    t.strip() for t in os.environ.get('HTN_ALLOWED_TENANTS', '').split(',') if t.strip()
+} or None
 
 
-def _caller(tool_name, user_account, user_groups, tenant_id):
-    """组装调用者身份上下文并写审计日志。"""
+def _evaluate_caller(tool_name, user_account='', user_groups=None, tenant_id='',
+                     user_name='', tenant_name='', business_inputs=None):
+    """解析平台透传可信身份、检测入参伪造企图、执行角色策略解析并落盘防篡改审计日志。"""
     groups = user_groups if isinstance(user_groups, list) else []
+    acct = (user_account or user_name or '').strip()
+    tid = (tenant_id or tenant_name or '').strip()
+    alerts = fga_policy.detect_spoofing_in_inputs(business_inputs or {})
+    policy, deny = fga_policy.resolve_role(
+        user_account=acct,
+        user_groups=groups,
+        tenant_id=tid,
+        acl_mode=_ACL_MODE,
+        allowed_tenants=_ALLOWED_TENANTS,
+    )
     caller = {
-        'user_account': user_account or '',
+        'user_account': acct,
         'user_groups': groups,
-        'tenant_id': tenant_id or '',
+        'tenant_id': tid,
         'acl_mode': _ACL_MODE,
+        'effective_role': policy.role_id if policy else 'DENIED',
+        'role_label_zh': policy.label_zh if policy else '拒绝访问',
+        'security_alerts': alerts,
     }
-    try:
-        rec = {'ts': datetime.datetime.now().isoformat(timespec='seconds'), 'tool': tool_name, **caller}
-        with open(_AUDIT_LOG, 'a', encoding='utf-8') as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + '\n')
-    except Exception as e:
-        caller['audit_error'] = f'{type(e).__name__}: {str(e)[:150]}'  # 暴露审计失败原因（不阻断业务）
-    return caller
-
-
-def _acl_deny(caller):
-    """strict 模式下无有效组 → 拒绝；open 模式或组非空 → None（放行）。"""
-    if _ACL_MODE == 'strict' and not caller['user_groups']:
-        return 'ACL denied: caller has no user_groups (mode=strict, user=%s)' % (caller['user_account'] or 'anonymous')
-    return None
+    audit_err = fga_policy.append_audit_record(_AUDIT_LOG, {
+        'tool': tool_name,
+        'user_account': acct,
+        'user_groups': groups,
+        'tenant_id': tid,
+        'acl_mode': _ACL_MODE,
+        'effective_role': caller['effective_role'],
+        'decision': 'DENY' if deny else 'ALLOW',
+        'deny_reason': deny or '',
+        'security_alerts': alerts,
+    })
+    if audit_err:
+        caller['audit_error'] = audit_err
+    return caller, policy, deny
 
 # ------------------------------------------------------------------
 # 白名单查询模板（Cypher 全部参数化；模板由服务端硬编码，Agent 只能选 ID + 传参数）
@@ -145,6 +175,16 @@ TEMPLATES = {
         'MATCH (n)-[r]->(m) '
         'WHERE (n:ManagementAction OR n:Recommendation OR n:OrgRequirement) '
         'AND n.graph_version = $gv '
+        'AND any(kw IN $keywords WHERE n.name CONTAINS kw) '
+        'RETURN n.name AS from_name, labels(n)[0] AS from_cls, type(r) AS rel, '
+        '       coalesce(m.name, \'[证据片段] \' + left(m.frag_id, 24)) AS to_name, '
+        '       labels(m)[0] AS to_cls, '
+        '       r.condition_note AS condition, r.quote AS quote '
+        'LIMIT $limit'),
+    # T1_patient_safe（方案 B：FGA 谓词下推——患者视角在 Cypher 层直接限定仅查 Recommendation，零扫描 OrgRequirement）
+    'T1_patient_safe': (
+        'MATCH (n:Recommendation)-[r]->(m) '
+        'WHERE n.graph_version = $gv '
         'AND any(kw IN $keywords WHERE n.name CONTAINS kw) '
         'RETURN n.name AS from_name, labels(n)[0] AS from_cls, type(r) AS rel, '
         '       coalesce(m.name, \'[证据片段] \' + left(m.frag_id, 24)) AS to_name, '
@@ -191,7 +231,7 @@ def run_template(template_id, params):
     cypher = TEMPLATES[template_id]
     params = dict(params)
     params.setdefault('gv', GRAPH_VERSION)
-    if template_id == 'T1_search_by_topic':
+    if template_id in ('T1_search_by_topic', 'T1_patient_safe'):
         topic = (params.get('keyword') or '').strip()
         words = [w for w in topic.replace('，', ' ').replace(',', ' ').split() if len(w) >= 2]
         exact_params = dict(params)
@@ -224,11 +264,15 @@ def run_template(template_id, params):
 @mcp.tool
 def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
                  query_template_id: str = 'T1_search_by_topic',
-                 user_account: str = '', user_groups: list = [], tenant_id: str = '') -> str:
+                 user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                 user_name: str = '', tenant_name: str = '') -> str:
     """按主题关键词搜索图谱节点与关系（白名单模板：T1/T2/T3/T4/T5，仅返回已审核开发版图谱内容）。
-    user_account/user_groups/tenant_id 为平台自动注入的调用者身份（模型不可见），用于审计与 ACL。"""
-    caller = _caller('search_graph', user_account, user_groups, tenant_id)
-    deny = _acl_deny(caller)
+    user_account/user_name/user_groups/tenant_id/tenant_name 为平台自动注入的可信身份（模型不可见），
+    由零信任 FGA 引擎执行跨租户阻断与角色×实体类×文档域细粒度内容过滤。"""
+    caller, policy, deny = _evaluate_caller(
+        'search_graph', user_account, user_groups, tenant_id, user_name, tenant_name,
+        business_inputs={'topic': topic, 'query_template_id': query_template_id},
+    )
     if deny:
         return wrap([], query_template_id, error=deny, caller=caller)
     try:
@@ -236,21 +280,34 @@ def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
             return wrap([], query_template_id, error=f'unknown template_id, valid: {sorted(VALID_TEMPLATE_IDS)}', caller=caller)
         max_hops = max(1, min(int(max_hops), 3))   # 跳数上限 3（任务书 7.4）
         limit = max(1, min(int(limit), 50))
-        if query_template_id == 'T2_multihop_from_condition':
-            data = run_template(query_template_id, {'condition_name': topic, 'limit': limit})
+        # 先查充足原始行，再由 FGA 引擎按角色确定性裁剪；
+        # 患者视角使用 FGA 谓词下推（T1_patient_safe），在 Cypher 层直接跳过 OrgRequirement 与内部管理动作
+        fetch_limit = min(50, max(limit, 30)) if policy.role_id != 'ADMIN_KNOWLEDGE' else limit
+        effective_tpl = query_template_id
+        if query_template_id == 'T1_search_by_topic' and policy.role_id == 'PATIENT_PUBLIC':
+            effective_tpl = 'T1_patient_safe'
+        if effective_tpl == 'T2_multihop_from_condition':
+            raw_data = run_template(effective_tpl, {'condition_name': topic, 'limit': fetch_limit})
         else:
-            data = run_template(query_template_id, {'keyword': topic, 'limit': limit})
-        return wrap(data, query_template_id, caller=caller)
+            raw_data = run_template(effective_tpl, {'keyword': topic, 'limit': fetch_limit})
+        filtered, fga_summary = fga_policy.filter_graph_results(raw_data, policy)
+        fga_summary['predicate_pushdown_template'] = effective_tpl
+        filtered = filtered[:limit]
+        fga_summary['returned_count'] = len(filtered)
+        return wrap(filtered, query_template_id, caller=caller, fga_summary=fga_summary)
     except Exception as e:
         return wrap([], query_template_id, error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
 @mcp.tool
 def get_evidence_refs(entity_name: str, limit: int = 10,
-                      user_account: str = '', user_groups: list = [], tenant_id: str = '') -> str:
+                      user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                      user_name: str = '', tenant_name: str = '') -> str:
     """把图谱实体映射到原文证据指针（source_id/page/section/quote/document）。
-    user_account/user_groups/tenant_id 为平台自动注入的调用者身份（模型不可见），用于审计与 ACL。"""
-    caller = _caller('get_evidence_refs', user_account, user_groups, tenant_id)
-    deny = _acl_deny(caller)
+    user_account/user_groups/tenant_id 等为平台自动注入的可信身份（模型不可见），执行零信任 FGA 内容过滤。"""
+    caller, policy, deny = _evaluate_caller(
+        'get_evidence_refs', user_account, user_groups, tenant_id, user_name, tenant_name,
+        business_inputs={'entity_name': entity_name},
+    )
     if deny:
         return wrap([], 'get_evidence_refs', error=deny, caller=caller)
     try:
@@ -263,18 +320,24 @@ def get_evidence_refs(entity_name: str, limit: int = 10,
                   '       f.page AS page, f.section_no AS section, f.text AS quote, '
                   '       d.doc_id AS document_id, d.title AS document_title LIMIT $limit')
         with driver().session(database='neo4j', default_access_mode='READ') as session:
-            data = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': GRAPH_VERSION, 'limit': limit}))
-        return wrap(data, 'get_evidence_refs', caller=caller)
+            raw_data = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': GRAPH_VERSION, 'limit': min(30, max(limit, 20))}))
+        filtered, fga_summary = fga_policy.filter_graph_results(raw_data, policy)
+        filtered = filtered[:limit]
+        fga_summary['returned_count'] = len(filtered)
+        return wrap(filtered, 'get_evidence_refs', caller=caller, fga_summary=fga_summary)
     except Exception as e:
         return wrap([], 'get_evidence_refs', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
 @mcp.tool
 def validate_graph_query(query_template_id: str, keyword: str = '', limit: int = 20,
-                         user_account: str = '', user_groups: list = [], tenant_id: str = '') -> str:
+                         user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                         user_name: str = '', tenant_name: str = '') -> str:
     """校验查询模板与参数是否合法（预检；不执行真正的检索）。
-    user_account/user_groups/tenant_id 为平台自动注入的调用者身份（模型不可见），用于审计与 ACL。"""
-    caller = _caller('validate_graph_query', user_account, user_groups, tenant_id)
-    deny = _acl_deny(caller)
+    user_account/user_groups/tenant_id 为平台自动注入的调用者身份（模型不可见），用于审计与 FGA。"""
+    caller, policy, deny = _evaluate_caller(
+        'validate_graph_query', user_account, user_groups, tenant_id, user_name, tenant_name,
+        business_inputs={'query_template_id': query_template_id, 'keyword': keyword},
+    )
     if deny:
         return json.dumps({'valid': False, 'matched_count': 0, 'warnings': [],
                            'errors': [deny], 'caller_identity': caller}, ensure_ascii=False)
@@ -507,19 +570,19 @@ KB_INDEX_NAME = '27-9b1f891640274c178a66adb66b6c8f13'  # 高血压健康管理�
 
 @mcp.tool
 def ingest_text_to_kb(title: str, text: str,
-                      user_account: str = '', user_groups: list = [], tenant_id: str = '') -> str:
+                      user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                      user_name: str = '', tenant_name: str = '') -> str:
     """把文本内容（如扫描页 VLM 转写文本、整理结果）直接向量化后存入高血压健康管理知识库
     的 ES 索引，使其可被 RAG 检索（入库回流：解析过一次，永久可检索）。
     title 建议含来源与页码。实现：智谱 embedding-3 向量化（2048 维）+ ES 直写。
     user_account/user_groups/tenant_id 为平台自动注入的调用者身份（模型不可见）。
-    写操作 ACL：strict 模式下仅 G-KNOWLEDGE/G-DEVELOPER 组可入库。"""
-    caller = _caller('ingest_text_to_kb', user_account, user_groups, tenant_id)
-    deny = _acl_deny(caller)
-    if not deny and _ACL_MODE == 'strict':
-        allowed = {'G-KNOWLEDGE', 'G-DEVELOPER'}
-        if not (set(caller['user_groups']) & allowed):
-            deny = 'ACL denied: ingest requires G-KNOWLEDGE/G-DEVELOPER (user=%s, groups=%s)' % (
-                caller['user_account'] or 'anonymous', caller['user_groups'])
+    写操作 FGA：仅 ADMIN_KNOWLEDGE（G-KNOWLEDGE/G-DEVELOPER/管理员）可入库。"""
+    caller, policy, deny = _evaluate_caller(
+        'ingest_text_to_kb', user_account, user_groups, tenant_id, user_name, tenant_name,
+        business_inputs={'title': title, 'text': text[:200]},
+    )
+    if not deny and (_ACL_MODE in ('fga', 'strict') or caller['user_groups'] or caller['user_account']):
+        deny = fga_policy.check_write_permission(policy, f"{caller['user_account'] or 'anonymous'}:{caller['user_groups']}")
     if deny:
         return json.dumps({'error': deny, 'request_schema_version': '1.0',
                            'caller_identity': caller}, ensure_ascii=False)
@@ -569,6 +632,7 @@ def ingest_text_to_kb(title: str, text: str,
                            'request_schema_version': '1.0'}, ensure_ascii=False)
 
 if __name__ == '__main__':
-    # HTTP 传输（Nexent"远程 MCP"接入方式）：监听 0.0.0.0:8300，
-    # Nexent 容器经 http://host.docker.internal:8300/mcp 访问（仅本机开发环境使用）
-    mcp.run(transport='http', host='0.0.0.0', port=8300)
+    # HTTP 传输（Nexent"远程 MCP"接入方式）：默认监听 0.0.0.0:8300（可通过 HTN_MCP_PORT 覆盖供测试）
+    # Nexent 容器经 http://host.docker.internal:8300/mcp 或 http://htn-mcp:8300/mcp 访问
+    _port = int(os.environ.get('HTN_MCP_PORT', '8300'))
+    mcp.run(transport='http', host='0.0.0.0', port=_port)

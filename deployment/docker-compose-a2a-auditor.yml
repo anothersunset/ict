@@ -1,0 +1,27 @@
+# 独立异构 A2A 1.0 循证双签质控服务（方案 B）
+# 零重框架依赖、复用本机已有 python:3.11-slim 镜像，直连 nexent_network，零改动 Nexent 原有 compose！
+# 启动：docker compose -f deployment/docker-compose-a2a-auditor.yml up -d
+# Nexent 平台外部 A2A URL 发现地址：http://htn-a2a-auditor:8350/.well-known/agent-card.json
+name: htn-a2a-auditor
+services:
+  a2a-auditor:
+    image: python:3.11-slim
+    container_name: htn-a2a-auditor
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python3", "-u", "-m", "a2a_auditor.server"]
+    environment:
+      - HTN_AGENT_ROOT=/app
+      - A2A_AUDITOR_HOST=0.0.0.0
+      - A2A_AUDITOR_PORT=8350
+      - A2A_PUBLIC_URL=http://htn-a2a-auditor:8350
+    volumes:
+      - ..:/app
+    ports:
+      - "8350:8350"
+    networks:
+      - nexent_network
+
+networks:
+  nexent_network:
+    external: true

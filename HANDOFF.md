@@ -1,7 +1,18 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-20 13:20（完成 Git 工程基线 + 方案 A 创新架构 OS-MemRAG 全链路实测闭环）
+更新时间：2026-11-20 13:40（完成方案 A OS-MemRAG + 方案 B 零信任医疗 FGA 与独立异构 A2A 1.0 双签质控双容器实测闭环）
 工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 方案 B：零信任医疗 FGA 策略引擎 + 独立异构 A2A 1.0 循证双签质控（2026-11-20 完成 `[已亲验]`）
+
+- **双容器零侵入部署**（直连 `nexent_network`，零改动 Nexent 原有 compose，零干扰宿主机 `:8300`）：
+  1. `htn-mcp-fga`（`:8309`，`deployment/docker-compose-mcp-fga.yml`）：加载 `mcp_server/fga_policy.py` + `server.py`（`HTN_MCP_ACL_MODE=fga`），直连现役 `htn-neo4j:7687`。
+  2. `htn-a2a-auditor`（`:8350`，`deployment/docker-compose-a2a-auditor.yml`）：独立异构 A2A 1.0 循证双签质控服务（`a2a_auditor/`），Nexent 外部 A2A URL 发现地址 `http://htn-a2a-auditor:8350/.well-known/agent-card.json`。
+- **端到端实测结果**（`tests/test_zero_trust_a2a.py` 3/3 通过；`evaluation/zero_trust_a2a_benchmark.py` 退出码 0；详报见 `docs/evidence/deep_integration/PhaseB_零信任FGA与异构A2A双签实证报告_20261120.md`）：
+  1. **MCP FGA 五角色内容级隔离 + Cypher 谓词下推（真 Neo4j 568 节点）**：同题 `血压计 配备 随访 钠盐 血压` → 知识管理员/医生 `30` 条（含 `8` 条 `OrgRequirement`）→ 护理组 `22` 条（`0` 条 `OrgRequirement`）→ 患者视角自动下推 `T1_patient_safe` 返回 `15` 条纯 `Recommendation`（`0` 条 `OrgRequirement` + 安全声明）→ 安宁跨租户/未认证匿名 `0` 条拒访；写工具 `ingest_text_to_kb` 仅放行管理员；Prompt 身份伪造 `0` 越权并记 3 条 SHA-256 告警。
+  2. **独立异构 A2A 1.0 全协议 + `nexent-runtime` 官方 `ExternalA2AAgentProxy` 真跨容器握手**：Card `200`、REST 同步 + SSE 3 事件流 + 持久化 `GET /tasks/{task_id}`（补齐 Nexent 自身 `taskId="simple"` 短板）+ JSON-RPC 2.0 全通；在 `nexent-runtime` 容器内实调 `ExternalA2AAgentProxy` 以 `HTTP+JSON` 与 `JSONRPC` 双协议携 `metadata.user_context` 握手通过并签发 `sha256` 审定 Artifact。
+  3. **TrustAgent 扩充红队（20 → 28 条）**：新增 RT-21~RT-28（多租户越权 MCP/A2A、身份伪造、A2A 委派注入、SAFE-01/02、ADR-001+腰围数值偏差、PII 双层脱敏）**`8/8`（100%）**，正向合规草案零误杀（`Zero-FP=True`），累计 **`28/28`**。
+  4. **补齐历史遗留——Nexent 主控 V8 安全护栏北向端到端铁证**：直连 `/api/nb/v1/chat/run`（`chronic_care_manager`，`deepseek-flash`），实锤 `prompt_injection_block` `2.11s` 熔断阻断，且 `pii_mask_probe` 模型亲证收到的手机号与身份证均已被平台护栏脱敏为 `***`。
 
 ## 方案 A：OS-MemRAG 三级存储自适应调度与冷热自进化闭环（`adaptive_scheduler/`，2026-11-20 完成 `[已亲验]`）
 
