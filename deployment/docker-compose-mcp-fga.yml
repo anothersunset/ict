@@ -20,6 +20,11 @@ services:
       - ..:/app
     ports:
       - "8309:8309"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8309),2); s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     networks:
       - nexent_network
 

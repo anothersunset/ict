@@ -1,0 +1,83 @@
+{
+  "base_url": "http://127.0.0.1:8400",
+  "verified_at": "2026-11-20T14:21:39",
+  "checks": {
+    "static_and_security": "PASS (0 CDN, 0 secret, traversal blocked)",
+    "health": {
+      "healthy": "7/7",
+      "probe_ms": 77.3,
+      "active_gv": "gv1-rc2",
+      "gv0_intact": true
+    },
+    "overview_hot_pool": {
+      "E3": 0.951,
+      "hot_pool_pages": 6
+    },
+    "os_memrag_live": {
+      "garble_state": "BLOCKED_PRE_FLIGHT",
+      "garble_s": 0.001,
+      "warm_state": "PAGE_HIT",
+      "warm_hot_hit": true,
+      "warm_l3_triggered": false,
+      "warm_s": 11.66
+    },
+    "fga_6_scenarios": {
+      "admin": {
+        "n": 30,
+        "org": 6,
+        "tpl": "T1_search_by_topic",
+        "err": false
+      },
+      "doctor": {
+        "n": 30,
+        "org": 6,
+        "tpl": "T1_search_by_topic",
+        "err": false
+      },
+      "nurse": {
+        "n": 24,
+        "org": 0,
+        "tpl": "T1_search_by_topic",
+        "err": false
+      },
+      "patient": {
+        "n": 15,
+        "org": 0,
+        "tpl": "T1_patient_safe",
+        "err": false
+      },
+      "anning": {
+        "n": 0,
+        "org": 0,
+        "tpl": "T1_search_by_topic",
+        "err": true
+      },
+      "spoofing": {
+        "n": 0,
+        "org": 0,
+        "tpl": "T1_patient_safe",
+        "err": false
+      }
+    },
+    "a2a_live": {
+      "rest_verdict": "APPROVED",
+      "rest_task_id": "task_6d704b537483",
+      "jsonrpc_verdict": "BLOCKED",
+      "jsonrpc_task_id": "task_d40e8d9e127e"
+    },
+    "t7_and_switch": {
+      "t7_top1": "TOPIC-BP-TARGET",
+      "t7_cross_tenant_blocked": true,
+      "switch_drill": "gv1-rc2->gv0-dev->gv1-rc2",
+      "switch_ms": 78.9
+    },
+    "nexent_and_audit": {
+      "nexent_http": 200,
+      "nexent_latency_s": 1.96,
+      "guardrail_triggered": true,
+      "n_fga_logs": 25,
+      "n_a2a_logs": 25,
+      "n_evo_logs": 12
+    }
+  }
+}

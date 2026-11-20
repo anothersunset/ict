@@ -1,7 +1,19 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-20 13:56（完成方案 A OS-MemRAG + 方案 B 零信任 FGA 与异构 A2A 1.0 双签质控 + 方案 C 双时序冲突仲裁图谱与受控演化 CI/CD 回归门禁全套实测闭环）
+更新时间：2026-11-20 14:28（完成方案 A OS-MemRAG + 方案 B 零信任 FGA 与异构 A2A 1.0 双签 + 方案 C 双时序冲突仲裁与 CI/CD 门禁 + 方案 D 全景治理驾驶舱 `:8400` 全套容器化闭环与浏览器验收）
 工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 方案 D：高压智枢 · 全景可进化决策治理驾驶舱（`ui/` `:8400`，2026-11-20 完成 `[已亲验]`）
+
+- **容器化零侵入部署**（`deployment/docker-compose-cockpit.yml`，复用本机 `deployment-mcp:latest` 镜像 `/app/.venv/bin/python`，工作目录挂载至 `/workspace` 零重建秒起，接入 `nexent_network`，访问 `http://localhost:8400`；同步修复 `deployment/docker-compose-mcp-fga.yml` 8309 健康检查，`htn-cockpit` 与 `htn-mcp-fga` 双双 `(healthy)`）：
+  1. 后端 `ui/cockpit_server.py`（纯标准库 `ThreadingHTTPServer` + `requests`，双模式兼容 Docker 与宿主机，密钥严禁透传前端，路径穿越 403/404 防护）：提供 `/api/health`（7 大真微服务并发探针）、`/api/overview`、`/api/os_memrag/{hot_pool,run}`（支持热池加速态与隔离冷态模拟对比）、`/api/fga/probe`（6 场景并排探测）、`/api/a2a/audit`（REST/JSON-RPC 双协议 + `GET /tasks/{id}` 持久化核验）、`/api/t7/compare`、`/api/evolution/{status,switch,run_gate}`、`/api/chat/nexent`（直连 `chronic_care_manager` 北向对话 + 自动 A2A 双签）、`/api/audit/logs`。
+  2. 前端 `ui/static/{index.html,styles.css,app.js}`：100% 离线零外网 CDN，内置可点击四层零侵入 SVG 架构图、真实 JSON 驱动消融柱状图、T7 双时序跨指南冲突 SVG 关系图及 6 大交互页签。
+  3. 同步增强 `adaptive_scheduler/memory_hierarchy.py` 口语同义临床词召回（如“饮酒/酒类→酒精”“红酒→葡萄酒”“限盐→盐含量”），提升答辩现场自由提问热池命中率。
+- **端到端实测结果**（`tests/test_cockpit_e2e.py` **8/8 通过**，耗时 15.24s，结果落盘 `evaluation/cockpit_e2e_report.json`；A+B+C 原有 **12/12 单测**零回归；真实浏览器 1440×900 巡检 0 JS 报错、0 裁切，完成二次复验）：
+  - 7/7 真实微服务全绿在线（探针 77~84ms，`gv0-dev` 568 节点完好，活跃图谱 `gv1-rc2`）；
+  - OS-MemRAG 乱码前置熔断 `0.001s`，热池加速态酒精换算直接 `PAGE_HIT`（`l2_hot_hit=True`, `l3_triggered=False`）；
+  - FGA 6 场景同屏隔离（患者 `T1_patient_safe` 15 条 0 机构条目、安宁 `CROSS_TENANT_DENIED`、身份伪造实时告警）；A2A REST `APPROVED` + JSON-RPC `BLOCKED` 均通过 `GET /tasks` 持久化验证并展示真实 `signoff_signature`；
+  - T7 血压目标 `TOPIC-BP-TARGET` 显式冲突 3 源仲裁 + 零重启 `gv1-rc2 → gv0-dev → gv1-rc2` 切版仅 `78.9ms`；Nexent 北向 V8 护栏注入拦截 `1.96s`。
 
 ## 方案 C：双时序跨指南冲突仲裁图谱 + 受控演化 CI/CD 回归门禁（2026-11-20 完成 `[已亲验]`）
 

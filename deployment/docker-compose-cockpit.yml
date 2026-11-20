@@ -1,0 +1,40 @@
+# 方案 D：高血压可进化决策智能体全景治理驾驶舱（htn-cockpit，端口 :8400）
+# 复用本机已有 deployment-mcp:latest 镜像（内置 requests/numpy，零重建），直连 nexent_network，零改动 Nexent 原有 compose！
+# 启动：docker compose -f deployment/docker-compose-cockpit.yml up -d
+# 访问：http://localhost:8400
+name: htn-cockpit
+services:
+  cockpit:
+    image: deployment-mcp:latest
+    container_name: htn-cockpit
+    restart: unless-stopped
+    working_dir: /workspace
+    command: ["/app/.venv/bin/python", "-u", "-m", "ui.cockpit_server"]
+    environment:
+      - HTN_AGENT_ROOT=/workspace
+      - HTN_COCKPIT_HOST=0.0.0.0
+      - HTN_COCKPIT_PORT=8400
+      - HTN_MCP_FGA_URL=http://htn-mcp-fga:8309/mcp
+      - HTN_MCP_LEGACY_URL=http://host.docker.internal:8300/mcp
+      - HTN_A2A_URL=http://htn-a2a-auditor:8350
+      - NEO4J_HTTP_URL=http://htn-neo4j:7474/db/neo4j/tx/commit
+      - HTN_NEXENT_NB_URL=http://nexent-northbound:5013
+      - HTN_CLIP_URL=http://host.docker.internal:8322/search
+      - HTN_ES_URL=http://nexent-elasticsearch:9200
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/workspace
+    ports:
+      - "8400:8400"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8400/api/health', timeout=8); assert r.status==200"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+    networks:
+      - nexent_network
+
+networks:
+  nexent_network:
+    external: true
