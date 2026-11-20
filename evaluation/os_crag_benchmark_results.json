@@ -1,0 +1,1878 @@
+{
+  "benchmark": "方案 A（OS-MemRAG）全链路端到端对照评测",
+  "generated_at": "2026-11-20T13:18:28",
+  "total_runtime_s": 611.6,
+  "exp1_adaptive_rag_40q": {
+    "module": "Adaptive-RAG 自动标签合成与域内/域外路由对照",
+    "n_questions": 40,
+    "synthesized_tier_distribution": {
+      "L2_FAST": 32,
+      "L3_VISUAL": 8
+    },
+    "baselines_40q": {
+      "All_E0_Native": {
+        "avg_score": 0.5905,
+        "avg_latency_s": 195.0,
+        "latency_saving_vs_E3_pct": 54.2,
+        "e3_trigger_rate": 0.0
+      },
+      "All_E2_Transcribed": {
+        "avg_score": 0.9102,
+        "avg_latency_s": 120.0,
+        "latency_saving_vs_E3_pct": 71.8,
+        "e3_trigger_rate": 0.0,
+        "e3_count": 0,
+        "route_accuracy": 0.8,
+        "e3_recall": 0.0
+      },
+      "All_E3_Multimodal": {
+        "avg_score": 0.9507,
+        "avg_latency_s": 426.0,
+        "latency_saving_vs_E3_pct": 0.0,
+        "e3_trigger_rate": 1.0,
+        "e3_count": 40,
+        "route_accuracy": 0.2,
+        "e3_recall": 1.0
+      },
+      "Static_E4_v1_Rule": {
+        "avg_score": 0.9185,
+        "avg_latency_s": 135.3,
+        "latency_saving_vs_E3_pct": 68.2,
+        "e3_trigger_rate": 0.05,
+        "e3_count": 2,
+        "route_accuracy": 0.8,
+        "e3_recall": 0.125
+      },
+      "Oracle_Upper_Bound_E2_E3": {
+        "avg_score": 0.9975,
+        "avg_latency_s": 181.2,
+        "e3_trigger_rate": 0.2
+      }
+    },
+    "router_query_only": {
+      "feature_mode": "query_only",
+      "threshold_tau_e3": 0.4,
+      "in_domain_5fold_cv": {
+        "avg_score": 0.9218,
+        "avg_latency_s": 188.8,
+        "latency_saving_vs_E3_pct": 55.7,
+        "e3_trigger_rate": 0.225,
+        "e3_count": 9,
+        "route_accuracy": 0.675,
+        "e3_recall": 0.25
+      },
+      "ood_leave_one_doc_family_out": {
+        "avg_score": 0.8968,
+        "avg_latency_s": 188.8,
+        "latency_saving_vs_E3_pct": 55.7,
+        "e3_trigger_rate": 0.225,
+        "e3_count": 9,
+        "route_accuracy": 0.625,
+        "e3_recall": 0.125
+      },
+      "ood_per_doc_family": {
+        "DOC-001": {
+          "n_questions": 7,
+          "route_accuracy": 0.429,
+          "e3_triggered": 5,
+          "e3_needed": 1
+        },
+        "DOC-002_FAM": {
+          "n_questions": 10,
+          "route_accuracy": 0.6,
+          "e3_triggered": 3,
+          "e3_needed": 1
+        },
+        "DOC-003_FAM": {
+          "n_questions": 3,
+          "route_accuracy": 0.667,
+          "e3_triggered": 0,
+          "e3_needed": 1
+        },
+        "DOC-004": {
+          "n_questions": 10,
+          "route_accuracy": 0.8,
+          "e3_triggered": 0,
+          "e3_needed": 2
+        },
+        "DOC-006": {
+          "n_questions": 1,
+          "route_accuracy": 1.0,
+          "e3_triggered": 0,
+          "e3_needed": 0
+        },
+        "DOC-009": {
+          "n_questions": 7,
+          "route_accuracy": 0.714,
+          "e3_triggered": 1,
+          "e3_needed": 1
+        },
+        "DOC-010": {
+          "n_questions": 2,
+          "route_accuracy": 0.0,
+          "e3_triggered": 0,
+          "e3_needed": 2
+        }
+      },
+      "hybrid_static_plus_runtime_gate_projection": {
+        "avg_score": 0.9758,
+        "avg_latency_s": 242.4,
+        "latency_saving_vs_E3_pct": 43.1,
+        "e3_trigger_rate": 0.4,
+        "e3_count": 16,
+        "route_accuracy": 0.8,
+        "e3_recall": 1.0,
+        "runtime_safety_net_rescues": 7
+      }
+    },
+    "router_query_plus_page_prior": {
+      "feature_mode": "query+page_prior",
+      "threshold_tau_e3": 0.4,
+      "in_domain_5fold_cv": {
+        "avg_score": 0.9218,
+        "avg_latency_s": 204.2,
+        "latency_saving_vs_E3_pct": 52.1,
+        "e3_trigger_rate": 0.275,
+        "e3_count": 11,
+        "route_accuracy": 0.675,
+        "e3_recall": 0.375
+      },
+      "ood_leave_one_doc_family_out": {
+        "avg_score": 0.8818,
+        "avg_latency_s": 227.1,
+        "latency_saving_vs_E3_pct": 46.7,
+        "e3_trigger_rate": 0.35,
+        "e3_count": 14,
+        "route_accuracy": 0.5,
+        "e3_recall": 0.125
+      },
+      "ood_per_doc_family": {
+        "DOC-001": {
+          "n_questions": 7,
+          "route_accuracy": 0.571,
+          "e3_triggered": 2,
+          "e3_needed": 1
+        },
+        "DOC-002_FAM": {
+          "n_questions": 10,
+          "route_accuracy": 0.2,
+          "e3_triggered": 9,
+          "e3_needed": 1
+        },
+        "DOC-003_FAM": {
+          "n_questions": 3,
+          "route_accuracy": 0.667,
+          "e3_triggered": 0,
+          "e3_needed": 1
+        },
+        "DOC-004": {
+          "n_questions": 10,
+          "route_accuracy": 0.6,
+          "e3_triggered": 2,
+          "e3_needed": 2
+        },
+        "DOC-006": {
+          "n_questions": 1,
+          "route_accuracy": 1.0,
+          "e3_triggered": 0,
+          "e3_needed": 0
+        },
+        "DOC-009": {
+          "n_questions": 7,
+          "route_accuracy": 0.714,
+          "e3_triggered": 1,
+          "e3_needed": 1
+        },
+        "DOC-010": {
+          "n_questions": 2,
+          "route_accuracy": 0.0,
+          "e3_triggered": 0,
+          "e3_needed": 2
+        }
+      },
+      "hybrid_static_plus_runtime_gate_projection": {
+        "avg_score": 0.9607,
+        "avg_latency_s": 280.6,
+        "latency_saving_vs_E3_pct": 34.1,
+        "e3_trigger_rate": 0.525,
+        "e3_count": 21,
+        "route_accuracy": 0.675,
+        "e3_recall": 1.0,
+        "runtime_safety_net_rescues": 7
+      }
+    },
+    "pareto_sweep_query_only": [
+      {
+        "tau_e3": 0.3,
+        "cv_avg_score": 0.9275,
+        "cv_avg_latency_s": 288.3,
+        "cv_e3_rate": 0.55,
+        "ood_avg_score": 0.9068,
+        "ood_route_acc": 0.275
+      },
+      {
+        "tau_e3": 0.4,
+        "cv_avg_score": 0.9218,
+        "cv_avg_latency_s": 188.8,
+        "cv_e3_rate": 0.225,
+        "ood_avg_score": 0.8968,
+        "ood_route_acc": 0.625
+      },
+      {
+        "tau_e3": 0.5,
+        "cv_avg_score": 0.9135,
+        "cv_avg_latency_s": 158.2,
+        "cv_e3_rate": 0.125,
+        "ood_avg_score": 0.8885,
+        "ood_route_acc": 0.725
+      },
+      {
+        "tau_e3": 0.6,
+        "cv_avg_score": 0.9052,
+        "cv_avg_latency_s": 135.3,
+        "cv_e3_rate": 0.05,
+        "ood_avg_score": 0.8885,
+        "ood_route_acc": 0.75
+      },
+      {
+        "tau_e3": 0.7,
+        "cv_avg_score": 0.9102,
+        "cv_avg_latency_s": 120.0,
+        "cv_e3_rate": 0.0,
+        "ood_avg_score": 0.8885,
+        "ood_route_acc": 0.75
+      }
+    ],
+    "key_findings": [
+      "40题自动合成标签分布：{'L2_FAST': 32, 'L3_VISUAL': 8}（零人工标注，直接源自 E0/E2/E3 实测矩阵）。",
+      "E2/E3 理论神谕上限达 0.9975（高于全 E3 的 0.9507），证实单一通道无法通吃全部题型（9 题 E2>E3，8 题 E3>E2）。",
+      "查询侧路由器（query_only, tau=0.40）域内 5-Fold 投影分 0.9218、时延 188.8s（较全 E3 省 55.7%）；但在留一文档族 OOD 上路由准确率从 0.675 变化至 0.625，实证 UniversalRAG 论文 OOD 警示。",
+      "叠加运行时免训练槽位缺页中断安全网后，OOD 场景投影得分升至 0.9758，平均时延 242.4s（较全 E3 省 43.1%），达成精度-时延帕累托突破。"
+    ]
+  },
+  "exp2_summary": {
+    "n_questions": 10,
+    "arm1_avg_coverage": 0.592,
+    "arm2_avg_coverage": 0.692,
+    "arm3_avg_coverage": 1.0,
+    "arm1_valid9_avg": 0.547,
+    "arm2_valid9_avg": 0.658,
+    "arm3_valid9_avg": 1.0,
+    "arm2_route_hits": 7,
+    "arm2_route_accuracy": 0.7,
+    "arm3_route_hits": 10,
+    "arm3_route_accuracy": 1.0,
+    "arm3_false_confidence_caught": 1,
+    "arm1_avg_latency_s": 11.35,
+    "arm2_avg_latency_s": 14.14,
+    "arm3_avg_latency_s": 20.59,
+    "t10_arm1_lat": 5.33,
+    "t10_arm2_lat": 12.21,
+    "t10_arm3_lat": 0.0
+  },
+  "exp2_per_question": [
+    {
+      "tid": "T01",
+      "tag": "G1原题·文本富余",
+      "category": "text_rich",
+      "expect_l3_cold": false,
+      "query": "家庭血压监测的频次和时间有什么要求？",
+      "gold_source": "SRC-001 P3 / SRC-004 P4",
+      "arm1_pure_l2": {
+        "tid": "T01",
+        "coverage": 1.0,
+        "hits": "6/6",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 16.94,
+        "answer_preview": "【图谱结构结果】  \n本次输入未提供可引用的L1图谱骨架关系，故无图谱结构结果可报告。\n\n【指南原文/扫描页证据】  \n- 指南原文 SRC-001 P3：家庭血压“每天早晚各测量2-3次，中间间隔约1分钟。早上起床排尿后、服药前、吃早饭前，晚上临睡前，取坐位测量。记录所有测量值。”  \n- 指南原文 SRC-005 P11：在未使用降压药的情况下，诊断高血"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T01",
+        "gate_bin": "ambiguous",
+        "max_score": 0.95,
+        "coverage": 1.0,
+        "hits": "6/6",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P4"
+        ],
+        "llm_calls": 2,
+        "latency_s": 24.85,
+        "answer_preview": "## 一、先说明证据来源情况\n\n- **【图谱结构结果】**：本次提问未提供【L1 图谱骨架】内容，因此无法给出图谱中的结构化关系结果（例如“家庭血压监测”节点关联的频次、时间属性）。此项**暂缺**，不做推测。\n- **【指南原文/扫描页证据】**：可用证据为 SRC-001 P3（血压测量章节）。\n- **关于图像证据**：SRC-002 P4（CLIP"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T01",
+        "prototype": "MEASUREMENT_PROTOCOL",
+        "page_fault_state": "PAGE_HIT",
+        "initial_slot_coverage": 1.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 8,
+        "l2_hot_hit": false,
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "promoted_pages": [],
+        "circuit_breaker": {
+          "pages_read": 0,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "COMPLETED_WITHIN_BUDGET",
+          "elapsed_s": 14.01
+        },
+        "coverage": 1.0,
+        "hits": "6/6",
+        "llm_calls": 2,
+        "latency_s": 21.7,
+        "answer_preview": "【图谱结构结果】\n- 图谱显示“规范家庭血压测量的方法”适用于“成人高血压患者”（图谱关系：APPLIES_TO；证据片段：HTN-GDL-2025-DOC-0004-P0）。\n- 图谱还显示“诊室外血压测量”与筛查人群相关：在诊室正常高值血压、吸烟、肥胖、合并糖尿病、CKD等人群中应注意筛查（图谱关系；引文见 HTN-GDL-2024-DOC-0005-P0）。这与“家庭监测频次/时间”不是同一",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "家庭血压 测量",
+            "n_hits": 8,
+            "latency_s": 0.025,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "家庭血压",
+              "测量"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 0,
+            "latency_s": 0.03
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "MEASUREMENT_PROTOCOL",
+            "page_fault_state": "PAGE_HIT",
+            "slot_coverage": 1.0,
+            "max_chunk_score": 1.0,
+            "false_confidence_caught": false,
+            "missing_slots": [],
+            "trigger_l3": false,
+            "latency_s": 7.63
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 14.013,
+            "chars": 908
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T02",
+      "tag": "G2原题·虚假置信陷阱",
+      "category": "false_confidence_trap",
+      "expect_l3_cold": true,
+      "query": "指南正文中关于「若双上臂收缩压测量值差异超过20mmHg」的规定或要求是什么？",
+      "gold_source": "SRC-004 P4 (DOC-005S P4)",
+      "arm1_pure_l2": {
+        "tid": "T02",
+        "coverage": 0.67,
+        "hits": "2/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 9.55,
+        "answer_preview": "【图谱结构结果】  \n本次未提供可引用的 L1 图谱关系内容，因此不对“双上臂血压差异”作图谱关系推断；以下仅依据已给出的指南原文片段作答。\n\n【指南原文/扫描页证据】  \n指南原文在“初诊时转诊指征”中写明：初诊时，如患者出现以下任一情况，宜转诊至上级医疗卫生机构：……h）双上肢收缩压差异＞20 mmHg。  \n来源：指南原文 SRC-001 P5。\n\n【"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T02",
+        "gate_bin": "correct",
+        "max_score": 1.0,
+        "coverage": 0.67,
+        "hits": "2/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 2,
+        "latency_s": 10.27,
+        "answer_preview": "【图谱结构结果】  \n本次提供的材料中未给出可引用的图谱关系，故不对“双上臂收缩压差异＞20 mmHg”作图谱层面的补充推断。\n\n【指南原文/扫描页证据】  \n指南原文 SRC-001 P5 写明：初诊时，如患者出现以下任一情况，宜转诊至上级医疗卫生机构：……  \nh）**双上肢收缩压差异＞20 mmHg**。\n\n【核心结论】  \n指南将“**双上肢收缩压差"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T02",
+        "prototype": "THRESHOLD_ACTION",
+        "page_fault_state": "PARTIAL_FAULT",
+        "initial_slot_coverage": 0.667,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": true,
+        "l1_hits": 0,
+        "l2_hot_hit": false,
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-004 P4"
+        ],
+        "promoted_pages": [
+          "SRC-004_P004"
+        ],
+        "circuit_breaker": {
+          "pages_read": 1,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "ALL_SLOTS_SATISFIED_EARLY_EXIT",
+          "elapsed_s": 11.96
+        },
+        "coverage": 1.0,
+        "hits": "3/3",
+        "llm_calls": 3,
+        "latency_s": 20.29,
+        "answer_preview": "【图谱结构结果】  \n本次未提供可用的 L1 图谱骨架内容，因此不能给出“图谱关系”结论；以下仅依据指南原文与扫描页证据。\n\n【指南原文/扫描页证据】  \n1. 指南原文 SRC-001 P5 将“**双上肢收缩压差异＞20 mmHg**”列为初诊时宜转诊至上级医疗卫生机构的指征之一：初诊时如出现包括该项在内的任一情况，宜转诊至上级医疗卫生机构。  \n2. 扫描页现读 SRC-004 P4 的“注",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "双上臂 收缩压 差异",
+            "n_hits": 0,
+            "latency_s": 0.019,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "双上臂",
+              "收缩压",
+              "差异"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 0,
+            "latency_s": 0.007
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "THRESHOLD_ACTION",
+            "page_fault_state": "PARTIAL_FAULT",
+            "slot_coverage": 0.667,
+            "max_chunk_score": 1.0,
+            "false_confidence_caught": true,
+            "missing_slots": [
+              "clinical_rationale_or_target"
+            ],
+            "trigger_l3": true,
+            "latency_s": 8.297
+          },
+          {
+            "step": "L3_locate",
+            "clip_raw_count": 8,
+            "shadow_copies_deduped": 1,
+            "max_clip_score": 0.4264,
+            "top_candidates": [
+              {
+                "page": "SRC-004 P4",
+                "clip": 0.28,
+                "pte": 15.734,
+                "fused": 0.58,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-010 P13",
+                "clip": 0.28,
+                "pte": 4.956,
+                "fused": 0.2874,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-011 P4",
+                "clip": 0.28,
+                "pte": 4.956,
+                "fused": 0.2874,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-010 P11",
+                "clip": 0.28,
+                "pte": 4.817,
+                "fused": 0.2794,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              }
+            ],
+            "latency_s": 0.687
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-004 P4",
+            "cached": true,
+            "read_latency_s": 0.01,
+            "verify_latency_s": 3.151,
+            "page_matches_query": true,
+            "filled_slots": [
+              "clinical_rationale_or_target"
+            ],
+            "still_missing": [],
+            "reason": "本页原文直接命中双上臂收缩压差异超过20 mmHg的规定，并明确转诊目的是除外锁骨下动脉狭窄。"
+          },
+          {
+            "step": "promote_on_read",
+            "promoted": true,
+            "action": "promoted_cold_to_hot_l2",
+            "chunk_id": "HOT-SRC-004_P004",
+            "page_key": "SRC-004_P004",
+            "contextual_header": "[热晋升页 | 来源:SRC-004《国家基层高血压防治管理指南（2025版）》 | 页码:第4页 | 题型:阈值与临床处置型 | 覆盖槽位:clinical_rationale_or_target]",
+            "hot_pool_size": 1
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 8.077,
+            "chars": 672
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T03",
+      "tag": "G3升级·图片表格防错页",
+      "category": "scanned_table",
+      "expect_l3_cold": true,
+      "query": "表格中「肉类等量交换表」每份提供多少能量？其中畜禽肉类（综合）、瘦畜肉（脂肪6%~15%）和鱼类的每份重量（含单位）分别是多少？",
+      "gold_source": "SRC-002 P9 (四、肉类等量交换表，非P7蔬菜表)",
+      "arm1_pure_l2": {
+        "tid": "T03",
+        "coverage": 0.25,
+        "hits": "1/4",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 4.98,
+        "answer_preview": "## 【图谱结构结果】\n\n当前对话未提供任何 L1 图谱骨架条目，无法通过“图谱关系”定位「肉类等量交换表」相关节点。\n\n## 【指南原文/扫描页证据】\n\n**【指南原文片段】= `[]`（空）**\n\n- 未提供「肉类等量交换表」表格本身；\n- 未提供任何标注为 SRC-xxx 及页码的原文或扫描页精炼证据；\n- 因而**“每份提供多少能量”“畜禽肉类（综合"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T03",
+        "gate_bin": "incorrect",
+        "max_score": 0.0,
+        "coverage": 0.25,
+        "hits": "1/4",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P7"
+        ],
+        "llm_calls": 2,
+        "latency_s": 8.79,
+        "answer_preview": "## 【图谱结构结果】\n本次可用的证据中，未检索到“肉类等量交换表”这一节点或与之对应的条目；图谱骨架未提供该表的能量值、食物分类或每份重量信息。\n\n## 【指南原文/扫描页证据】\n- 指南原文片段：**空**，无任何文字可引用。\n- 图像证据：仅有 **SRC-002 P7（CLIP 0.4019）** 一页，其标题为“**二、蔬菜类等量交换表（每份提供 "
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T03",
+        "prototype": "TABLE_LOOKUP",
+        "page_fault_state": "FULL_FAULT",
+        "initial_slot_coverage": 0.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 0,
+        "l2_hot_hit": false,
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P9"
+        ],
+        "promoted_pages": [
+          "SRC-002_P009"
+        ],
+        "circuit_breaker": {
+          "pages_read": 1,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "ALL_SLOTS_SATISFIED_EARLY_EXIT",
+          "elapsed_s": 12.35
+        },
+        "coverage": 1.0,
+        "hits": "4/4",
+        "llm_calls": 2,
+        "latency_s": 12.4,
+        "answer_preview": "【图谱结构结果】  \nL1 图谱骨架未提供可用内容，无法形成图谱关系结论。\n\n【指南原文/扫描页证据】  \n扫描页现读 SRC-002《高血压营养和运动指导原则（2024年版）》P9：  \n- 表名：“四、肉类等量交换表”。  \n- 表注明确：每份提供 **90kcal 能量**。  \n- 表头为：类别 | 主要食物 | 每份重量(g)。  \n- 畜禽肉类（综合）：每份重量 **40～60g**。",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "肉类 等量交换表",
+            "n_hits": 0,
+            "latency_s": 0.021,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "肉类",
+              "等量交换表"
+            ],
+            "n_hits": 0,
+            "n_hot_hits": 0,
+            "latency_s": 0.02
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "TABLE_LOOKUP",
+            "page_fault_state": "FULL_FAULT",
+            "slot_coverage": 0.0,
+            "max_chunk_score": 0.0,
+            "false_confidence_caught": false,
+            "missing_slots": [
+              "exact_table_identity",
+              "exact_numeric_value",
+              "baseline_scope"
+            ],
+            "trigger_l3": true,
+            "latency_s": 0.0
+          },
+          {
+            "step": "L3_locate",
+            "clip_raw_count": 8,
+            "shadow_copies_deduped": 0,
+            "max_clip_score": 0.397,
+            "top_candidates": [
+              {
+                "page": "SRC-002 P9",
+                "clip": 0.3752,
+                "pte": 24.334,
+                "fused": 0.7685,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P11",
+                "clip": 0.397,
+                "pte": 4.562,
+                "fused": 0.5721,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P7",
+                "clip": 0.3931,
+                "pte": 4.562,
+                "fused": 0.5508,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P8",
+                "clip": 0.383,
+                "pte": 4.562,
+                "fused": 0.4957,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              }
+            ],
+            "latency_s": 0.098
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-002 P9",
+            "cached": true,
+            "read_latency_s": 0.005,
+            "verify_latency_s": 6.372,
+            "page_matches_query": true,
+            "filled_slots": [
+              "exact_table_identity",
+              "exact_numeric_value",
+              "baseline_scope"
+            ],
+            "still_missing": [],
+            "reason": "扫描页确为《肉类等量交换表》，直接给出每份90kcal及题目三类肉每份重量。"
+          },
+          {
+            "step": "promote_on_read",
+            "promoted": true,
+            "action": "promoted_cold_to_hot_l2",
+            "chunk_id": "HOT-SRC-002_P009",
+            "page_key": "SRC-002_P009",
+            "contextual_header": "[热晋升页 | 来源:SRC-002《高血压营养和运动指导原则（2024年版）》 | 页码:第9页 | 题型:表格与量化数值查询型 | 覆盖槽位:exact_table_identity,exact_numeric_value,baseline_scope]",
+            "hot_pool_size": 2
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 5.812,
+            "chars": 592
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T04",
+      "tag": "图片表格·酒精换算",
+      "category": "scanned_table",
+      "expect_l3_cold": true,
+      "query": "表格中「酒精等量交换表」里含15g酒精分别相当于多少毫升啤酒（4%）、葡萄酒（12%）、白酒（38%）和高度白酒（52%）？",
+      "gold_source": "SRC-002 P13 (八、酒精等量交换表)",
+      "arm1_pure_l2": {
+        "tid": "T04",
+        "coverage": 0.0,
+        "hits": "0/4",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 11.92,
+        "answer_preview": "【图谱结构结果】  \n本次对话未提供【L1图谱骨架】，因此无法给出“图谱关系”层面的结论。\n\n【指南原文/扫描页证据】  \n1. 你提供的原文片段中，**没有出现“酒精等量交换表”的表体，也没有15g酒精对应各酒类毫升数的原文数值**；仅见酒精摄入量计算公式：“酒精摄入量的计算方法为0.8×饮用量(mL)×酒瓶标示的酒精含量(%v/v)/100”（指南原文 "
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T04",
+        "gate_bin": "incorrect",
+        "max_score": 0.15,
+        "coverage": 0.0,
+        "hits": "0/4",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P7"
+        ],
+        "llm_calls": 2,
+        "latency_s": 20.79,
+        "answer_preview": "【图谱结构结果】  \n当前未提供可用的“酒精等量交换表”图谱关系，因此不能从图谱中读出啤酒、葡萄酒、白酒、高度白酒的对应毫升数。\n\n【指南原文/扫描页证据】  \n1. 你现读到的扫描页是 **SRC-002 P7“蔬菜类等量交换表（每份90kcal）”**，表中列的是新鲜蔬菜、茄果类、叶花茎类、根茎类、鲜豆类、蘑菇类等每份重量，**没有“酒精等量交换表”**"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T04",
+        "prototype": "TABLE_LOOKUP",
+        "page_fault_state": "FULL_FAULT",
+        "initial_slot_coverage": 0.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 0,
+        "l2_hot_hit": true,
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P13"
+        ],
+        "promoted_pages": [
+          "SRC-002_P013"
+        ],
+        "circuit_breaker": {
+          "pages_read": 1,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "ALL_SLOTS_SATISFIED_EARLY_EXIT",
+          "elapsed_s": 8.11
+        },
+        "coverage": 1.0,
+        "hits": "4/4",
+        "llm_calls": 3,
+        "latency_s": 20.37,
+        "answer_preview": "【图谱结构结果】  \n本次未提供可用的 L1 图谱骨架，因此不作图谱关系推断。\n\n【指南原文/扫描页证据】  \n依据扫描页现读证据 SRC-002《高血压营养和运动指导原则（2024年版）》P13“八、酒精等量交换表”，基准口径为：表中数值均为“含15g酒精的量（mL）”。表内对应为：  \n- 啤酒（4%计）：450 mL  \n- 葡萄酒/黄酒/米酒（12%计）：150 mL  \n- 白酒（38%",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "酒精 等量交换表",
+            "n_hits": 0,
+            "latency_s": 0.024,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "酒精",
+              "等量交换表"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 1,
+            "latency_s": 0.017
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "TABLE_LOOKUP",
+            "page_fault_state": "FULL_FAULT",
+            "slot_coverage": 0.0,
+            "max_chunk_score": 0.3,
+            "false_confidence_caught": false,
+            "missing_slots": [
+              "exact_table_identity",
+              "exact_numeric_value",
+              "baseline_scope"
+            ],
+            "trigger_l3": true,
+            "latency_s": 12.223
+          },
+          {
+            "step": "L3_locate",
+            "clip_raw_count": 8,
+            "shadow_copies_deduped": 0,
+            "max_clip_score": 0.3598,
+            "top_candidates": [
+              {
+                "page": "SRC-002 P13",
+                "clip": 0.28,
+                "pte": 30.294,
+                "fused": 0.58,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-002 P7",
+                "clip": 0.3598,
+                "pte": 4.562,
+                "fused": 0.5213,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P8",
+                "clip": 0.3564,
+                "pte": 4.562,
+                "fused": 0.5028,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P9",
+                "clip": 0.346,
+                "pte": 4.562,
+                "fused": 0.446,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              }
+            ],
+            "latency_s": 0.159
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-002 P13",
+            "cached": true,
+            "read_latency_s": 0.008,
+            "verify_latency_s": 3.16,
+            "page_matches_query": true,
+            "filled_slots": [
+              "exact_table_identity",
+              "exact_numeric_value",
+              "baseline_scope"
+            ],
+            "still_missing": [],
+            "reason": "该页正是《酒精等量交换表》，完整给出15g酒精对应的4%啤酒450mL、12%葡萄酒/黄酒/米酒150mL、38%白酒50mL、52%高度白酒30mL，三个缺失槽位均被直接实证填补。"
+          },
+          {
+            "step": "promote_on_read",
+            "promoted": true,
+            "action": "promoted_cold_to_hot_l2",
+            "chunk_id": "HOT-SRC-002_P013",
+            "page_key": "SRC-002_P013",
+            "contextual_header": "[热晋升页 | 来源:SRC-002《高血压营养和运动指导原则（2024年版）》 | 页码:第13页 | 题型:表格与量化数值查询型 | 覆盖槽位:exact_table_identity,exact_numeric_value,baseline_scope]",
+            "hot_pool_size": 3
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 4.734,
+            "chars": 498
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T05",
+      "tag": "图片表格·盐含量换算",
+      "category": "scanned_table",
+      "expect_l3_cold": true,
+      "query": "表格中「调味料类的盐含量等量交换表」里相当于5g盐或2000mg钠的酱油、腐乳和鸡精大约分别是多少克？",
+      "gold_source": "SRC-002 P12 (七、调味料类的盐含量等量交换表)",
+      "arm1_pure_l2": {
+        "tid": "T05",
+        "coverage": 0.0,
+        "hits": "0/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 5.41,
+        "answer_preview": "【图谱结构结果】  \n本次对话未提供【L1图谱骨架】；仅收到一条指南原文片段（SRC-005 P16）。因此无法从图谱关系中检索“调味料类的盐含量等量交换表”。\n\n【指南原文/扫描页证据】  \n现有证据仅为 SRC-005 P16，内容涉及低钠富钾盐、SSaSS、DECIDE-salt 及山东减盐计划等；该片段中没有出现“调味料类的盐含量等量交换表”，也没有"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T05",
+        "gate_bin": "incorrect",
+        "max_score": 0.0,
+        "coverage": 0.33,
+        "hits": "1/3",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P7"
+        ],
+        "llm_calls": 2,
+        "latency_s": 7.11,
+        "answer_preview": "【图谱结构结果】  \n现有材料中没有出现“调味料类的盐含量等量交换表”的图谱关系或表格结构，无法从图谱直接得到酱油、腐乳、鸡精的换算克数。\n\n【指南原文/扫描页证据】  \n- 指南原文 SRC-005 P16 讨论的是低钠富钾盐、减盐策略及人群减盐研究结果，没有给出“相当于5g盐或2000mg钠”的酱油、腐乳、鸡精具体克数。  \n- 扫描页现读 SRC-00"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T05",
+        "prototype": "TABLE_LOOKUP",
+        "page_fault_state": "FULL_FAULT",
+        "initial_slot_coverage": 0.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 0,
+        "l2_hot_hit": true,
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P12"
+        ],
+        "promoted_pages": [
+          "SRC-002_P012"
+        ],
+        "circuit_breaker": {
+          "pages_read": 1,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "ALL_SLOTS_SATISFIED_EARLY_EXIT",
+          "elapsed_s": 7.8
+        },
+        "coverage": 1.0,
+        "hits": "3/3",
+        "llm_calls": 3,
+        "latency_s": 14.08,
+        "answer_preview": "【图谱结构结果】  \n提供的【L1 图谱骨架】为“无”，因此本题没有可引用的图谱关系结论。\n\n【指南原文/扫描页证据】  \n依据扫描页现读：SRC-002《高血压营养和运动指导原则（2024年版）》P12，“调味料类的盐含量等量交换表”以 **5g盐或2000mg钠** 为基准，表中给出：  \n- 酱油（生抽、老抽等）：约 **14g**  \n- 腐乳（红腐乳、白腐乳、臭腐乳等）：约 **9g**",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "调味料 盐含量 等量交换表",
+            "n_hits": 0,
+            "latency_s": 0.021,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "调味料",
+              "盐含量",
+              "等量交换表"
+            ],
+            "n_hits": 3,
+            "n_hot_hits": 2,
+            "latency_s": 0.021
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "TABLE_LOOKUP",
+            "page_fault_state": "FULL_FAULT",
+            "slot_coverage": 0.0,
+            "max_chunk_score": 0.05,
+            "false_confidence_caught": false,
+            "missing_slots": [
+              "exact_table_identity",
+              "exact_numeric_value",
+              "baseline_scope"
+            ],
+            "trigger_l3": true,
+            "latency_s": 6.247
+          },
+          {
+            "step": "L3_locate",
+            "clip_raw_count": 8,
+            "shadow_copies_deduped": 0,
+            "max_clip_score": 0.4447,
+            "top_candidates": [
+              {
+                "page": "SRC-002 P12",
+                "clip": 0.4279,
+                "pte": 43.491,
+                "fused": 0.7756,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P7",
+                "clip": 0.4447,
+                "pte": 4.562,
+                "fused": 0.5519,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P13",
+                "clip": 0.28,
+                "pte": 8.715,
+                "fused": 0.5055,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-002 P8",
+                "clip": 0.4331,
+                "pte": 4.562,
+                "fused": 0.4886,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              }
+            ],
+            "latency_s": 0.089
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-002 P12",
+            "cached": true,
+            "read_latency_s": 0.007,
+            "verify_latency_s": 2.749,
+            "page_matches_query": true,
+            "filled_slots": [
+              "exact_table_identity",
+              "exact_numeric_value",
+              "baseline_scope"
+            ],
+            "still_missing": [],
+            "reason": "本页精确命中“调味料类的盐含量等量交换表（5g盐或2000mg钠）”，并直接给出酱油、腐乳、鸡精的等量交换克数。"
+          },
+          {
+            "step": "promote_on_read",
+            "promoted": true,
+            "action": "promoted_cold_to_hot_l2",
+            "chunk_id": "HOT-SRC-002_P012",
+            "page_key": "SRC-002_P012",
+            "contextual_header": "[热晋升页 | 来源:SRC-002《高血压营养和运动指导原则（2024年版）》 | 页码:第12页 | 题型:表格与量化数值查询型 | 覆盖槽位:exact_table_identity,exact_numeric_value,baseline_scope]",
+            "hot_pool_size": 4
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 4.906,
+            "chars": 495
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T06",
+      "tag": "扫描正文·运动高危阈值",
+      "category": "scanned_clinical",
+      "expect_l3_cold": true,
+      "query": "指南正文中关于「若运动前收缩压和/或舒张压超过180mmHg」的规定或要求是什么？",
+      "gold_source": "SRC-002 P5 (运动注意事项)",
+      "arm1_pure_l2": {
+        "tid": "T06",
+        "coverage": 0.33,
+        "hits": "1/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 8.17,
+        "answer_preview": "【图谱结构结果】  \n本次未提供可用的 L1 图谱骨架条目，无法从图谱关系中定位“运动前血压阈值”相关内容。\n\n【指南原文/扫描页证据】  \n在已提供的指南原文片段中，未检索到“若运动前收缩压和/或舒张压超过180 mmHg”这一规定或要求。  \n- 已提供片段涉及的高血压相关阈值包括：夜间高血压诊断阈值（夜间平均收缩压≥120 mmHg 和/或舒张压≥70"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T06",
+        "gate_bin": "incorrect",
+        "max_score": 0.0,
+        "coverage": 1.0,
+        "hits": "3/3",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P5"
+        ],
+        "llm_calls": 2,
+        "latency_s": 11.53,
+        "answer_preview": "【图谱结构结果】  \n本次输入未提供可用的 L1 图谱骨架关系，因此不对该问题引用图谱结论。\n\n【指南原文/扫描页证据】  \n扫描页现读 **SRC-002 P5** 明确写道：高血压患者应按照高血压诊疗要求规范用药；在此基础上，**若运动前收缩压和/或舒张压超过 180mmHg 和/或 110mmHg，应控制血压后再进行运动**。  \n说明：本次提供的 S"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T06",
+        "prototype": "THRESHOLD_ACTION",
+        "page_fault_state": "FULL_FAULT",
+        "initial_slot_coverage": 0.0,
+        "final_slot_coverage": 0.667,
+        "false_confidence_caught": false,
+        "l1_hits": 3,
+        "l2_hot_hit": true,
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-010 P13",
+          "SRC-002 P5"
+        ],
+        "promoted_pages": [
+          "SRC-002_P005"
+        ],
+        "circuit_breaker": {
+          "pages_read": 2,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": true,
+          "stop_reason": "MAX_PAGES_BUDGET_REACHED (2/2)",
+          "elapsed_s": 21.17
+        },
+        "coverage": 1.0,
+        "hits": "3/3",
+        "llm_calls": 4,
+        "latency_s": 27.74,
+        "answer_preview": "## 【图谱结构结果】\n\n- L1 图谱骨架中只出现一条与血压数值相关的推荐：**“血压控制目标为<140/90 mmHg”**，其支持证据为 `HTN-GDL-2024-DOC-0005-P055-C290`，引文为“血压控制目标为<140/90 mmHg”（来源：图谱关系）。\n- 图谱骨架中**没有**出现与“运动前收缩压和/或舒张压超过180mmHg和/或110mmHg”直接对应的关系边或证",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "运动前 收缩压 180mmHg",
+            "n_hits": 3,
+            "latency_s": 0.021,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "运动前",
+              "收缩压",
+              "180mmHg"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 1,
+            "latency_s": 0.017
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "THRESHOLD_ACTION",
+            "page_fault_state": "FULL_FAULT",
+            "slot_coverage": 0.0,
+            "max_chunk_score": 0.1,
+            "false_confidence_caught": false,
+            "missing_slots": [
+              "threshold_condition",
+              "clinical_action",
+              "clinical_rationale_or_target"
+            ],
+            "trigger_l3": true,
+            "latency_s": 6.527
+          },
+          {
+            "step": "L3_locate",
+            "clip_raw_count": 8,
+            "shadow_copies_deduped": 1,
+            "max_clip_score": 0.4603,
+            "top_candidates": [
+              {
+                "page": "SRC-010 P13",
+                "clip": 0.28,
+                "pte": 10.917,
+                "fused": 0.58,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-002 P5",
+                "clip": 0.4603,
+                "pte": 2.725,
+                "fused": 0.5518,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P4",
+                "clip": 0.4439,
+                "pte": 2.725,
+                "fused": 0.4623,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P14",
+                "clip": 0.4285,
+                "pte": 2.725,
+                "fused": 0.3782,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              }
+            ],
+            "latency_s": 0.096
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-010 P13",
+            "cached": true,
+            "read_latency_s": 0.008,
+            "verify_latency_s": 4.459,
+            "page_matches_query": false,
+            "filled_slots": [],
+            "still_missing": [
+              "threshold_condition",
+              "clinical_action",
+              "clinical_rationale_or_target"
+            ],
+            "reason": "该页为启动降压药物治疗时机与降压目标章节，无任何运动前血压>180 mmHg的条款，属错页/未命中，三个槽位均未填补。"
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-002 P5",
+            "cached": true,
+            "read_latency_s": 0.007,
+            "verify_latency_s": 6.717,
+            "page_matches_query": true,
+            "filled_slots": [
+              "threshold_condition",
+              "clinical_action"
+            ],
+            "still_missing": [
+              "clinical_rationale_or_target"
+            ],
+            "reason": "本页为高血压运动指导原则，直接给出运动前收缩压超过180mmHg和/或舒张压超过110mmHg的阈值及“控制血压后再运动”的处置要求；但未说明该处置背后的病因、排查目标或需除外疾病。"
+          },
+          {
+            "step": "promote_on_read",
+            "promoted": true,
+            "action": "promoted_cold_to_hot_l2",
+            "chunk_id": "HOT-SRC-002_P005",
+            "page_key": "SRC-002_P005",
+            "contextual_header": "[热晋升页 | 来源:SRC-002《高血压营养和运动指导原则（2024年版）》 | 页码:第5页 | 题型:阈值与临床处置型 | 覆盖槽位:threshold_condition,clinical_action]",
+            "hot_pool_size": 5
+          },
+          {
+            "step": "circuit_breaker",
+            "tripped": true,
+            "reason": "MAX_PAGES_BUDGET_REACHED (2/2)"
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 9.82,
+            "chars": 1372
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T07",
+      "tag": "扫描附录·运动禁忌证",
+      "category": "scanned_clinical",
+      "expect_l3_cold": true,
+      "query": "指南正文中关于「静息最大左心室流出道压差>25mmHg」的规定或要求是什么？",
+      "gold_source": "SRC-002 P14 (附录二 运动训练禁忌证)",
+      "arm1_pure_l2": {
+        "tid": "T07",
+        "coverage": 0.67,
+        "hits": "2/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 11.18,
+        "answer_preview": "【图谱结构结果】  \n本轮未提供可检索的【L1图谱骨架】或相关图谱关系，因此无法给出“静息最大左心室流出道压差>25 mmHg”在图谱中的结构结果。\n\n【指南原文/扫描页证据】  \n对已提供的指南原文片段进行核对：  \n- SRC-004 P7 主要列的是“基层常用降压药物的用法、适应证、禁忌证及不良反应”，涉及依那普利、卡托普利、培哚普利、吲达帕胺、阿替洛"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T07",
+        "gate_bin": "incorrect",
+        "max_score": 0.01,
+        "coverage": 0.67,
+        "hits": "2/3",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P4"
+        ],
+        "llm_calls": 2,
+        "latency_s": 10.23,
+        "answer_preview": "【图谱结构结果】  \n您本次未提供可用的【L1图谱骨架】；因此无法从图谱关系中检索“静息最大左心室流出道压差>25 mmHg”的对应节点或关系。\n\n【指南原文/扫描页证据】  \n在本次提供的材料中：\n- 指南原文 SRC-004 P7 为“基层常用降压药物的用法、适应证、禁忌证及不良反应”表；\n- 指南原文 SRC-005 P25 为“常用降压药种类的临床选"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T07",
+        "prototype": "CONTRAINDICATION_SAFETY",
+        "page_fault_state": "FULL_FAULT",
+        "initial_slot_coverage": 0.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 3,
+        "l2_hot_hit": false,
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P14"
+        ],
+        "promoted_pages": [
+          "SRC-002_P014"
+        ],
+        "circuit_breaker": {
+          "pages_read": 1,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "ALL_SLOTS_SATISFIED_EARLY_EXIT",
+          "elapsed_s": 14.84
+        },
+        "coverage": 1.0,
+        "hits": "3/3",
+        "llm_calls": 3,
+        "latency_s": 25.77,
+        "answer_preview": "【图谱结构结果】  \nL1 图谱中只出现了“血压控制目标为<140/90 mmHg”及其证据关系，未包含“静息最大左心室流出道压差>25mmHg”的实体或关系。因此，**不能从图谱结构得出该问题的额外规定**。\n\n【指南原文/扫描页证据】  \n- L2 指南原文精炼片段：**无直接可用片段**，所以本次资料无法确认“指南正文”中对该数值的原文规定。  \n- L3 扫描页现读 **SRC-002《高",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "左心室流出道 25mmHg 禁忌",
+            "n_hits": 3,
+            "latency_s": 0.062,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "左心室流出道",
+              "25mmHg",
+              "禁忌"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 0,
+            "latency_s": 0.021
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "CONTRAINDICATION_SAFETY",
+            "page_fault_state": "FULL_FAULT",
+            "slot_coverage": 0.0,
+            "max_chunk_score": 0.03,
+            "false_confidence_caught": false,
+            "missing_slots": [
+              "risk_or_contraindication",
+              "safety_guidance"
+            ],
+            "trigger_l3": true,
+            "latency_s": 10.852
+          },
+          {
+            "step": "L3_locate",
+            "clip_raw_count": 8,
+            "shadow_copies_deduped": 1,
+            "max_clip_score": 0.464,
+            "top_candidates": [
+              {
+                "page": "SRC-002 P14",
+                "clip": 0.439,
+                "pte": 4.817,
+                "fused": 0.5773,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-002 P4",
+                "clip": 0.464,
+                "pte": 0.0,
+                "fused": 0.42,
+                "shadow_docs": [
+                  "DOC-004"
+                ]
+              },
+              {
+                "page": "SRC-004 P7",
+                "clip": 0.28,
+                "pte": 4.817,
+                "fused": 0.2794,
+                "shadow_docs": [
+                  "PTE_INDEX"
+                ]
+              },
+              {
+                "page": "SRC-004 P3",
+                "clip": 0.4196,
+                "pte": 0.0,
+                "fused": 0.2032,
+                "shadow_docs": [
+                  "DOC-002"
+                ]
+              }
+            ],
+            "latency_s": 0.084
+          },
+          {
+            "step": "L3_read_and_verify",
+            "page": "SRC-002 P14",
+            "cached": true,
+            "read_latency_s": 0.008,
+            "verify_latency_s": 4.375,
+            "page_matches_query": true,
+            "filled_slots": [
+              "risk_or_contraindication",
+              "safety_guidance"
+            ],
+            "still_missing": [],
+            "reason": "该页为高血压患者运动训练禁忌证附录，第十二条明确将「梗阻性肥厚型心脏病，静息最大左心室流出道压差>25mmHg」列为禁忌情形，并给出遵医嘱选择运动类型与强度的安全处置要求，与问题对象完全对应。"
+          },
+          {
+            "step": "promote_on_read",
+            "promoted": true,
+            "action": "promoted_cold_to_hot_l2",
+            "chunk_id": "HOT-SRC-002_P014",
+            "page_key": "SRC-002_P014",
+            "contextual_header": "[热晋升页 | 来源:SRC-002《高血压营养和运动指导原则（2024年版）》 | 页码:第14页 | 题型:禁忌证与安全红线型 | 覆盖槽位:risk_or_contraindication,safety_guidance]",
+            "hot_pool_size": 6
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 10.315,
+            "chars": 791
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T08",
+      "tag": "文本富余·基层随访频次",
+      "category": "text_rich",
+      "expect_l3_cold": false,
+      "query": "基层医疗卫生机构对高血压患者血压达标和血压未达标时的随访频率分别有什么要求？",
+      "gold_source": "SRC-001 P5 (8.3.2 随访频率)",
+      "arm1_pure_l2": {
+        "tid": "T08",
+        "coverage": 1.0,
+        "hits": "3/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 14.05,
+        "answer_preview": "**【图谱结构结果】**  \n本次输入未提供【L1图谱骨架】，因此无法给出“图谱关系”层面的结论；以下仅依据所列指南原文/表格证据回答。\n\n**【指南原文/扫描页证据】**  \n1. **血压达标者**：指南原文规定“每3个月至少随访1次”。——指南原文 SRC-001 P5（8.3.2.1）  \n2. **血压未达标者**：指南原文规定“1个月至少随访1次"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T08",
+        "gate_bin": "correct",
+        "max_score": 1.0,
+        "coverage": 1.0,
+        "hits": "3/3",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 2,
+        "latency_s": 9.72,
+        "answer_preview": "【图谱结构结果】  \n本次未提供【L1图谱骨架】及【L3扫描页精炼证据】，因此无法呈现图谱关系或扫描页证据；以下仅依据所给指南原文片段作答。\n\n【指南原文/扫描页证据】  \nSRC-001 P5 明确记载：  \n- “血压达标者：每3 个月至少随访1 次。”  \n- “血压未达标者：1 个月至少随访1 次，直至血压达标。”  \n- “符合转诊条件的宜按8.4"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T08",
+        "prototype": "MEASUREMENT_PROTOCOL",
+        "page_fault_state": "PAGE_HIT",
+        "initial_slot_coverage": 1.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 8,
+        "l2_hot_hit": false,
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "promoted_pages": [],
+        "circuit_breaker": {
+          "pages_read": 0,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "COMPLETED_WITHIN_BUDGET",
+          "elapsed_s": 20.42
+        },
+        "coverage": 1.0,
+        "hits": "3/3",
+        "llm_calls": 2,
+        "latency_s": 27.5,
+        "answer_preview": "【图谱结构结果】  \n- 图谱中“随访评估”与多条证据关联；其中与随访频率直接相关的图谱证据片段为 **HTN-GDL-2024-DOC-0005-P068-C326**，其引文是：“**(1)每年至少4次面对面随访**”。（来源：图谱关系）  \n- 图谱还将“随访评估”标注适用于孕妇、并存多种共病或老年综合征患者、80岁及以上高龄老年人、65~79岁老年人等；但本次提供的图谱引文未给出这些人群各",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "随访 血压达标 未达标",
+            "n_hits": 8,
+            "latency_s": 0.027,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "随访",
+              "血压达标",
+              "未达标"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 0,
+            "latency_s": 0.018
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "MEASUREMENT_PROTOCOL",
+            "page_fault_state": "PAGE_HIT",
+            "slot_coverage": 1.0,
+            "max_chunk_score": 1.0,
+            "false_confidence_caught": false,
+            "missing_slots": [],
+            "trigger_l3": false,
+            "latency_s": 7.039
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 20.418,
+            "chars": 1086
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T09",
+      "tag": "文本富余·诊室测压准备",
+      "category": "text_rich",
+      "expect_l3_cold": false,
+      "query": "规范测量诊室血压前有哪些准备要求（吸烟饮茶咖啡、静坐放松时间），以及测量次数和间隔是怎么规定的？",
+      "gold_source": "SRC-001 P3 (5 血压测量)",
+      "arm1_pure_l2": {
+        "tid": "T09",
+        "coverage": 1.0,
+        "hits": "5/5",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 25.96,
+        "answer_preview": "## 【图谱结构结果】\n\n本次对话未提供【L1 图谱骨架】和【L3 扫描页精炼证据】，因此不呈现“图谱关系”类结论，也没有“扫描页现读”证据。以下内容全部来自您提供的【指南原文片段】，并逐条标注来源。\n\n---\n\n## 【指南原文/扫描页证据】\n\n### 一、测量前准备要求\n\n**1. 去除影响因素（测量前 30 分钟）**\n- 指南原文 SRC-004 P"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T09",
+        "gate_bin": "correct",
+        "max_score": 1.0,
+        "coverage": 1.0,
+        "hits": "5/5",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 2,
+        "latency_s": 25.91,
+        "answer_preview": "【图谱结构结果】  \n本次未提供可用的 L1 图谱骨架，因此无法给出“图谱关系”层面的结论。\n\n【指南原文/扫描页证据】  \n- **SRC-001 P3**：测量前30分钟避免吸烟、饮茶或咖啡等，排空膀胱；取坐位安静放松至少5分钟；测量时身体不动、不说话。诊室血压应测量两次，中间间隔约1分钟，取两次平均值记录；如果两次差异＞10 mmHg，则测量第三次，取"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T09",
+        "prototype": "MEASUREMENT_PROTOCOL",
+        "page_fault_state": "PAGE_HIT",
+        "initial_slot_coverage": 1.0,
+        "final_slot_coverage": 1.0,
+        "false_confidence_caught": false,
+        "l1_hits": 8,
+        "l2_hot_hit": true,
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "promoted_pages": [],
+        "circuit_breaker": {
+          "pages_read": 0,
+          "max_l3_pages": 2,
+          "zero_gain_streak": 0,
+          "tripped": false,
+          "stop_reason": "COMPLETED_WITHIN_BUDGET",
+          "elapsed_s": 19.73
+        },
+        "coverage": 1.0,
+        "hits": "5/5",
+        "llm_calls": 2,
+        "latency_s": 36.03,
+        "answer_preview": "## 一、【图谱结构结果】\n\n- 在本次提供的 L1 图谱骨架中，**没有直接对应“诊室血压测量前准备/测量次数与间隔”的操作性节点**。图谱里与血压测量相关的节点是“**规范家庭血压测量的方法**”（关系：SUPPORTED_BY 证据片段 HTN-GDL-2025-DOC-0004-P0；APPLIES_TO 成人高血压患者，原文引用“高血压患者”），这只是**家庭测量**的方法条目，不能直接",
+        "trace": [
+          {
+            "step": "L1_graph",
+            "topic": "诊室血压 测量 安静放松",
+            "n_hits": 8,
+            "latency_s": 0.016,
+            "error": null
+          },
+          {
+            "step": "L2_main",
+            "backend": "L2_MAIN_LOCAL",
+            "keywords": [
+              "诊室血压",
+              "测量",
+              "安静放松"
+            ],
+            "n_hits": 8,
+            "n_hot_hits": 1,
+            "latency_s": 0.017
+          },
+          {
+            "step": "ontology_slot_gate",
+            "prototype": "MEASUREMENT_PROTOCOL",
+            "page_fault_state": "PAGE_HIT",
+            "slot_coverage": 1.0,
+            "max_chunk_score": 1.0,
+            "false_confidence_caught": false,
+            "missing_slots": [],
+            "trigger_l3": false,
+            "latency_s": 16.264
+          },
+          {
+            "step": "answer_generate",
+            "latency_s": 19.73,
+            "chars": 2481
+          }
+        ]
+      }
+    },
+    {
+      "tid": "T10",
+      "tag": "边界压力·乱码废题熔断",
+      "category": "garbled_boundary",
+      "expect_l3_cold": false,
+      "query": "图中关于「*18/.4M-B.-@-1/*41%」的要点是怎么说明的？",
+      "gold_source": "E4 BLOCK 乱码死题（原 50 号任务曾空转 17 分钟）",
+      "arm1_pure_l2": {
+        "tid": "T10",
+        "coverage": 1.0,
+        "hits": "1/1",
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "llm_calls": 1,
+        "latency_s": 5.33,
+        "answer_preview": "## 结论：目前无法作答（证据为空 + 题面疑似乱码）\n\n### 【图谱结构结果】\n- 本次会话未收到任何【L1 图谱骨架】内容，因此无法给出图谱关系结果（来源：缺失）。\n- 您询问的「*18/.4M-B.-@-1/*41%」不符合可识别的高血压术语、指标名、阈值或指南条目格式，疑似 OCR 识别错误、编码错乱或字符转义残留；在无原始上下文时不能猜测其含义（"
+      },
+      "arm2_vanilla_crag": {
+        "tid": "T10",
+        "gate_bin": "incorrect",
+        "max_score": 0.0,
+        "coverage": 1.0,
+        "hits": "1/1",
+        "l3_triggered": true,
+        "l3_pages_read": [
+          "SRC-002 P4"
+        ],
+        "llm_calls": 2,
+        "latency_s": 12.21,
+        "answer_preview": "【图谱结构结果】  \n本次未收到可用的【L1图谱骨架】，因此不能给出图谱关系结论；仅能依据下面的扫描页图像证据作答。\n\n【指南原文/扫描页证据】  \n你问题中的「*18/.4M-B.-@-1/*41%」看起来是乱码，无法从字面准确还原。按图中唯一带“*”的脚注内容理解，其要点为：  \n- 储备心率（HRR）是最大心率（HRmax）与静息心率（HRrest）之"
+      },
+      "arm3_os_memrag_cold": {
+        "tid": "T10",
+        "prototype": "GARBLED_BLOCKED",
+        "page_fault_state": "BLOCKED_PRE_FLIGHT",
+        "initial_slot_coverage": 0.0,
+        "final_slot_coverage": 0.0,
+        "false_confidence_caught": false,
+        "l1_hits": 0,
+        "l2_hot_hit": false,
+        "l3_triggered": false,
+        "l3_pages_read": [],
+        "promoted_pages": [],
+        "circuit_breaker": {
+          "tripped": true,
+          "stop_reason": "GARBLED_INPUT_BLOCKED: 核心锚点疑似乱码坏文本（中文占比 0.00，异常符号 3 个）",
+          "pages_read": 0
+        },
+        "coverage": 1.0,
+        "hits": "1/1",
+        "llm_calls": 0,
+        "latency_s": 0.0,
+        "answer_preview": "【熔断拦截·证据不足说明】检测到输入查询核心片段疑似乱码或坏文字层（核心锚点疑似乱码坏文本（中文占比 0.00，异常符号 3 个）），系统预算熔断器已前置阻断无效检索与 VLM 读图调用。请核对原文档对应页并重新表述问题。【安全提示】本助手仅提供健康管理信息参考，具体诊疗请咨询专业医师。",
+        "trace": [
+          {
+            "step": "entry_guard",
+            "status": "BLOCKED_GARBLED_QUERY",
+            "reason": "核心锚点疑似乱码坏文本（中文占比 0.00，异常符号 3 个）"
+          }
+        ]
+      }
+    }
+  ],
+  "exp3_warm_evolution_summary": {
+    "promoted_pages_count": 6,
+    "promoted_page_ids": [
+      "HOT-SRC-002_P005",
+      "HOT-SRC-002_P009",
+      "HOT-SRC-002_P012",
+      "HOT-SRC-002_P013",
+      "HOT-SRC-002_P014",
+      "HOT-SRC-004_P004"
+    ],
+    "e4_v2_stats": {
+      "hot_promoted_pages": 6,
+      "hot_page_ids": [
+        "HOT-SRC-002_P005",
+        "HOT-SRC-002_P009",
+        "HOT-SRC-002_P012",
+        "HOT-SRC-002_P013",
+        "HOT-SRC-002_P014",
+        "HOT-SRC-004_P004"
+      ],
+      "e4_v2_tracked_pages": 6,
+      "e4_v2_status_counts": {
+        "HOT_PROMOTED_L2": 6
+      }
+    },
+    "cold_6q_avg_coverage": 1.0,
+    "cold_6q_l3_triggers": 6,
+    "cold_6q_fault_rate": 1.0,
+    "cold_6q_avg_latency_s": 20.11,
+    "cold_6q_avg_llm_calls": 3.0,
+    "warm_same_6q_avg_coverage": 1.0,
+    "warm_same_6q_l3_triggers": 0,
+    "warm_same_6q_fault_rate": 0.0,
+    "warm_same_6q_hot_hit_rate": 1.0,
+    "warm_same_6q_avg_latency_s": 13.19,
+    "warm_same_6q_avg_llm_calls": 2.0,
+    "warm_para_6q_avg_coverage": 1.0,
+    "warm_para_6q_l3_triggers": 0,
+    "warm_para_6q_fault_rate": 0.0,
+    "warm_para_6q_hot_hit_rate": 1.0,
+    "warm_para_6q_avg_latency_s": 11.69,
+    "warm_para_6q_avg_llm_calls": 2.0,
+    "est_cold_vlm_saving_s_per_q": 30.0
+  },
+  "exp3_warm_same": [
+    {
+      "tid": "T02",
+      "tag": "G2原题·虚假置信陷阱",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 13.38
+    },
+    {
+      "tid": "T03",
+      "tag": "G3升级·图片表格防错页",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "4/4",
+      "llm_calls": 2,
+      "latency_s": 10.34
+    },
+    {
+      "tid": "T04",
+      "tag": "图片表格·酒精换算",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "4/4",
+      "llm_calls": 2,
+      "latency_s": 10.02
+    },
+    {
+      "tid": "T05",
+      "tag": "图片表格·盐含量换算",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 5.97
+    },
+    {
+      "tid": "T06",
+      "tag": "扫描正文·运动高危阈值",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 25.94
+    },
+    {
+      "tid": "T07",
+      "tag": "扫描附录·运动禁忌证",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 13.46
+    }
+  ],
+  "exp3_warm_paraphrase": [
+    {
+      "tid": "W01",
+      "origin_tid": "T02",
+      "tag": "热态泛化·双上臂压差",
+      "query": "首诊测双上臂血压发现收缩压相差超过20mmHg，基层医生该怎么处置、排查什么问题？",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 16.18
+    },
+    {
+      "tid": "W02",
+      "origin_tid": "T03",
+      "tag": "热态泛化·肉类食物交换",
+      "query": "高血压食养指导里肉类等量交换表每份多少千卡？吃瘦畜肉或鱼类一份分别是几克？",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 10.52
+    },
+    {
+      "tid": "W03",
+      "origin_tid": "T04",
+      "tag": "热态泛化·饮酒限量换算",
+      "query": "高血压患者饮酒按15g酒精换算，啤酒、葡萄酒和52度高度白酒各对应多少毫升？",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 6.72
+    },
+    {
+      "tid": "W04",
+      "origin_tid": "T05",
+      "tag": "热态泛化·调味品折算盐",
+      "query": "相当于5g盐的酱油、腐乳和鸡精在盐含量等量交换表里大约各是多少克？",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 9.61
+    },
+    {
+      "tid": "W05",
+      "origin_tid": "T06",
+      "tag": "热态泛化·运动前血压上限",
+      "query": "高血压患者运动前血压超过多少不能立刻运动？应该怎么处理？",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 19.5
+    },
+    {
+      "tid": "W06",
+      "origin_tid": "T07",
+      "tag": "热态泛化·流出道压差禁忌",
+      "query": "哪种心脏病在静息最大左心室流出道压差>25mmHg时属于高血压运动训练禁忌证？",
+      "page_fault_state": "PAGE_HIT",
+      "l2_hot_hit": true,
+      "l3_triggered": false,
+      "l3_pages_read": [],
+      "coverage": 1.0,
+      "hits": "3/3",
+      "llm_calls": 2,
+      "latency_s": 7.6
+    }
+  ],
+  "es_live_smoke_probe": {
+    "es_index": "27-9b1f891640274c178a66adb66b6c8f13",
+    "query": "家庭血压监测 频次 时间",
+    "n_hits": 8,
+    "n_hot_hits": 2,
+    "latency_s": 0.062,
+    "error": null,
+    "top_sources": [
+      "SRC-004",
+      "SRC-002",
+      "国家基层高血压防治管理指南_2025版.pdf"
+    ]
+  }
+}

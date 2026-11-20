@@ -1,7 +1,19 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-18 03:35（多模态入库实验：试点两轮验证完成，进入全量评测阶段）
-工程根：`D:\htn-agent` · zcode 工作区有任务书固化副本 · 平台账号见 memory
+更新时间：2026-11-20 13:20（完成 Git 工程基线 + 方案 A 创新架构 OS-MemRAG 全链路实测闭环）
+工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 方案 A：OS-MemRAG 三级存储自适应调度与冷热自进化闭环（`adaptive_scheduler/`，2026-11-20 完成 `[已亲验]`）
+
+- **Git 基线**：已在 `D:\htn-agent` 建立 `.gitignore`（严禁 `.env`/密钥/大二进制入库，0 敏感文件泄漏）并完成初始基线与方案 A 阶段提交。
+- **架构创新（零侵入 Nexent 检索层，外挂于 MCP/编排/内容加工层）**：
+  1. **OS 三级知识存储总线**（`adaptive_scheduler/memory_hierarchy.py`）：L1 Neo4j 本体图谱（FastMCP `:8300`）→ L2 Nexent ES（`:9210` 只读联调通过，0.062s 命中 8 条）/ 本地主块 + 读后晋升热池 → L3 Chinese-CLIP（`:8322`）+ 物理双副本去重 + IDF 加权 OS 页表项（PTE 轻量表头）连续融合定页 + 按需 VLM 细读。
+  2. **本体槽位驱动“缺页中断”闸门 + 探索预算熔断器**（`adaptive_scheduler/ontology_slot_gate.py`）：以临床本体必需槽位完备度取代普通 CRAG 单一相关性打分，专治虚假置信（G2）与过度误触发（G1），并内置乱码前置熔断、错页自纠与 `max_l3_pages=2` 硬预算及 `deepseek-flash` 思考 token 耗尽截断自愈。
+  3. **“读后晋升（Promote-on-Read）”冷热自进化闭环**（`adaptive_scheduler/hot_cold_promoter.py`）：缺页细读并经门禁核验的冷扫描页自动注入 Anthropic Contextual Header 幂等晋升至 L2 热池，并动态回流更新 `e4_v2_runtime_routes.json` 与 `routing_feedback_log.jsonl`。
+  4. **Adaptive-RAG 40 题自动标签合成与域内/OOD 帕累托验证**（`adaptive_scheduler/label_synthesizer.py`）：基于已定稿 E0/E2/E3 逐题重算矩阵（0.591 / 0.910 / 0.951，神谕上限 0.9975）零人工合成路由标签（32 L2 / 8 L3）；实证纯静态路由器留一文档族 OOD 退化至 `0.8968`（呼应 UniversalRAG 警示），叠加运行时槽位缺页安全网投影升至 `0.9758` 且较全 E3 省时 `43.1%`。
+- **端到端全链路实测结果**（`evaluation/os_crag_benchmark.py` 退出码 0，报告见 `docs/experiment/OS_MemRAG_方案A实验报告_20261120.md`，5 项离线单测 `tests/test_adaptive_scheduler.py` 5/5 通过）：
+  - **10 题三方消融**：`Pure L2 = 0.592` / `Vanilla CRAG v1 = 0.692`（路由准确 7/10，G1 误触、G2 虚假置信 2/3、T03~T05 三表全错定蔬菜表 P7、T10 乱码空耗 12.2s） / **`OS-MemRAG Cold = 1.000`（10/10 全满分，触发决策准确 10/10，T10 乱码 0.0s 前置熔断）**；
+  - **冷热自进化闭环（6 扫描题）**：Cold Pass 缺页率 `100% (6/6)`、均分 `1.000`、均时 `20.11s` → 自动晋升 6 冷页至 L2 热池 → **Warm Pass 同题复测 & 6 道全新改写泛化题均保持 `1.000` 满分，L2 热池命中 `100%`，缺页中断率降至 `0.0% (0/6)`，平均单题耗时降至 `13.19s / 11.69s`（实测降 34%~42%，生产冷缓存等效每题再省 ~30s VLM 与 100% 视觉 API 费用）**。
 
 ## 多模态入库实验（experiment_ingest/，2026-11-18）
 

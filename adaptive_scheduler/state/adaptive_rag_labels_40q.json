@@ -1,0 +1,1282 @@
+[
+  {
+    "qid": "Q01",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-005S-004",
+    "doc_id": "DOC-005S",
+    "gold_page": 4,
+    "query": "指南正文中关于「若双上臂收缩压测量值差异超过20mmHg」的规定或要求是什么？",
+    "fact_key": "若双上臂收缩压测量值差异超过20mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 0.8
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.48
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.65,
+      "L": 0.2,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q02",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-005S-006",
+    "doc_id": "DOC-005S",
+    "gold_page": 6,
+    "query": "指南正文中关于「对于收缩压<150mmHg」的规定或要求是什么？",
+    "fact_key": "对于收缩压<150mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 0.9
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.54
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.77,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q03",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-005S-009",
+    "doc_id": "DOC-005S",
+    "gold_page": 9,
+    "query": "指南正文中关于「如血压≥150/90mmHg」的规定或要求是什么？",
+    "fact_key": "如血压≥150/90mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 0.9
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.54
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.69,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q04",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-005S-010",
+    "doc_id": "DOC-005S",
+    "gold_page": 10,
+    "query": "指南正文中关于「对于收缩压130~139mmHg」的规定或要求是什么？",
+    "fact_key": "对于收缩压130~139mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.6,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q05",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-005S-013",
+    "doc_id": "DOC-005S",
+    "gold_page": 13,
+    "query": "指南正文中关于「血压显著升高≥180/110mmHg」的规定或要求是什么？",
+    "fact_key": "血压显著升高≥180/110mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 0.8
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.48
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.73,
+      "L": 0.2,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q06",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-003S-003",
+    "doc_id": "DOC-003S",
+    "gold_page": 3,
+    "query": "指南正文中关于「村卫生室等基层医疗卫生机构对成人18周」的规定或要求是什么？",
+    "fact_key": "村卫生室等基层医疗卫生机构对成人18周",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.83,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q07",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-003S-005",
+    "doc_id": "DOC-003S",
+    "gold_page": 5,
+    "query": "指南正文中关于「收缩压≥180mmHg」的规定或要求是什么？",
+    "fact_key": "收缩压≥180mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 0.0,
+      "E3": 0.9
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "思考型",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 0.05,
+      "L3_visual": 0.9
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.78,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q08",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-004-001",
+    "doc_id": "DOC-004",
+    "gold_page": 1,
+    "query": "指南正文中关于「高血压营养和运动指导」的规定或要求是什么？",
+    "fact_key": "高血压营养和运动指导",
+    "scores": {
+      "E0": 0.8,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.81,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q09",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-004-005",
+    "doc_id": "DOC-004",
+    "gold_page": 5,
+    "query": "指南正文中关于「若运动前收缩压和/或舒张压超过180mmHg」的规定或要求是什么？",
+    "fact_key": "若运动前收缩压和/或舒张压超过180mmHg",
+    "scores": {
+      "E0": 0.13,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.79,
+      "L": 0.2,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q10",
+    "round": "r1",
+    "q_type": "text_scan",
+    "bind_asset_id": "IMG-004-014",
+    "doc_id": "DOC-004",
+    "gold_page": 14,
+    "query": "指南正文中关于「静息最大左心室流出道压差>25mmHg」的规定或要求是什么？",
+    "fact_key": "静息最大左心室流出道压差>25mmHg",
+    "scores": {
+      "E0": 0.33,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.83,
+      "L": 0.2,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q11",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-003",
+    "doc_id": "DOC-004",
+    "gold_page": 3,
+    "query": "表格中「中等强度有氧运动每周至少150分钟」这一项对应的数值（含单位）是多少？",
+    "fact_key": "中等强度有氧运动每周至少150分钟",
+    "scores": {
+      "E0": 0.0,
+      "E2": 1.0,
+      "E3": 0.9
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 0.54
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.75,
+      "L": 0.5,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q12",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-004",
+    "doc_id": "DOC-004",
+    "gold_page": 4,
+    "query": "表格中「时间和频率|强度|形式有氧运动|每周5～7次」这一项对应的数值（含单位）是多少？",
+    "fact_key": "时间和频率|强度|形式有氧运动|每周5～7次",
+    "scores": {
+      "E0": 0.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q13",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-006",
+    "doc_id": "DOC-004",
+    "gold_page": 6,
+    "query": "表格中「附录一常见食物交换表」这一项对应的数值（含单位）是多少？",
+    "fact_key": "附录一常见食物交换表",
+    "scores": {
+      "E0": 0.0,
+      "E2": 0.67,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 0.67,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q14",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-009",
+    "doc_id": "DOC-004",
+    "gold_page": 9,
+    "query": "表格中「肉类等量交换表」这一项对应的数值（含单位）是多少？",
+    "fact_key": "肉类等量交换表",
+    "scores": {
+      "E0": 0.0,
+      "E2": 0.67,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 0.67,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q15",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-011",
+    "doc_id": "DOC-004",
+    "gold_page": 11,
+    "query": "表格中「乳及其制品等量交换表」这一项对应的数值（含单位）是多少？",
+    "fact_key": "乳及其制品等量交换表",
+    "scores": {
+      "E0": 0.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q16",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-012",
+    "doc_id": "DOC-004",
+    "gold_page": 12,
+    "query": "表格中「调味料类的盐含量等量交换表5g盐或2000mg」这一项对应的数值（含单位）是多少？",
+    "fact_key": "调味料类的盐含量等量交换表5g盐或2000mg",
+    "scores": {
+      "E0": 0.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q17",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-004-013",
+    "doc_id": "DOC-004",
+    "gold_page": 13,
+    "query": "表格中「酒精等量交换表|类型|含15g」这一项对应的数值（含单位）是多少？",
+    "fact_key": "酒精等量交换表|类型|含15g",
+    "scores": {
+      "E0": 0.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "real_image_page",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q18",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-001-024",
+    "doc_id": "DOC-001",
+    "gold_page": 24,
+    "query": "表格中「偶见血管神经性水肿,血钾异常氯沙坦钾50mg」这一项对应的数值（含单位）是多少？",
+    "fact_key": "偶见血管神经性水肿,血钾异常氯沙坦钾50mg",
+    "scores": {
+      "E0": 0.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q19",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-002-004",
+    "doc_id": "DOC-002",
+    "gold_page": 4,
+    "query": "表格中「.2诊断流程当首诊诊室血压≥140/90mmHg」这一项对应的数值（含单位）是多少？",
+    "fact_key": ".2诊断流程当首诊诊室血压≥140/90mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q20",
+    "round": "r2",
+    "q_type": "table",
+    "bind_asset_id": "IMG-003-004",
+    "doc_id": "DOC-003",
+    "gold_page": 4,
+    "query": "表格中「有高血压易患因素」这一项对应的数值（含单位）是多少？",
+    "fact_key": "有高血压易患因素",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.5,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q21",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-001-029",
+    "doc_id": "DOC-001",
+    "gold_page": 29,
+    "query": "流程图中出现「酮受体拮抗剂」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "酮受体拮抗剂",
+    "scores": {
+      "E0": 0.33,
+      "E2": 1.0,
+      "E3": 0.8
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.48
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.73,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q22",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-001-053",
+    "doc_id": "DOC-001",
+    "gold_page": 53,
+    "query": "流程图中出现「当收缩压≥160mmHg」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "当收缩压≥160mmHg",
+    "scores": {
+      "E0": 0.67,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.69,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q23",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-001-068",
+    "doc_id": "DOC-001",
+    "gold_page": 68,
+    "query": "流程图中出现「机构“首诊测血压”制度,发现收缩压≥140mmHg」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "机构“首诊测血压”制度,发现收缩压≥140mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.79,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q24",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-001-009",
+    "doc_id": "DOC-001",
+    "gold_page": 9,
+    "query": "流程图中出现「肌无力」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "肌无力",
+    "scores": {
+      "E0": 0.67,
+      "E2": 1.0,
+      "E3": 0.33
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "思考型",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.198
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.68,
+      "L": 0.8,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q25",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-001-011",
+    "doc_id": "DOC-001",
+    "gold_page": 11,
+    "query": "流程图中出现「下,非同日3次测量诊室血压≥140/90mmHg」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "下,非同日3次测量诊室血压≥140/90mmHg",
+    "scores": {
+      "E0": 0.67,
+      "E2": 0.67,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 0.67,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.7,
+      "L": 0.8,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q26",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-002-002",
+    "doc_id": "DOC-002",
+    "gold_page": 2,
+    "query": "流程图中出现「管理人群涵盖辖区内≥18周」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "管理人群涵盖辖区内≥18周",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.78,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q27",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-002-008",
+    "doc_id": "DOC-002",
+    "gold_page": 8,
+    "query": "流程图中出现「方制剂培哚普利吲达帕胺1片培哚普利4mg」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "方制剂培哚普利吲达帕胺1片培哚普利4mg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.56,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q28",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-005S-002",
+    "doc_id": "DOC-005S",
+    "gold_page": 2,
+    "query": "流程图中出现「管理人群涵盖辖区内≥18周」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "管理人群涵盖辖区内≥18周",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "上下文残留",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.78,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E3",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q29",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-005S-008",
+    "doc_id": "DOC-005S",
+    "gold_page": 8,
+    "query": "流程图中出现「|培哚普利/吲达帕胺|1片培哚普利4mg」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "|培哚普利/吲达帕胺|1片培哚普利4mg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 0.67,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 0.67,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "synthetic_scan",
+      "Q": 0.58,
+      "L": 0.8,
+      "V": 0.9,
+      "e4_v1_route": "E3",
+      "has_shadow_copy": true
+    }
+  },
+  {
+    "qid": "Q30",
+    "round": "r3",
+    "q_type": "flowchart",
+    "bind_asset_id": "IMG-010-010",
+    "doc_id": "DOC-010",
+    "gold_page": 10,
+    "query": "流程图中出现「供参考」这一情形时，按图中路径下一步应进入哪个环节？",
+    "fact_key": "供参考",
+    "scores": {
+      "E0": 0.33,
+      "E2": 0.33,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 0.33,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.74,
+      "L": 0.8,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q31",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-006",
+    "doc_id": "DOC-009",
+    "gold_page": 6,
+    "query": "图中关于「食养原则和建议高血压」的要点是怎么说明的？",
+    "fact_key": "食养原则和建议高血压",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.86,
+      "L": 0.6,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q32",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-001-014",
+    "doc_id": "DOC-001",
+    "gold_page": 14,
+    "query": "图中关于「压患者的诊室血压目标需控制到140/90mmHg」的要点是怎么说明的？",
+    "fact_key": "压患者的诊室血压目标需控制到140/90mmHg",
+    "scores": {
+      "E0": 0.9,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.9,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q33",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-019",
+    "doc_id": "DOC-009",
+    "gold_page": 19,
+    "query": "图中关于「谱示例春季食谱1早餐燕麦馒头小麦粉50g」的要点是怎么说明的？",
+    "fact_key": "谱示例春季食谱1早餐燕麦馒头小麦粉50g",
+    "scores": {
+      "E0": 0.6,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q34",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-020",
+    "doc_id": "DOC-009",
+    "gold_page": 20,
+    "query": "图中关于「盐3g春季食谱2早餐豆沙包小麦粉50g」的要点是怎么说明的？",
+    "fact_key": "盐3g春季食谱2早餐豆沙包小麦粉50g",
+    "scores": {
+      "E0": 0.33,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q35",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-021",
+    "doc_id": "DOC-009",
+    "gold_page": 21,
+    "query": "图中关于「夏季食谱2早餐煎饼小麦粉75g」的要点是怎么说明的？",
+    "fact_key": "夏季食谱2早餐煎饼小麦粉75g",
+    "scores": {
+      "E0": 0.23,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q36",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-023",
+    "doc_id": "DOC-009",
+    "gold_page": 23,
+    "query": "图中关于「早餐粘豆包黄米30g」的要点是怎么说明的？",
+    "fact_key": "早餐粘豆包黄米30g",
+    "scores": {
+      "E0": 0.33,
+      "E2": 1.0,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q37",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-024",
+    "doc_id": "DOC-009",
+    "gold_page": 24,
+    "query": "图中关于「季食谱示例春季食谱1早餐煮鸡蛋鸡蛋50g」的要点是怎么说明的？",
+    "fact_key": "季食谱示例春季食谱1早餐煮鸡蛋鸡蛋50g",
+    "scores": {
+      "E0": 0.33,
+      "E2": 1.0,
+      "E3": 0.9
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 1.0,
+      "L3_visual": 0.54
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q38",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-009-025",
+    "doc_id": "DOC-009",
+    "gold_page": 25,
+    "query": "图中关于「低脂牛奶300ml煎荷包蛋鸡蛋50g」的要点是怎么说明的？",
+    "fact_key": "低脂牛奶300ml煎荷包蛋鸡蛋50g",
+    "scores": {
+      "E0": 0.37,
+      "E2": 0.7,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 0.7,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.3,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q39",
+    "round": "r4",
+    "q_type": "infographic",
+    "bind_asset_id": "IMG-010-027",
+    "doc_id": "DOC-010",
+    "gold_page": 27,
+    "query": "图中关于「*18/.4M-B.-@-1/*41%」的要点是怎么说明的？",
+    "fact_key": "*18/.4M-B.-@-1/*41%",
+    "scores": {
+      "E0": 0.6,
+      "E2": 0.7,
+      "E3": 1.0
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "空输出",
+    "optimal_tier": "L3_VISUAL",
+    "needs_l3": 1,
+    "soft_weights": {
+      "L1_graph": 0.35,
+      "L2_text": 0.7,
+      "L3_visual": 1.0
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.3,
+      "e4_v1_route": "BLOCK",
+      "has_shadow_copy": false
+    }
+  },
+  {
+    "qid": "Q40",
+    "round": "r4",
+    "q_type": "chart",
+    "bind_asset_id": "IMG-006-006",
+    "doc_id": "DOC-006",
+    "gold_page": 6,
+    "query": "统计表中「“65岁以上老年人的收缩压应控制在150mmHg」对应的数值或特征是什么？",
+    "fact_key": "“65岁以上老年人的收缩压应控制在150mmHg",
+    "scores": {
+      "E0": 1.0,
+      "E2": 1.0,
+      "E3": 0.8
+    },
+    "oracle_score": 1.0,
+    "e2_anomaly": "",
+    "optimal_tier": "L2_FAST",
+    "needs_l3": 0,
+    "soft_weights": {
+      "L1_graph": 0.85,
+      "L2_text": 1.0,
+      "L3_visual": 0.48
+    },
+    "page_meta": {
+      "sample_origin": "native_text",
+      "Q": 0.9,
+      "L": 0.6,
+      "V": 0.6,
+      "e4_v1_route": "E2",
+      "has_shadow_copy": false
+    }
+  }
+]

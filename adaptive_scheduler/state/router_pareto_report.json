@@ -1,0 +1,248 @@
+{
+  "module": "Adaptive-RAG 自动标签合成与域内/域外路由对照",
+  "n_questions": 40,
+  "synthesized_tier_distribution": {
+    "L2_FAST": 32,
+    "L3_VISUAL": 8
+  },
+  "baselines_40q": {
+    "All_E0_Native": {
+      "avg_score": 0.5905,
+      "avg_latency_s": 195.0,
+      "latency_saving_vs_E3_pct": 54.2,
+      "e3_trigger_rate": 0.0
+    },
+    "All_E2_Transcribed": {
+      "avg_score": 0.9102,
+      "avg_latency_s": 120.0,
+      "latency_saving_vs_E3_pct": 71.8,
+      "e3_trigger_rate": 0.0,
+      "e3_count": 0,
+      "route_accuracy": 0.8,
+      "e3_recall": 0.0
+    },
+    "All_E3_Multimodal": {
+      "avg_score": 0.9507,
+      "avg_latency_s": 426.0,
+      "latency_saving_vs_E3_pct": 0.0,
+      "e3_trigger_rate": 1.0,
+      "e3_count": 40,
+      "route_accuracy": 0.2,
+      "e3_recall": 1.0
+    },
+    "Static_E4_v1_Rule": {
+      "avg_score": 0.9185,
+      "avg_latency_s": 135.3,
+      "latency_saving_vs_E3_pct": 68.2,
+      "e3_trigger_rate": 0.05,
+      "e3_count": 2,
+      "route_accuracy": 0.8,
+      "e3_recall": 0.125
+    },
+    "Oracle_Upper_Bound_E2_E3": {
+      "avg_score": 0.9975,
+      "avg_latency_s": 181.2,
+      "e3_trigger_rate": 0.2
+    }
+  },
+  "router_query_only": {
+    "feature_mode": "query_only",
+    "threshold_tau_e3": 0.4,
+    "in_domain_5fold_cv": {
+      "avg_score": 0.9218,
+      "avg_latency_s": 188.8,
+      "latency_saving_vs_E3_pct": 55.7,
+      "e3_trigger_rate": 0.225,
+      "e3_count": 9,
+      "route_accuracy": 0.675,
+      "e3_recall": 0.25
+    },
+    "ood_leave_one_doc_family_out": {
+      "avg_score": 0.8968,
+      "avg_latency_s": 188.8,
+      "latency_saving_vs_E3_pct": 55.7,
+      "e3_trigger_rate": 0.225,
+      "e3_count": 9,
+      "route_accuracy": 0.625,
+      "e3_recall": 0.125
+    },
+    "ood_per_doc_family": {
+      "DOC-001": {
+        "n_questions": 7,
+        "route_accuracy": 0.429,
+        "e3_triggered": 5,
+        "e3_needed": 1
+      },
+      "DOC-002_FAM": {
+        "n_questions": 10,
+        "route_accuracy": 0.6,
+        "e3_triggered": 3,
+        "e3_needed": 1
+      },
+      "DOC-003_FAM": {
+        "n_questions": 3,
+        "route_accuracy": 0.667,
+        "e3_triggered": 0,
+        "e3_needed": 1
+      },
+      "DOC-004": {
+        "n_questions": 10,
+        "route_accuracy": 0.8,
+        "e3_triggered": 0,
+        "e3_needed": 2
+      },
+      "DOC-006": {
+        "n_questions": 1,
+        "route_accuracy": 1.0,
+        "e3_triggered": 0,
+        "e3_needed": 0
+      },
+      "DOC-009": {
+        "n_questions": 7,
+        "route_accuracy": 0.714,
+        "e3_triggered": 1,
+        "e3_needed": 1
+      },
+      "DOC-010": {
+        "n_questions": 2,
+        "route_accuracy": 0.0,
+        "e3_triggered": 0,
+        "e3_needed": 2
+      }
+    },
+    "hybrid_static_plus_runtime_gate_projection": {
+      "avg_score": 0.9758,
+      "avg_latency_s": 242.4,
+      "latency_saving_vs_E3_pct": 43.1,
+      "e3_trigger_rate": 0.4,
+      "e3_count": 16,
+      "route_accuracy": 0.8,
+      "e3_recall": 1.0,
+      "runtime_safety_net_rescues": 7
+    }
+  },
+  "router_query_plus_page_prior": {
+    "feature_mode": "query+page_prior",
+    "threshold_tau_e3": 0.4,
+    "in_domain_5fold_cv": {
+      "avg_score": 0.9218,
+      "avg_latency_s": 204.2,
+      "latency_saving_vs_E3_pct": 52.1,
+      "e3_trigger_rate": 0.275,
+      "e3_count": 11,
+      "route_accuracy": 0.675,
+      "e3_recall": 0.375
+    },
+    "ood_leave_one_doc_family_out": {
+      "avg_score": 0.8818,
+      "avg_latency_s": 227.1,
+      "latency_saving_vs_E3_pct": 46.7,
+      "e3_trigger_rate": 0.35,
+      "e3_count": 14,
+      "route_accuracy": 0.5,
+      "e3_recall": 0.125
+    },
+    "ood_per_doc_family": {
+      "DOC-001": {
+        "n_questions": 7,
+        "route_accuracy": 0.571,
+        "e3_triggered": 2,
+        "e3_needed": 1
+      },
+      "DOC-002_FAM": {
+        "n_questions": 10,
+        "route_accuracy": 0.2,
+        "e3_triggered": 9,
+        "e3_needed": 1
+      },
+      "DOC-003_FAM": {
+        "n_questions": 3,
+        "route_accuracy": 0.667,
+        "e3_triggered": 0,
+        "e3_needed": 1
+      },
+      "DOC-004": {
+        "n_questions": 10,
+        "route_accuracy": 0.6,
+        "e3_triggered": 2,
+        "e3_needed": 2
+      },
+      "DOC-006": {
+        "n_questions": 1,
+        "route_accuracy": 1.0,
+        "e3_triggered": 0,
+        "e3_needed": 0
+      },
+      "DOC-009": {
+        "n_questions": 7,
+        "route_accuracy": 0.714,
+        "e3_triggered": 1,
+        "e3_needed": 1
+      },
+      "DOC-010": {
+        "n_questions": 2,
+        "route_accuracy": 0.0,
+        "e3_triggered": 0,
+        "e3_needed": 2
+      }
+    },
+    "hybrid_static_plus_runtime_gate_projection": {
+      "avg_score": 0.9607,
+      "avg_latency_s": 280.6,
+      "latency_saving_vs_E3_pct": 34.1,
+      "e3_trigger_rate": 0.525,
+      "e3_count": 21,
+      "route_accuracy": 0.675,
+      "e3_recall": 1.0,
+      "runtime_safety_net_rescues": 7
+    }
+  },
+  "pareto_sweep_query_only": [
+    {
+      "tau_e3": 0.3,
+      "cv_avg_score": 0.9275,
+      "cv_avg_latency_s": 288.3,
+      "cv_e3_rate": 0.55,
+      "ood_avg_score": 0.9068,
+      "ood_route_acc": 0.275
+    },
+    {
+      "tau_e3": 0.4,
+      "cv_avg_score": 0.9218,
+      "cv_avg_latency_s": 188.8,
+      "cv_e3_rate": 0.225,
+      "ood_avg_score": 0.8968,
+      "ood_route_acc": 0.625
+    },
+    {
+      "tau_e3": 0.5,
+      "cv_avg_score": 0.9135,
+      "cv_avg_latency_s": 158.2,
+      "cv_e3_rate": 0.125,
+      "ood_avg_score": 0.8885,
+      "ood_route_acc": 0.725
+    },
+    {
+      "tau_e3": 0.6,
+      "cv_avg_score": 0.9052,
+      "cv_avg_latency_s": 135.3,
+      "cv_e3_rate": 0.05,
+      "ood_avg_score": 0.8885,
+      "ood_route_acc": 0.75
+    },
+    {
+      "tau_e3": 0.7,
+      "cv_avg_score": 0.9102,
+      "cv_avg_latency_s": 120.0,
+      "cv_e3_rate": 0.0,
+      "ood_avg_score": 0.8885,
+      "ood_route_acc": 0.75
+    }
+  ],
+  "key_findings": [
+    "40题自动合成标签分布：{'L2_FAST': 32, 'L3_VISUAL': 8}（零人工标注，直接源自 E0/E2/E3 实测矩阵）。",
+    "E2/E3 理论神谕上限达 0.9975（高于全 E3 的 0.9507），证实单一通道无法通吃全部题型（9 题 E2>E3，8 题 E3>E2）。",
+    "查询侧路由器（query_only, tau=0.40）域内 5-Fold 投影分 0.9218、时延 188.8s（较全 E3 省 55.7%）；但在留一文档族 OOD 上路由准确率从 0.675 变化至 0.625，实证 UniversalRAG 论文 OOD 警示。",
+    "叠加运行时免训练槽位缺页中断安全网后，OOD 场景投影得分升至 0.9758，平均时延 242.4s（较全 E3 省 43.1%），达成精度-时延帕累托突破。"
+  ]
+}

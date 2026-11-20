@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | 2026-11-18 03:3x | zcode-sess-B（本会话） | WP-2.0 北向权限探针（curl 只读）→ 产物 `docs/evidence/deep_integration/WP-2.0/`；WP-1.1 前置（评测集转 xlsx，只新增 `evaluation/build_platform_xlsx.py` 和 xlsx 产物）；WP-1.2 前置（护栏规则包文档）；WP-3.2 前置（SDK 探测，**全部放在工程外 `D:\nexent-sdk-probe\`**） | **已完成探测阶段**（产物见下），未做任何平台写操作 |
 | （另一会话，自称） | zcode-sess-A？ | `experiment_ingest/` 全部 + `docs/experiment/` + 多模态向量链路（近 4h 改动均在此） | 推断，请对方确认/登记 |
-| 2026-11-20 12:36 | agy-sess-A（本会话） | Git 基线初始化（`.gitignore` + `git init`）+ **方案 A 创新方向一**：新建独立模块 `adaptive_scheduler/`（OS 三级存储调度引擎 + 本体槽位缺页中断闸门 + 探索预算熔断 + Adaptive-RAG 标签自动合成与路由 + 冷热晋升回流闭环）与评测 `evaluation/os_crag_benchmark.py` 及设计文档 | **进行中**（零侵入平台配置，不动已定稿主评估数据） |
+| 2026-11-20 12:36 | agy-sess-A（本会话） | Git 基线初始化（`.gitignore` + `git init`）+ **方案 A 创新方向一**：新建独立模块 `adaptive_scheduler/`（OS 三级存储调度引擎 + 本体槽位缺页中断闸门 + 探索预算熔断 + Adaptive-RAG 标签自动合成与路由 + 冷热晋升回流闭环）与评测 `evaluation/os_crag_benchmark.py` 及设计文档 | **已完成并验收（2026-11-20 13:20）**：5/5 单测通过，全链路三实验退出码 0，10 题均分 1.000，冷→热缺页率 100%→0%，已 git commit |
 
 ## 避让清单（本会话主动不碰）
 

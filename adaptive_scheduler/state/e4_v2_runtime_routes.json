@@ -1,0 +1,94 @@
+{
+  "SRC-004_P004": {
+    "source_id": "SRC-004",
+    "title": "国家基层高血压防治管理指南（2025版）",
+    "page": 4,
+    "fault_count": 1,
+    "promotion_count": 1,
+    "status": "HOT_PROMOTED_L2",
+    "zh_ratio": 0.632,
+    "n_digits": 220,
+    "filled_slots_history": [
+      "clinical_rationale_or_target"
+    ],
+    "last_updated": "2026-11-20T13:09:53"
+  },
+  "SRC-002_P009": {
+    "source_id": "SRC-002",
+    "title": "高血压营养和运动指导原则（2024年版）",
+    "page": 9,
+    "fault_count": 1,
+    "promotion_count": 1,
+    "status": "HOT_PROMOTED_L2",
+    "zh_ratio": 0.5,
+    "n_digits": 64,
+    "filled_slots_history": [
+      "baseline_scope",
+      "exact_numeric_value",
+      "exact_table_identity"
+    ],
+    "last_updated": "2026-11-20T13:10:22"
+  },
+  "SRC-002_P013": {
+    "source_id": "SRC-002",
+    "title": "高血压营养和运动指导原则（2024年版）",
+    "page": 13,
+    "fault_count": 1,
+    "promotion_count": 1,
+    "status": "HOT_PROMOTED_L2",
+    "zh_ratio": 0.33,
+    "n_digits": 21,
+    "filled_slots_history": [
+      "baseline_scope",
+      "exact_numeric_value",
+      "exact_table_identity"
+    ],
+    "last_updated": "2026-11-20T13:11:16"
+  },
+  "SRC-002_P012": {
+    "source_id": "SRC-002",
+    "title": "高血压营养和运动指导原则（2024年版）",
+    "page": 12,
+    "fault_count": 1,
+    "promotion_count": 1,
+    "status": "HOT_PROMOTED_L2",
+    "zh_ratio": 0.527,
+    "n_digits": 26,
+    "filled_slots_history": [
+      "baseline_scope",
+      "exact_numeric_value",
+      "exact_table_identity"
+    ],
+    "last_updated": "2026-11-20T13:11:42"
+  },
+  "SRC-002_P005": {
+    "source_id": "SRC-002",
+    "title": "高血压营养和运动指导原则（2024年版）",
+    "page": 5,
+    "fault_count": 1,
+    "promotion_count": 1,
+    "status": "HOT_PROMOTED_L2",
+    "zh_ratio": 0.793,
+    "n_digits": 14,
+    "filled_slots_history": [
+      "clinical_action",
+      "threshold_condition"
+    ],
+    "last_updated": "2026-11-20T13:12:25"
+  },
+  "SRC-002_P014": {
+    "source_id": "SRC-002",
+    "title": "高血压营养和运动指导原则（2024年版）",
+    "page": 14,
+    "fault_count": 1,
+    "promotion_count": 1,
+    "status": "HOT_PROMOTED_L2",
+    "zh_ratio": 0.835,
+    "n_digits": 5,
+    "filled_slots_history": [
+      "risk_or_contraindication",
+      "safety_guidance"
+    ],
+    "last_updated": "2026-11-20T13:13:12"
+  }
+}
