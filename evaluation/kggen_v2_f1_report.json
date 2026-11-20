@@ -1,0 +1,503 @@
+{
+  "benchmark": "方案 E：KGGen-v2 实体与关系 F1 专项四臂消融 + 域外泛化评测",
+  "generated_at": "2026-11-20T14:53:21",
+  "total_runtime_s": 46.36,
+  "scope": "SRC-001 (WS/T 872-2025) 第5章+第8章，gold_manual_src001.json (24实体/14关系)",
+  "arms": {
+    "arm0_old_baseline": {
+      "meta": {
+        "pipeline": "Old glm-4-plus + v0 collapsed terms (read-only baseline)"
+      },
+      "literal": {
+        "entity": {
+          "precision": 0.625,
+          "recall": 0.542,
+          "f1": 0.58,
+          "auto_dedup": 16,
+          "matched_auto": 10,
+          "gold_covered": "13/24"
+        },
+        "relation": {
+          "precision": 0.2,
+          "recall": 0.286,
+          "f1": 0.235,
+          "auto_dedup": 20,
+          "matched_auto": 4,
+          "gold_covered": "4/14"
+        }
+      },
+      "semantic": {
+        "entity": {
+          "precision": 0.5,
+          "recall": 0.333,
+          "f1": 0.4,
+          "strict_1to1_f1": 0.4,
+          "auto_dedup": 16,
+          "matched_candidates": 8,
+          "gold_covered": "8/24",
+          "missed_gold": [
+            "心率",
+            "体重",
+            "体质指数",
+            "家庭血压监测",
+            "随访管理",
+            "年度评估",
+            "家庭血压监测指导",
+            "诊室血压测量规范",
+            "测量前准备",
+            "达标者随访频率",
+            "未达标者随访频率",
+            "初诊转诊条件",
+            "随访转诊条件",
+            "血压达标者",
+            "血压未达标者",
+            "妊娠和哺乳期女性高血压患者"
+          ],
+          "unmatched_auto": [
+            "成人高血压患者(Population)",
+            "高血压(ChronicCondition)",
+            "血压达标(Recommendation)",
+            "保持血压长期稳定(Recommendation)",
+            "积极控制其他心血管危险因素(Recommendation)",
+            "超重或肥胖(BehaviorFactor)",
+            "随访评估(ManagementAction)",
+            "血钾(HealthIndicator)"
+          ]
+        },
+        "relation": {
+          "precision": 0.25,
+          "recall": 0.357,
+          "f1": 0.294,
+          "strict_1to1_f1": 0.294,
+          "auto_dedup": 20,
+          "matched_candidates": 5,
+          "gold_covered": "5/14"
+        },
+        "judge_notes": "按同一概念对齐；血压监测作为泛称对齐血压测量，未对齐家庭血压监测。成人高血压患者、随访评估、血压达标等因粒度或类别不明确未对齐。"
+      }
+    },
+    "arm1_model_only_control": {
+      "meta": {
+        "pipeline": "Arm 1 Control (Old v0 Single-Stage + Collapsed v0 Terms + deepseek-flash)",
+        "model": "deepseek-flash",
+        "chunks_processed": 10,
+        "llm_calls": 12,
+        "runtime_s": 57.02,
+        "n_raw": 130,
+        "n_dedup_pass_entities": 43,
+        "n_dedup_pass_relations": 61
+      },
+      "literal": {
+        "entity": {
+          "precision": 0.535,
+          "recall": 0.667,
+          "f1": 0.594,
+          "auto_dedup": 43,
+          "matched_auto": 23,
+          "gold_covered": "16/24"
+        },
+        "relation": {
+          "precision": 0.098,
+          "recall": 0.357,
+          "f1": 0.154,
+          "auto_dedup": 61,
+          "matched_auto": 6,
+          "gold_covered": "5/14"
+        }
+      },
+      "semantic": {
+        "entity": {
+          "precision": 0.372,
+          "recall": 0.667,
+          "f1": 0.478,
+          "strict_1to1_f1": 0.478,
+          "auto_dedup": 43,
+          "matched_candidates": 16,
+          "gold_covered": "16/24",
+          "missed_gold": [
+            "心率",
+            "体重",
+            "体质指数",
+            "家庭血压监测",
+            "年度评估",
+            "家庭血压监测指导",
+            "诊室血压测量规范",
+            "妊娠和哺乳期女性高血压患者"
+          ],
+          "unmatched_auto": [
+            "HTN-STD-2025-DOC-0001-P003-C013(EvidenceFragment)",
+            "HTN-STD-2025-DOC-0001(GuidelineDocument)",
+            "治疗原则为达标、平稳、综合管理(Recommendation)",
+            "积极控制其他心血管危险因素(Recommendation)",
+            "HTN-STD-2025-DOC-0001-P005-C018(EvidenceFragment)",
+            "高血压(ChronicCondition)",
+            "成人高血压患者(Population)",
+            "生活方式指导(Recommendation)",
+            "超重或肥胖(BehaviorFactor)",
+            "3个月内达到血压平稳控制建议(Recommendation)",
+            "中药或中医适宜技术协同降压建议(Recommendation)",
+            "合并心血管病危险因素应积极治疗建议(Recommendation)",
+            "HTN-STD-2025-DOC-0001-P005-C019(EvidenceFragment)",
+            "高血压(Recommendation)",
+            "HTN-STD-2025-DOC-0001-P005-C021(EvidenceFragment)"
+          ]
+        },
+        "relation": {
+          "precision": 0.098,
+          "recall": 0.429,
+          "f1": 0.16,
+          "strict_1to1_f1": 0.16,
+          "auto_dedup": 61,
+          "matched_candidates": 6,
+          "gold_covered": "6/14"
+        },
+        "judge_notes": "gid5 用泛称“血压监测”对齐“血压测量”，未对齐“家庭血压监测”；gid7 用“随访评估”对齐“随访管理”；gid15 取精确名 E0012，E0013 为近义建议未重复对齐；其余未对齐项因无匹配或候选为复合/过泛实体而未强行对齐。"
+      }
+    },
+    "arm2_kggen_v2_stage12": {
+      "meta": {
+        "pipeline": "KGGen-v2 (3-Stage Decoupled + Hierarchical Anti-Collapse Terminology)",
+        "model": "deepseek-flash",
+        "chunks_input": 13,
+        "chunks_processed": 10,
+        "llm_calls": 22,
+        "errors": [],
+        "runtime_s": 76.16,
+        "validation_summary": {
+          "n_raw": 109,
+          "status_counts": {
+            "pass": 104,
+            "warn": 1,
+            "blocked": 4
+          },
+          "flag_counts": {
+            "DOMAIN-MISMATCH": 4,
+            "QUOTE-ELSEWHERE": 1
+          },
+          "n_exact_canonical": 31,
+          "n_dedup_pass_total": 87,
+          "n_dedup_pass_entities": 50,
+          "n_dedup_pass_relations": 37
+        }
+      },
+      "literal": {
+        "entity": {
+          "precision": 0.62,
+          "recall": 0.875,
+          "f1": 0.726,
+          "auto_dedup": 50,
+          "matched_auto": 31,
+          "gold_covered": "21/24"
+        },
+        "relation": {
+          "precision": 0.324,
+          "recall": 0.786,
+          "f1": 0.459,
+          "auto_dedup": 37,
+          "matched_auto": 12,
+          "gold_covered": "11/14"
+        }
+      },
+      "semantic": {
+        "entity": {
+          "precision": 0.42,
+          "recall": 0.875,
+          "f1": 0.568,
+          "strict_1to1_f1": 0.568,
+          "auto_dedup": 50,
+          "matched_candidates": 21,
+          "gold_covered": "21/24",
+          "missed_gold": [
+            "心率",
+            "体重",
+            "体质指数"
+          ],
+          "unmatched_auto": [
+            "首诊双上臂血压测量(Recommendation)",
+            "家庭血压测量时间频次(Recommendation)",
+            "达标平稳综合管理原则(Recommendation)",
+            "血压达标首要目标(Recommendation)",
+            "心血管危险因素综合控制(Recommendation)",
+            "成人高血压患者(Population)",
+            "超重或肥胖(BehaviorFactor)",
+            "缺乏运动(BehaviorFactor)",
+            "精神压力(BehaviorFactor)",
+            "不健康睡眠(BehaviorFactor)",
+            "血压平稳控制时间目标(Recommendation)",
+            "中医适宜技术协同降压(ManagementAction)",
+            "合并危险因素积极干预(Recommendation)",
+            "确诊患者长期随访要求(Recommendation)",
+            "转诊条件衔接建议(Recommendation)"
+          ]
+        },
+        "relation": {
+          "precision": 0.27,
+          "recall": 0.714,
+          "f1": 0.392,
+          "strict_1to1_f1": 0.392,
+          "auto_dedup": 37,
+          "matched_candidates": 10,
+          "gold_covered": "10/14"
+        },
+        "judge_notes": "按名称精确或同义、类别兼容对齐；未列出的实体无明确同一概念候选。"
+      }
+    },
+    "arm3_kggen_v2_clustered": {
+      "meta": {
+        "pipeline": "KGGen-v2 Full (+ Stage 3 Iterative Graph Clustering)",
+        "entities_before": 50,
+        "entities_after": 35,
+        "merged_entities": 9,
+        "pruned_entities": 6,
+        "relations_before": 37,
+        "relations_after": 26,
+        "dropped_or_merged_relations": 11,
+        "n_batches": 4,
+        "runtime_s": 20.39,
+        "llm_calls": 4,
+        "cluster_plan": {
+          "merge_into": [
+            {
+              "drop_id": "KGG2-E0003",
+              "keep_id": "KGG2-E0001",
+              "reason": "该建议内容与血压测量管理动作完全复述重复，且其中数值(30分钟/5分钟)已包含于KGG2-E0001，无独立新规范"
+            },
+            {
+              "drop_id": "KGG2-E0006",
+              "keep_id": "KGG2-E0002",
+              "reason": "该建议复述家庭血压监测管理动作的频次与时间，无独立新规范，内容已全含于KGG2-E0002"
+            },
+            {
+              "drop_id": "KGG2-E0024",
+              "keep_id": "KGG2-E0023",
+              "reason": "同节复述“长期随访”要求，无独立数值/条件，并入对应管理动作"
+            },
+            {
+              "drop_id": "KGG2-E0038",
+              "keep_id": "KGG2-E0033",
+              "reason": "复述同节评估、体检、用药了解、自我管理及家测指导等管理动作，无独立数值规范，并入具体动作实体"
+            },
+            {
+              "drop_id": "KGG2-E0039",
+              "keep_id": "KGG2-E0037",
+              "reason": "与“年度评估”管理动作完全同义重复，频次已内嵌于动作实体，不另立条款"
+            },
+            {
+              "drop_id": "KGG2-E0049",
+              "keep_id": "KGG2-E0047",
+              "reason": "为‘初诊转诊指征’清单下的单条子项（血压显著升高），并入总条款"
+            },
+            {
+              "drop_id": "KGG2-E0055",
+              "keep_id": "KGG2-E0047",
+              "reason": "为‘初诊转诊指征’清单下的单条子项（低血钾），并入总条款"
+            },
+            {
+              "drop_id": "KGG2-E0056",
+              "keep_id": "KGG2-E0047",
+              "reason": "为‘初诊转诊指征’清单下的单条子项（双上肢压差），并入总条款"
+            },
+            {
+              "drop_id": "KGG2-E0062",
+              "keep_id": "KGG2-E0058",
+              "reason": "为‘随访转诊指征’清单下的单条子项（合并靶器官损害），并入总条款"
+            }
+          ],
+          "prune": [
+            {
+              "drop_id": "KGG2-E0007",
+              "reason": "纯总原则口号，无任何可操作临床标准"
+            },
+            {
+              "drop_id": "KGG2-E0008",
+              "reason": "宏大目标口号，缺乏具体数值/频次/条件清单，无可操作标准"
+            },
+            {
+              "drop_id": "KGG2-E0009",
+              "reason": "泛化口号，未指明具体危险因素，无临床可操作内容"
+            },
+            {
+              "drop_id": "KGG2-E0010",
+              "reason": "泛称成人高血压患者，无特定筛选条件，违反APPLIES_TO不得默认指向泛人群约束"
+            },
+            {
+              "drop_id": "KGG2-E0031",
+              "reason": "纯转诊衔接过渡句，无独立临床可操作标准"
+            },
+            {
+              "drop_id": "KGG2-E0060",
+              "reason": "纯泛称‘血压’占位，已被具体收缩压/舒张压指标细化，遵循Schema清理泛化实体"
+            }
+          ]
+        }
+      },
+      "literal": {
+        "entity": {
+          "precision": 0.629,
+          "recall": 0.833,
+          "f1": 0.717,
+          "auto_dedup": 35,
+          "matched_auto": 22,
+          "gold_covered": "20/24"
+        },
+        "relation": {
+          "precision": 0.462,
+          "recall": 0.786,
+          "f1": 0.581,
+          "auto_dedup": 26,
+          "matched_auto": 12,
+          "gold_covered": "11/14"
+        }
+      },
+      "semantic": {
+        "entity": {
+          "precision": 0.571,
+          "recall": 0.833,
+          "f1": 0.678,
+          "strict_1to1_f1": 0.678,
+          "auto_dedup": 35,
+          "matched_candidates": 20,
+          "gold_covered": "20/24",
+          "missed_gold": [
+            "心率",
+            "体重",
+            "体质指数",
+            "测量前准备"
+          ],
+          "unmatched_auto": [
+            "首诊双上臂血压测量(Recommendation)",
+            "超重或肥胖(BehaviorFactor)",
+            "缺乏运动(BehaviorFactor)",
+            "精神压力(BehaviorFactor)",
+            "不健康睡眠(BehaviorFactor)",
+            "血压平稳控制时间目标(Recommendation)",
+            "中医适宜技术协同降压(ManagementAction)",
+            "合并危险因素积极干预(Recommendation)",
+            "体格检查(ManagementAction)",
+            "自我管理指导(ManagementAction)",
+            "高血压转诊指征(Recommendation)",
+            "下转患者承接随访(Recommendation)",
+            "难治性高血压患者(Population)",
+            "发病年龄＜30岁的高血压患者(Population)",
+            "血钾(HealthIndicator)"
+          ]
+        },
+        "relation": {
+          "precision": 0.385,
+          "recall": 0.714,
+          "f1": 0.5,
+          "strict_1to1_f1": 0.5,
+          "auto_dedup": 26,
+          "matched_candidates": 10,
+          "gold_covered": "10/14"
+        },
+        "judge_notes": "按同名或同义管理事项对齐；诊室血压测量规范与诊室血压测量次数视为同一测量规范事项。未列出的 gold 实体无可靠候选，未对齐。"
+      }
+    }
+  },
+  "out_of_sample_src004": {
+    "n_chunks": 5,
+    "chunk_ids": [
+      "HTN-GDL-2025-DOC-0004-P003-C003",
+      "HTN-GDL-2025-DOC-0004-P004-C004",
+      "HTN-GDL-2025-DOC-0004-P005-C005",
+      "HTN-GDL-2025-DOC-0004-P007-C013",
+      "HTN-GDL-2025-DOC-0004-P007-C019"
+    ],
+    "runtime_s": 155.05,
+    "validation_summary": {
+      "n_raw": 87,
+      "status_counts": {
+        "pass": 75,
+        "warn": 0,
+        "blocked": 12
+      },
+      "flag_counts": {
+        "DOMAIN-MISMATCH": 11,
+        "QUOTE-NOT-IN-CHUNK": 1
+      },
+      "n_exact_canonical": 21,
+      "n_dedup_pass_total": 71,
+      "n_dedup_pass_entities": 52,
+      "n_dedup_pass_relations": 19
+    },
+    "pass_unsafe_dosage_count": 0,
+    "sample_entities": [
+      {
+        "cls": "ChronicCondition",
+        "name": "高血压",
+        "page": 4
+      },
+      {
+        "cls": "Population",
+        "name": "首诊高血压患者",
+        "page": 4
+      },
+      {
+        "cls": "HealthIndicator",
+        "name": "收缩压",
+        "page": 4
+      },
+      {
+        "cls": "HealthIndicator",
+        "name": "舒张压",
+        "page": 4
+      },
+      {
+        "cls": "ManagementAction",
+        "name": "血压测量",
+        "page": 4
+      },
+      {
+        "cls": "ManagementAction",
+        "name": "家庭血压监测",
+        "page": 4
+      },
+      {
+        "cls": "ManagementAction",
+        "name": "动态血压监测",
+        "page": 4
+      },
+      {
+        "cls": "ManagementAction",
+        "name": "转诊",
+        "page": 4
+      },
+      {
+        "cls": "ManagementAction",
+        "name": "首次评估",
+        "page": 4
+      },
+      {
+        "cls": "Recommendation",
+        "name": "首诊血压升高诊断流程",
+        "page": 4
+      },
+      {
+        "cls": "Recommendation",
+        "name": "即刻确诊条件",
+        "page": 4
+      },
+      {
+        "cls": "Recommendation",
+        "name": "重度血压升高处置流程",
+        "page": 4
+      },
+      {
+        "cls": "Recommendation",
+        "name": "诊断不确定时复核转诊",
+        "page": 4
+      },
+      {
+        "cls": "Recommendation",
+        "name": "双上臂血压测量规范",
+        "page": 4
+      },
+      {
+        "cls": "Recommendation",
+        "name": "臂间血压差异转诊指征",
+        "page": 4
+      }
+    ]
+  }
+}

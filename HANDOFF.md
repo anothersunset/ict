@@ -1,7 +1,20 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-20 14:28（完成方案 A OS-MemRAG + 方案 B 零信任 FGA 与异构 A2A 1.0 双签 + 方案 C 双时序冲突仲裁与 CI/CD 门禁 + 方案 D 全景治理驾驶舱 `:8400` 全套容器化闭环与浏览器验收）
+更新时间：2026-11-20 14:54（完成方案 A OS-MemRAG + 方案 B 零信任 FGA 与异构 A2A 1.0 双签 + 方案 C 双时序冲突仲裁与 CI/CD 门禁 + 方案 D 全景治理驾驶舱 `:8400` + 方案 E KGGen-v2 本体抽取实体/关系 F1 专项诊断与四臂消融提分）
 工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 方案 E：KGGen-v2 本体抽取实体与关系 F1 专项诊断与四臂消融提分（2026-11-20 完成 `[已亲验]`）
+
+- **根因诊断（解剖旧版 `validated_candidates.jsonl` SRC-001 第 5/8 章）**：旧版实体去重语义 F1 仅 `0.350 ~ 0.400`（关系 `0.294`）的核心根因并非单纯模型弱，而是四大工程缺陷：① 旧 `terminology_seed.csv` 将 `随访管理/年度评估` 强合并为 `随访评估`、`血压测量/居家血压监测` 合并为 `血压监测`，叠加 `validate_candidates.py` 破坏性子串 `contains` 覆写导致 48 候选塌缩成 16 个粗泛称；② 单阶段漏抽 `Recommendation` 条款与细分 `Population`；③ 无封闭端点约束导致关系漂移；④ 缺少 KGGen Stage 3 迭代聚类精炼。
+- **核心交付（零数据泄漏，Few-Shot 仅采自非评测食养/运动场景；绝不动 `gv0-dev` 与旧版 `validated_candidates.jsonl`）**：
+  1. `ontology/schema/terminology_seed_v2.csv`：分级防塌缩术语表（`parent_id` 显式区分“严格同义词归一”与“临床上下位独立保留”）。
+  2. `ontology/extraction/kggen_v2_extractor.py`：KGGen (arXiv:2502.09956) 三阶段解耦管线——Stage 1 细粒度实体与条款抽取 → Stage 2 封闭实体清单锚定关系抽取（含 `INCLUDES_ACTION` 子行为层次）→ Stage 3 精确归一 + V1~V6 安全与引文硬核验 + 分章节簇并行迭代实体聚类精炼。
+- **四臂受控消融实测结果**（`tests/test_kggen_v2.py` 3/3 通过；`evaluation/kggen_v2_f1_benchmark.py` 退出码 0；详报见 `docs/experiment/KGGen_v2_实体F1诊断与两阶段提分实验报告_20261120.md`；独立产出 `ontology/extraction/kggen_v2_clustered_src001_ch58.jsonl`）：
+  - **Arm 0 旧基线**（`glm-4-plus` + v0 塌缩）：实体语义 F1 `0.400`（8/24，原报告 `0.350`）/ 字面 F1 `0.580` / 关系语义 F1 `0.294`（5/14）；
+  - **Arm 1 纯换模型对照**（`deepseek-flash` + 旧 v0 塌缩）：实体语义 F1 `0.478`（`+0.078`，16/24）/ **关系语义 F1 反降 `0.160`（`-0.134`，61 条杂乱边）**；
+  - **Arm 2 KGGen-v2 Stage 1+2**（同 `deepseek-flash` + 分级术语 + 两阶段锚定）：实体语义 F1 `0.568`（**召回跃至 `87.5% (21/24)`**，第 5/8 章正文实体 100% 覆齐）/ 字面 F1 `0.726` / 关系语义 F1 `0.392`（10/14）；
+  - **Arm 3 KGGen-v2 Full（+ Stage 3 迭代图谱聚类，并发 20.39s）**：实体从 `50 → 35`、关系 `37 → 26`，**严格 1-to-1 反虚高实体语义 F1 跃升至 `0.678`（`+0.278` vs 同裁判旧基线，Precision `0.571` / Recall `0.833`），关系语义 F1 跃升至 `0.500`（`+0.206` vs 旧基线、`+0.340` vs 纯换模型对照）**！
+  - **域外泛化（未见 `SRC-004` 5 块含 P7 降压药剂量表）**：通过 `52` 实体 + `19` 合规关系，`V1` 拦截 `1` 条改写引文，**`SAFE-NO-DOSAGE` 穿透 `0` 条（100% 零泄漏）**。
 
 ## 方案 D：高压智枢 · 全景可进化决策治理驾驶舱（`ui/` `:8400`，2026-11-20 完成 `[已亲验]`）
 

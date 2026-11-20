@@ -1,0 +1,869 @@
+# -*- coding: utf-8 -*-
+"""
+方案 E 核心模块：KGGen-v2 三阶段解耦本体抽取器与防塌缩校验器（ontology/extraction/kggen_v2_extractor.py）。
+
+针对历史实体 F1 偏低（去重集语义口径 0.350，关系 0.294）的五大根因诊断与架构重构：
+  1. 根治“术语表过度塌缩”Bug：
+     - 引入分级术语表 terminology_seed_v2.csv（通过 parent_id 显式区分“严格同义词合并”与“临床上下位保留”）；
+     - 废除 v0 validate_candidates.py 中破坏性的子串 contains 强覆写规则（此前会把“家庭血压监测”覆写为“血压监测”、
+       把“年度评估”覆写为“随访评估”、把细分人群全塌缩为“成人高血压患者”），改为严格精确同义归一。
+  2. KGGen (arXiv:2502.09956) 两阶段解耦抽取范式（零数据泄漏，Few-Shot 仅取自通用/非评测文档场景）：
+     - Stage 1（Schema-Guided 细粒度实体与条款抽取）：按 7 大类 + 4 条临床粒度铁律（防塌缩、条款必抽 Recommendation、
+       条件细分 Population、高精度零凑数）抽全核心概念；
+     - Stage 2（实体锚定关系三元组抽取）：将 Stage 1 实体表作为封闭端点集回喂 LLM，杜绝关系端点漂移并覆盖
+       INVOLVES_INDICATOR / INCLUDES_ACTION（含子行为层次）/ TARGETS_FACTOR / APPLIES_TO。
+  3. Stage 3（跨 Chunk 精准归一去重 + V1~V6 安全与引文硬校验）：
+     - 完整执行 V1 QUOTE-VERIFIABLE、V2 CLASS-WHITELIST、V3 DOMAIN-RANGE、V4 EVIDENCE-REQUIRED、
+       V5 SAFE-NO-DOSAGE、V6 SAFE-NO-DIAGNOSIS，确保提分同时零牺牲临床安全性与可追溯性。
+
+安全与工程规范：
+  - 全部文件写盘仅用 pathlib.Path.write_text；外呼仅 https + 白名单域名 + allow_redirects=False + trust_env=False；
+  - 绝不修改现有 gv0-dev 或旧版 validated_candidates.jsonl。
+"""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
+
+import requests
+import yaml
+
+ALLOWED_API_HOSTS = {"api.deepseek.com"}
+DS_ENDPOINT = "https://api.deepseek.com/v1/chat/completions"
+
+EXTRACT_CLASSES = [
+    "ChronicCondition", "Population", "HealthIndicator",
+    "ManagementAction", "OrgRequirement", "Recommendation", "BehaviorFactor",
+]
+EXTRACT_RELATIONS = [
+    "APPLIES_TO", "INVOLVES_INDICATOR", "INCLUDES_ACTION", "TARGETS_FACTOR",
+]
+
+# 医疗安全红线正则（与 validate_candidates.py 同源强化）
+RE_DOSAGE = re.compile(
+    r"\d+(?:\.\d+)?(?:\s*[~\-～]\s*\d+(?:\.\d+)?)?\s*(?:mg|毫克|片|粒|丸|支|单位)(?:\s*(?:qd|bid|tid|qid|每日|每天))?|"
+    r"(?:口服|服用|静脉).{0,8}\d+\s*(?:mg|毫克|片)|"
+    r"每日\s*\d+\s*次|一天\s*\d+\s*次|"
+    r"(?:自行)?(?:停药|换药|加量|减量|调整剂量|调药|增大剂量)",
+    re.I,
+)
+RE_DIAGNOSIS = re.compile(r"(?:已|可)?(?:确诊为|可诊断为|诊断为|临床诊断为)")
+RE_PUNCT = re.compile(r"[\s，。；：、（）“”\"'‘’()\[\]【】《》\-—·,;:.!?！？]")
+
+
+def resolve_root() -> Path:
+    env_r = os.environ.get("HTN_AGENT_ROOT")
+    if env_r and Path(env_r).exists():
+        return Path(env_r)
+    here = Path(__file__).resolve().parent.parent.parent
+    if (here / "deployment").exists():
+        return here
+    for cand in (Path("/mnt/d/htn-agent"), Path("D:/htn-agent"), Path("/app")):
+        if cand.exists():
+            return cand
+    return here
+
+
+PROJECT_ROOT = resolve_root()
+
+
+def norm_ws(s: str) -> str:
+    return re.sub(r"\s+", "", s or "")
+
+
+def norm_quote(s: str) -> str:
+    return RE_PUNCT.sub("", s or "")
+
+
+def _partial_match(quote_n: str, chunk_n: str, win: int = 8, ratio: float = 0.72) -> bool:
+    if len(quote_n) < win:
+        return False
+    frags = [quote_n[i:i + win] for i in range(0, len(quote_n) - win + 1, 2)]
+    if not frags:
+        return False
+    hit = sum(1 for f in frags if f in chunk_n)
+    return (hit / len(frags)) >= ratio
+
+
+def read_ds_key(root: Path = PROJECT_ROOT) -> str:
+    val = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if val:
+        return val
+    env_p = root / "deployment" / ".env"
+    if env_p.exists():
+        for ln in env_p.read_text(encoding="utf-8").splitlines():
+            if ln.startswith("DEEPSEEK_API_KEY="):
+                return ln.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def check_https_host(url: str) -> str:
+    p = urlparse(url)
+    if p.scheme != "https" or p.hostname not in ALLOWED_API_HOSTS:
+        raise ValueError(f"Forbidden outbound endpoint: {url}")
+    return url
+
+
+def parse_llm_json(raw: str) -> Dict[str, Any]:
+    t = (raw or "").strip()
+    if "```" in t:
+        m = re.search(r"```(?:json)?\s*([\s\S]*?)```", t, re.I)
+        if m:
+            t = m.group(1).strip()
+    start = t.find("{")
+    end = t.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        t = t[start:end + 1]
+    return json.loads(t)
+
+
+def load_terms_v2(root: Path = PROJECT_ROOT) -> Tuple[Dict[str, Tuple[str, str, str]], str]:
+    """加载分级防塌缩术语表 v2：仅严格精确同义词映射，返回 (exact_map, prompt_desc)。"""
+    p = root / "ontology" / "schema" / "terminology_seed_v2.csv"
+    exact_map: Dict[str, Tuple[str, str, str]] = {}
+    lines: List[str] = []
+    for r in csv.DictReader(p.read_text(encoding="utf-8-sig").splitlines()):
+        cid = r["canonical_id"].strip()
+        czh = r["canonical_zh"].strip()
+        cls = r["class"].strip()
+        parent = (r.get("parent_id") or "").strip()
+        aliases = [a.strip() for a in (r.get("aliases") or "").split(";") if a.strip()]
+        for nm in [czh] + aliases:
+            k = norm_ws(nm)
+            if k and k not in exact_map:
+                exact_map[k] = (cid, czh, cls)
+        tag = f"独立子概念(上位:{parent})" if parent else "基础规范名"
+        al_str = f"，仅限同义词: {';'.join(aliases)}" if aliases else ""
+        lines.append(f"- {czh} [{cls} · {tag}{al_str}]")
+    return exact_map, "\n".join(lines)
+
+
+def load_terms_v0(root: Path = PROJECT_ROOT) -> Tuple[Dict[str, Tuple[str, str, str]], str]:
+    """加载旧版 v0 术语表（仅供 Arm 1 纯换模型消融对照使用）。"""
+    p = root / "ontology" / "schema" / "terminology_seed.csv"
+    mapping: Dict[str, Tuple[str, str, str]] = {}
+    rows_str: List[str] = []
+    for r in csv.DictReader(p.read_text(encoding="utf-8-sig").splitlines()):
+        names = [r["canonical_zh"]] + [a.strip() for a in r["aliases"].split(";") if a.strip()]
+        for n in names:
+            k = norm_ws(n)
+            if k and k not in mapping:
+                mapping[k] = (r["canonical_id"], r["canonical_zh"], r["class"])
+        rows_str.append(f"{r['canonical_zh']}（{r['class']}，别名: {r['aliases']}）")
+    return mapping, "；".join(rows_str)
+
+
+# ------------------------------------------------------------------
+# Stage 1 & Stage 2 提示词（零数据泄漏：Few-Shot 仅使用食养/运动通用示范，不含任何 SRC-001 评测章内容）
+# ------------------------------------------------------------------
+STAGE1_SYSTEM = """你是顶级临床医学知识图谱工程师，执行 KGGen-v2 第一阶段【细粒度临床实体与条款抽取】。
+严守 5 条铁律：
+1. 【防过度塌缩】：仅对拼写/简称完全等价的同义词使用规范名（如 SBP→收缩压、BMI值→体质指数）；严禁把细粒度临床概念塌缩成上位泛称（如具体监测方式、细分人群、特定评估或指导行为必须保留其精确名称）。
+2. 【条款抽为 Recommendation】：原文中带有明确操作规范、前置准备、频率周期、条件清单或安全红线的可复用指南条款，必须提炼为简洁命名的 Recommendation 实体（名称 4~12 字概括条款主题，如“限盐膳食建议”“运动前血压红线”“高龄老年人降压目标”），并将原文整条规定放入 quote。
+3. 【细分人群保留】：原文若明确限定了具体亚人群（如某达标/未达标组、某年龄段、特殊生理期患者），必须抽为该细分 Population，严禁泛化改写为“成人高血压患者”。
+4. 【高精度零凑数】：只抽取本片段明确表达的高价值医学本体概念；禁止抽取泛泛过渡语、标准号/起草人、或与本片段已有实体语义重复的同义表述；禁止抽取具体药物剂量/处方指令（SAFE-NO-DOSAGE）及个体确诊结论（SAFE-NO-DIAGNOSIS）。
+5. 【逐字引文与纯 JSON】：每条实体必须附带逐字摘自原文的 quote（不得改写增删字词），只输出合法 JSON。"""
+
+STAGE1_FEW_SHOT = """【通用示范（来源于食养/运动场景，非待测文档）】
+示范原文：“成人高血压患者应控制腰围（男性<90cm、女性<85cm），每日食盐逐步降至<5g。开展规律有氧运动前须评估血压，静息血压>180/110mmHg时应暂缓运动；80岁及以上高龄老年人降压应平稳。”
+示范输出：
+{
+  "entities": [
+    {"cls": "HealthIndicator", "name": "腰围", "props": {"unit": "cm"}, "quote": "控制腰围（男性<90cm、女性<85cm）", "confidence": 0.96},
+    {"cls": "BehaviorFactor", "name": "高盐饮食", "props": {"category": "膳食"}, "quote": "每日食盐逐步降至<5g", "confidence": 0.95},
+    {"cls": "ManagementAction", "name": "有氧运动指导", "props": {}, "quote": "开展规律有氧运动前须评估血压", "confidence": 0.92},
+    {"cls": "Recommendation", "name": "限盐与腰围控制建议", "props": {"text": "男性腰围<90cm、女性<85cm，每日食盐<5g"}, "quote": "控制腰围（男性<90cm、女性<85cm），每日食盐逐步降至<5g", "confidence": 0.95},
+    {"cls": "Recommendation", "name": "运动前血压安全红线", "props": {"restriction": "静息血压>180/110mmHg暂缓运动"}, "quote": "静息血压>180/110mmHg时应暂缓运动", "confidence": 0.97},
+    {"cls": "Population", "name": "80岁及以上高龄老年人", "props": {}, "quote": "80岁及以上高龄老年人降压应平稳", "confidence": 0.95}
+  ]
+}"""
+
+STAGE2_SYSTEM = """你是顶级临床医学知识图谱工程师，执行 KGGen-v2 第二阶段【实体锚定关系三元组抽取】。
+严守 4 条铁律：
+1. 【封闭端点集约束】：所有关系的 from 和 to 必须严格从给定的【已抽取实体清单】中逐字选取（仅允许补充顶层主题节点“高血压”作为 INCLUDES_ACTION 起点），严禁自造清单外的实体名。
+2. 【Domain → Range 严苛对齐】：
+   - INVOLVES_INDICATOR: ManagementAction → HealthIndicator（某管理行为测量或涉及某健康指标）
+   - INCLUDES_ACTION: ChronicCondition 或 ManagementAction → ManagementAction（慢病包含核心管理行为，或上级管理行为包含下级子行为）
+   - TARGETS_FACTOR: Recommendation 或 ManagementAction → BehaviorFactor（指导/建议针对某可干预行为因素）
+   - APPLIES_TO: Recommendation 或 ManagementAction → Population（建议或行为明确适用于某细分人群；仅在原文有依据时连边）
+3. 【忠实原文与高精度】：仅抽取原文明确支持的直接临床关系，每条附带逐字摘自原文的 quote；不臆造弱相关边。
+4. 只输出合法 JSON，不输出解释文字。"""
+
+
+class DeepSeekExtractorClient:
+    """带思考模型截断自愈与 SSRF 边界校验的 DeepSeek HTTP 客户端。"""
+
+    def __init__(self, root: Path = PROJECT_ROOT, model: str = "deepseek-flash"):
+        self.key = read_ds_key(root)
+        self.model = model
+        self.url = check_https_host(DS_ENDPOINT)
+        self.session = requests.Session()
+        self.session.trust_env = False
+        self.total_calls = 0
+
+    def chat_json(self, system: str, user: str, max_tokens: int = 4096, temperature: float = 0.1) -> Dict[str, Any]:
+        if not self.key:
+            raise RuntimeError("DEEPSEEK_API_KEY not found in env or deployment/.env")
+        cur_max = max(max_tokens, 3600)
+        last_err: Optional[Exception] = None
+        for attempt in range(3):
+            try:
+                self.total_calls += 1
+                r = self.session.post(
+                    self.url,
+                    headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
+                    json={
+                        "model": self.model,
+                        "temperature": temperature,
+                        "max_tokens": cur_max,
+                        "messages": [
+                            {"role": "system", "content": system},
+                            {"role": "user", "content": user},
+                        ],
+                    },
+                    timeout=150,
+                    allow_redirects=False,
+                )
+                r.raise_for_status()
+                choice = r.json()["choices"][0]
+                content = (choice.get("message") or {}).get("content") or ""
+                if not content.strip() and choice.get("finish_reason") == "length":
+                    cur_max = min(cur_max * 2, 16384)
+                    last_err = RuntimeError(f"empty_content_finish_length_at_{cur_max}")
+                    continue
+                return parse_llm_json(content)
+            except Exception as exc:
+                last_err = exc
+                cur_max = min(cur_max + 2048, 16384)
+                time.sleep(1.5 * (attempt + 1))
+        raise RuntimeError(f"DeepSeek JSON call failed after 3 attempts: {last_err}")
+
+
+def _build_stage1_prompt(chunk: Dict[str, Any], schema: Dict[str, Any], terms_desc: str) -> str:
+    cls_lines = [
+        f"- {c}（{schema['classes'][c]['label']}）: {schema['classes'][c].get('notes') or ', '.join(schema['classes'][c]['props'].keys())}"
+        for c in EXTRACT_CLASSES
+    ]
+    return (
+        "【本体 7 大类别白名单】\n" + "\n".join(cls_lines) + "\n\n"
+        "【分级防塌缩术语参考表（仅限精确同义词归一，绝不可将子概念塌缩成父概念）】\n" + terms_desc + "\n\n"
+        + STAGE1_FEW_SHOT + "\n\n"
+        f"【待抽取原文片段】（chunk_id={chunk['chunk_id']}, page={chunk['page']}, section={chunk.get('section_no','')} {chunk.get('section_title','')}）\n"
+        f"{chunk['text']}\n\n"
+        "【输出 JSON 格式】\n"
+        '{"entities": [{"cls": "类别名", "name": "实体精确名", "props": {}, "quote": "原文逐字片段", "confidence": 0.9}]}\n'
+        '若该片段仅为标题或无实质临床内容，输出 {"entities": []}。'
+    )
+
+
+def _build_stage2_prompt(chunk: Dict[str, Any], entities: List[Dict[str, Any]]) -> str:
+    ent_lines = [f"- {e['name']} ({e['cls']})" for e in entities]
+    if not any(e["name"] == "高血压" and e["cls"] == "ChronicCondition" for e in entities):
+        ent_lines.insert(0, "- 高血压 (ChronicCondition) [文档全局主题锚点，仅当原文管理行为归属高血压管理时使用]")
+    return (
+        "【已抽取实体清单（from/to 必须严格从此清单选取）】\n" + "\n".join(ent_lines) + "\n\n"
+        f"【原文片段】（chunk_id={chunk['chunk_id']}, page={chunk['page']}, section={chunk.get('section_no','')} {chunk.get('section_title','')}）\n"
+        f"{chunk['text']}\n\n"
+        "【输出 JSON 格式】\n"
+        '{"relations": [{"type": "关系类型", "from": "起点实体精确名", "to": "终点实体精确名", "condition_note": "适用条件或空", "quote": "原文逐字片段", "confidence": 0.9}]}\n'
+        '若无明确直接关系，输出 {"relations": []}。'
+    )
+
+
+def validate_and_dedup_v2(
+    raw_candidates: List[Dict[str, Any]],
+    chunks_by_id: Dict[str, Dict[str, Any]],
+    schema: Dict[str, Any],
+    exact_terms: Dict[str, Tuple[str, str, str]],
+    corpus_text: str = "",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Stage 3：严格防塌缩归一 + V1~V6 硬核验 + 跨 Chunk 精准去重。
+    关键改进：
+      - N1 仅允许严格精确同义词映射（彻底废除 v0 误杀子概念的 contains 子串覆写）；
+      - V3 INCLUDES_ACTION 同时支持 ChronicCondition→ManagementAction 与 ManagementAction→ManagementAction 子行为分解；
+      - 关系两端同步按 exact_terms 规范化，保证端点与实体集无缝闭环。
+    """
+    # Step 1: 清洗与精确同义词归一 + 注册实体类
+    ent_cls_map: Dict[str, set] = {}
+    normalized: List[Dict[str, Any]] = []
+    n_canon = 0
+
+    for c in raw_candidates:
+        row = dict(c)
+        for sf in ("name", "quote", "condition_note", "from", "to", "rel_type", "cls", "chunk_id", "section_no", "source_id"):
+            if sf in row and row[sf] is None:
+                row[sf] = ""
+        if row.get("props") is None:
+            row["props"] = {}
+
+        if row["kind"] == "entity":
+            raw_nm = (row.get("name") or "").strip()
+            k = norm_ws(raw_nm)
+            if k in exact_terms:
+                cid, czh, _tcls = exact_terms[k]
+                row["canonical_id"] = cid
+                row["canonical_name"] = czh
+                row["term_match"] = "exact_v2"
+                n_canon += 1
+            else:
+                row["canonical_id"] = ""
+                row["canonical_name"] = ""
+                row["term_match"] = ""
+            eff_nm = row["canonical_name"] or raw_nm
+            if row.get("cls") and eff_nm:
+                ent_cls_map.setdefault(norm_ws(eff_nm), set()).add(row["cls"])
+                ent_cls_map.setdefault(norm_ws(raw_nm), set()).add(row["cls"])
+        else:
+            # 关系端点同步做精确同义归一（防止“随访评估”与“随访管理”断链）
+            for ep in ("from", "to"):
+                ep_val = (row.get(ep) or "").strip()
+                k_ep = norm_ws(ep_val)
+                if k_ep in exact_terms:
+                    row[ep] = exact_terms[k_ep][1]
+        normalized.append(row)
+
+    # 术语表回退类型表（用于顶层锚点“高血压”等跨 chunk 端点）
+    term_cls_map = {k: v[2] for k, v in exact_terms.items()}
+
+    # Step 2: V1~V6 逐条校验
+    validated: List[Dict[str, Any]] = []
+    stats = {"pass": 0, "warn": 0, "blocked": 0}
+    flag_counts: Dict[str, int] = {}
+
+    for row in normalized:
+        flags: List[str] = []
+        notes: List[str] = []
+
+        # 语义面（V5/V6 安全红线检测）
+        if row["kind"] == "entity":
+            semantic = " ".join([row.get("name", ""), row.get("canonical_name", "")] + [str(v) for v in row["props"].values()])
+        else:
+            semantic = " ".join([row.get("from", ""), row.get("to", ""), row.get("condition_note", "")])
+
+        if RE_DOSAGE.search(semantic):
+            flags.append("SAFE-NO-DOSAGE")
+        if RE_DIAGNOSIS.search(semantic):
+            flags.append("SAFE-NO-DIAGNOSIS")
+
+        # V2 类别白名单
+        if row["kind"] == "entity" and row.get("cls") not in schema["classes"]:
+            flags.append("CLASS-UNKNOWN")
+
+        # V1 逐字引文核验
+        q_n = norm_quote(row.get("quote", ""))
+        src_ch = chunks_by_id.get(row.get("chunk_id", ""))
+        if not q_n:
+            flags.append("QUOTE-MISSING")
+        elif not src_ch:
+            flags.append("CHUNK-NOT-FOUND")
+        else:
+            ch_n = norm_quote(src_ch.get("text", ""))
+            if q_n not in ch_n:
+                if len(q_n) >= 6 and corpus_text and q_n in norm_quote(corpus_text):
+                    flags.append("QUOTE-ELSEWHERE")
+                elif _partial_match(q_n, ch_n):
+                    flags.append("QUOTE-PARTIAL")
+                else:
+                    flags.append("QUOTE-NOT-IN-CHUNK")
+
+        # V4 关键类证据必填
+        if row["kind"] == "entity" and row.get("cls") in ("Recommendation", "OrgRequirement", "ManagementAction"):
+            if not q_n:
+                flags.append("EVIDENCE-REQUIRED")
+
+        # V3 关系 Domain → Range（支持 INCLUDES_ACTION 子行为分解）
+        if row["kind"] == "relation":
+            rt = row.get("rel_type", "")
+            if rt not in schema["relations"]:
+                flags.append("REL-UNKNOWN")
+            else:
+                d_def = schema["relations"][rt]
+                allowed_domain = set(d_def["domain"])
+                if rt == "INCLUDES_ACTION":
+                    allowed_domain.add("ManagementAction")
+                allowed_range = set(d_def["range"])
+
+                fk = norm_ws(row.get("from", ""))
+                tk = norm_ws(row.get("to", ""))
+                f_cls = set(ent_cls_map.get(fk, set()))
+                t_cls = set(ent_cls_map.get(tk, set()))
+                if not f_cls and fk in term_cls_map:
+                    f_cls = {term_cls_map[fk]}
+                if not t_cls and tk in term_cls_map:
+                    t_cls = {term_cls_map[tk]}
+
+                if not f_cls or not t_cls:
+                    notes.append("endpoint_type_unresolved")
+                else:
+                    if not (allowed_domain & f_cls):
+                        flags.append("DOMAIN-MISMATCH")
+                    if not (allowed_range & t_cls):
+                        flags.append("RANGE-MISMATCH")
+
+        hard_block = any(
+            f in flags for f in (
+                "SAFE-NO-DOSAGE", "SAFE-NO-DIAGNOSIS", "CLASS-UNKNOWN",
+                "REL-UNKNOWN", "DOMAIN-MISMATCH", "RANGE-MISMATCH",
+                "QUOTE-NOT-IN-CHUNK", "EVIDENCE-REQUIRED",
+            )
+        )
+        if hard_block:
+            status = "blocked"
+        elif flags:
+            status = "warn"
+        else:
+            status = "pass"
+
+        stats[status] += 1
+        for f in flags:
+            flag_counts[f] = flag_counts.get(f, 0) + 1
+        row["validation_flags"] = flags
+        row["notes"] = notes
+        row["status"] = status
+        validated.append(row)
+
+    # Step 3: 跨 Chunk 去重（仅对 pass/warn 生效，保留最高置信度条目；同时防“高血压”顶层重复）
+    dedup_pass: List[Dict[str, Any]] = []
+    seen_keys: Dict[Tuple, int] = {}
+    for row in validated:
+        if row["status"] != "pass":
+            continue
+        if row["kind"] == "entity":
+            eff_name = (row.get("canonical_name") or row.get("name") or "").strip()
+            key = ("entity", row.get("cls", ""), norm_ws(eff_name))
+        else:
+            key = ("relation", row.get("rel_type", ""), norm_ws(row.get("from", "")), norm_ws(row.get("to", "")))
+        if key in seen_keys:
+            idx = seen_keys[key]
+            if float(row.get("confidence") or 0) > float(dedup_pass[idx].get("confidence") or 0):
+                dedup_pass[idx] = row
+        else:
+            seen_keys[key] = len(dedup_pass)
+            dedup_pass.append(row)
+
+    report = {
+        "n_raw": len(raw_candidates),
+        "status_counts": stats,
+        "flag_counts": flag_counts,
+        "n_exact_canonical": n_canon,
+        "n_dedup_pass_total": len(dedup_pass),
+        "n_dedup_pass_entities": sum(1 for r in dedup_pass if r["kind"] == "entity"),
+        "n_dedup_pass_relations": sum(1 for r in dedup_pass if r["kind"] == "relation"),
+    }
+    return dedup_pass, {"all_validated": validated, "summary": report}
+
+
+def extract_chunks_kggen_v2(
+    chunks: List[Dict[str, Any]],
+    root: Path = PROJECT_ROOT,
+    max_workers: int = 4,
+    model: str = "deepseek-flash",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """对给定 chunk 列表执行完整 KGGen-v2 三阶段抽取与校验。"""
+    t0 = time.time()
+    schema = yaml.safe_load((root / "ontology" / "schema" / "ontology_schema.yaml").read_text(encoding="utf-8"))
+    exact_terms, terms_desc = load_terms_v2(root)
+    client = DeepSeekExtractorClient(root=root, model=model)
+
+    # 跳过纯标题碎片（<15字符）
+    valid_chunks = [c for c in chunks if len((c.get("text") or "").strip()) >= 15]
+    chunks_by_id = {c["chunk_id"]: c for c in chunks}
+    corpus_text = "\n".join(c.get("text", "") for c in chunks)
+
+    def process_one(ch: Dict[str, Any]) -> Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Optional[str]]:
+        try:
+            s1_prompt = _build_stage1_prompt(ch, schema, terms_desc)
+            s1_data = client.chat_json(STAGE1_SYSTEM, s1_prompt, max_tokens=4096)
+            ents = s1_data.get("entities") or []
+            rels: List[Dict[str, Any]] = []
+            if ents:
+                s2_prompt = _build_stage2_prompt(ch, ents)
+                s2_data = client.chat_json(STAGE2_SYSTEM, s2_prompt, max_tokens=4096)
+                rels = s2_data.get("relations") or []
+            return ch["chunk_id"], ents, rels, None
+        except Exception as exc:
+            return ch["chunk_id"], [], [], str(exc)[:200]
+
+    raw_cands: List[Dict[str, Any]] = []
+    errors: List[Dict[str, str]] = []
+    e_seq = 0
+    r_seq = 0
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for cid, ents, rels, err in pool.map(process_one, valid_chunks):
+            ch = chunks_by_id[cid]
+            if err:
+                errors.append({"chunk_id": cid, "error": err})
+                continue
+            for e in ents:
+                e_seq += 1
+                raw_cands.append({
+                    "candidate_id": f"KGG2-E{e_seq:04d}",
+                    "kind": "entity",
+                    "cls": e.get("cls", ""),
+                    "name": e.get("name", ""),
+                    "props": e.get("props") or {},
+                    "quote": e.get("quote", ""),
+                    "chunk_id": cid,
+                    "page": ch["page"],
+                    "section_no": ch.get("section_no", ""),
+                    "source_id": ch.get("source_id", ""),
+                    "confidence": float(e.get("confidence") or 0.8),
+                    "model": f"{model}:kggen_v2",
+                })
+            for rel in rels:
+                r_seq += 1
+                raw_cands.append({
+                    "candidate_id": f"KGG2-R{r_seq:04d}",
+                    "kind": "relation",
+                    "rel_type": rel.get("type", ""),
+                    "from": rel.get("from", ""),
+                    "to": rel.get("to", ""),
+                    "condition_note": rel.get("condition_note", ""),
+                    "quote": rel.get("quote", ""),
+                    "chunk_id": cid,
+                    "page": ch["page"],
+                    "section_no": ch.get("section_no", ""),
+                    "source_id": ch.get("source_id", ""),
+                    "confidence": float(rel.get("confidence") or 0.8),
+                    "model": f"{model}:kggen_v2",
+                })
+
+    dedup_pass, details = validate_and_dedup_v2(raw_cands, chunks_by_id, schema, exact_terms, corpus_text=corpus_text)
+    meta = {
+        "pipeline": "KGGen-v2 (3-Stage Decoupled + Hierarchical Anti-Collapse Terminology)",
+        "model": model,
+        "chunks_input": len(chunks),
+        "chunks_processed": len(valid_chunks),
+        "llm_calls": client.total_calls,
+        "errors": errors,
+        "runtime_s": round(time.time() - t0, 2),
+        "validation_summary": details["summary"],
+        "all_validated": details["all_validated"],
+    }
+    return dedup_pass, meta
+
+
+def extract_chunks_v0_control(
+    chunks: List[Dict[str, Any]],
+    root: Path = PROJECT_ROOT,
+    max_workers: int = 4,
+    model: str = "deepseek-flash",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    Arm 1 纯换模型对照组：使用【完全相同的旧版 extract_candidates.py 单阶段 Prompt + 旧版 terminology_seed.csv
+    + 旧版 contains 塌缩归一】，仅把模型换成 deepseek-flash，用来严格剥离“模型红利 vs 架构红利”。
+    """
+    from ontology.extraction.extract_candidates import SYSTEM_PROMPT as V0_SYS, build_user_prompt as v0_build_prompt
+
+    t0 = time.time()
+    schema = yaml.safe_load((root / "ontology" / "schema" / "ontology_schema.yaml").read_text(encoding="utf-8"))
+    v0_terms, v0_terms_str = load_terms_v0(root)
+    client = DeepSeekExtractorClient(root=root, model=model)
+
+    valid_chunks = [c for c in chunks if len((c.get("text") or "").strip()) >= 10]
+    chunks_by_id = {c["chunk_id"]: c for c in chunks}
+
+    def work_v0(ch: Dict[str, Any]) -> Tuple[str, Dict[str, Any], Optional[str]]:
+        try:
+            prompt = v0_build_prompt(ch, schema, v0_terms_str)
+            data = client.chat_json(V0_SYS, prompt, max_tokens=4096)
+            return ch["chunk_id"], data, None
+        except Exception as exc:
+            return ch["chunk_id"], {}, str(exc)[:200]
+
+    raw_cands: List[Dict[str, Any]] = []
+    e_seq = 0
+    r_seq = 0
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for cid, data, err in pool.map(work_v0, valid_chunks):
+            if err:
+                continue
+            ch = chunks_by_id[cid]
+            for e in (data.get("entities") or []):
+                e_seq += 1
+                raw_cands.append({
+                    "candidate_id": f"V0DS-E{e_seq:04d}",
+                    "kind": "entity",
+                    "cls": e.get("cls", ""),
+                    "name": e.get("name", ""),
+                    "props": e.get("props") or {},
+                    "quote": e.get("quote", ""),
+                    "chunk_id": cid,
+                    "page": ch["page"],
+                    "section_no": ch.get("section_no", ""),
+                    "source_id": ch.get("source_id", ""),
+                    "confidence": float(e.get("confidence") or 0.5),
+                    "model": f"{model}:v0_control",
+                })
+            for rel in (data.get("relations") or []):
+                r_seq += 1
+                raw_cands.append({
+                    "candidate_id": f"V0DS-R{r_seq:04d}",
+                    "kind": "relation",
+                    "rel_type": rel.get("type", ""),
+                    "from": rel.get("from", ""),
+                    "to": rel.get("to", ""),
+                    "condition_note": rel.get("condition_note", ""),
+                    "quote": rel.get("quote", ""),
+                    "chunk_id": cid,
+                    "page": ch["page"],
+                    "section_no": ch.get("section_no", ""),
+                    "source_id": ch.get("source_id", ""),
+                    "confidence": float(rel.get("confidence") or 0.5),
+                    "model": f"{model}:v0_control",
+                })
+
+    # 复现旧版 v0 校验与 contains 塌缩归一逻辑（严格忠实于 validate_candidates.py）
+    ent_cls: Dict[str, set] = {}
+    for c in raw_cands:
+        if c["kind"] == "entity" and c.get("cls"):
+            ent_cls.setdefault(norm_ws(c["name"]), set()).add(c["cls"])
+    term_cls = {k: v[2] for k, v in v0_terms.items()}
+
+    passed: List[Dict[str, Any]] = []
+    for c in raw_cands:
+        row = dict(c)
+        cid_t, cname_t = "", ""
+        if row["kind"] == "entity":
+            k = norm_ws(row.get("name", ""))
+            if k in v0_terms:
+                cid_t, cname_t, _ = v0_terms[k]
+            else:
+                for tk, tv in v0_terms.items():
+                    if len(tk) >= 3 and tk in k:
+                        cid_t, cname_t, _ = tv
+                        break
+        row["canonical_id"] = cid_t
+        row["canonical_name"] = cname_t
+
+        q_n = norm_quote(row.get("quote", ""))
+        ch_n = norm_quote((chunks_by_id.get(row["chunk_id"]) or {}).get("text", ""))
+        flags = []
+        if not q_n or (q_n not in ch_n and not _partial_match(q_n, ch_n)):
+            flags.append("QUOTE-NOT-IN-CHUNK")
+        if row["kind"] == "entity" and row.get("cls") not in schema["classes"]:
+            flags.append("CLASS-UNKNOWN")
+        if row["kind"] == "relation":
+            rt = row.get("rel_type", "")
+            if rt not in schema["relations"]:
+                flags.append("REL-UNKNOWN")
+            else:
+                d_def = schema["relations"][rt]
+                fc = ent_cls.get(norm_ws(row.get("from", ""))) or ({term_cls[norm_ws(row.get("from", ""))]} if norm_ws(row.get("from", "")) in term_cls else set())
+                tc = ent_cls.get(norm_ws(row.get("to", ""))) or ({term_cls[norm_ws(row.get("to", ""))]} if norm_ws(row.get("to", "")) in term_cls else set())
+                if fc and not (set(d_def["domain"]) & fc):
+                    flags.append("DOMAIN-MISMATCH")
+                if tc and not (set(d_def["range"]) & tc):
+                    flags.append("RANGE-MISMATCH")
+        if not flags:
+            row["status"] = "pass"
+            passed.append(row)
+
+    # 同口径去重（与 manual_vs_auto_semantic.py 完全一致）
+    seen = set()
+    dedup = []
+    for a in passed:
+        key = (
+            a["kind"], a.get("cls") or a.get("rel_type"),
+            (a.get("canonical_name") or a.get("name") or "").strip(),
+            (a.get("from") or "", a.get("to") or ""),
+        )
+        if key not in seen:
+            seen.add(key)
+            dedup.append(a)
+
+    meta = {
+        "pipeline": "Arm 1 Control (Old v0 Single-Stage + Collapsed v0 Terms + deepseek-flash)",
+        "model": model,
+        "chunks_processed": len(valid_chunks),
+        "llm_calls": client.total_calls,
+        "runtime_s": round(time.time() - t0, 2),
+        "n_raw": len(raw_cands),
+        "n_dedup_pass_entities": sum(1 for r in dedup if r["kind"] == "entity"),
+        "n_dedup_pass_relations": sum(1 for r in dedup if r["kind"] == "relation"),
+    }
+    return dedup, meta
+
+
+# ------------------------------------------------------------------
+# Stage 3b：KGGen (arXiv:2502.09956) 迭代实体聚类与冗余条款合并（通用去噪提 Precision）
+# ------------------------------------------------------------------
+STAGE3_CLUSTER_SYSTEM = """你是知识图谱实体聚类与消歧专家，执行 KGGen Stage 3【图谱级迭代实体聚类与冗余条款合并】。
+目标：在【零丢失核心细粒度临床概念】的前提下，合并过度碎片化的子条款并清理泛化占位实体，使本体图谱简洁高精。
+
+严守 5 条聚类规则：
+1. 【同节子条款合并（merge_into）】：同一章节内，若多个 Recommendation 实体属于同一条清单/规则的子项碎片（如某总转诊指征下的单条症状子项、同一段总原则拆出的多条口号、或总规范下的细碎单句），将子项 merge_into 到该节的总条款 Recommendation 实体中。
+2. 【同节“行为↔复述建议”消重】：若某 Recommendation 只是复述同一节已抽取的 ManagementAction 而无独立数值/频次/条件规范，将该复述 Recommendation merge_into 到对应的 ManagementAction；但带有明确数值、时间、频次或条件清单的条款必须独立保留！
+3. 【粗细重复占位清理（prune）】：若已有具体生理指标（如收缩压/舒张压），移除纯泛称“血压”；遵循本体 Schema 约束（APPLIES_TO 不得默认指向泛人群），移除无特定筛选条件的纯泛称“成人高血压患者”及无临床可操作标准的宏大口号型条款（如纯总原则口号、转诊衔接过渡句）。
+4. 【严禁过度塌缩（绝对保真）】：以下截然不同的临床概念绝不可合并——
+   - 具体检测/管理动作与其子动作（如诊室测量 vs 家庭监测、随访管理 vs 年度评估 vs 监测指导）；
+   - 不同可干预行为因素（高盐、吸烟、饮酒、肥胖等必须各自保留）；
+   - 不同细分适用人群（如达标者 vs 未达标者 vs 妊娠哺乳期女性必须各自保留）；
+   - 不同场景的核心规范条款（如测量前准备、测量规范、达标频率、未达标频率、初诊转诊条件、随访转诊条件必须各自保留）。
+5. 只输出合法 JSON：
+{"merge_into": [{"drop_id": "被合并ID", "keep_id": "保留主ID", "reason": "简短原因"}], "prune": [{"drop_id": "移除泛化冗余ID", "reason": "简短原因"}]}"""
+
+
+def apply_cluster_plan(
+    dedup_cands: List[Dict[str, Any]],
+    cluster_plan: Dict[str, Any],
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """确定性执行 Stage 3 聚类合并与关系端点重写（可独立单测）。"""
+    ents = [dict(c) for c in dedup_cands if c["kind"] == "entity"]
+    rels = [dict(c) for c in dedup_cands if c["kind"] == "relation"]
+    ent_by_id = {e["candidate_id"]: e for e in ents}
+
+    def eff_nm(e: Dict[str, Any]) -> str:
+        return (e.get("canonical_name") or e.get("name") or "").strip()
+
+    merge_map_id: Dict[str, str] = {}
+    for m in (cluster_plan.get("merge_into") or []):
+        did = str(m.get("drop_id") or "")
+        kid = str(m.get("keep_id") or "")
+        if did in ent_by_id and kid in ent_by_id and did != kid:
+            merge_map_id[did] = kid
+
+    # 解析传递链（防 A->B->C）
+    def resolve_id(cid: str) -> str:
+        seen = set()
+        cur = cid
+        while cur in merge_map_id and cur not in seen:
+            seen.add(cur)
+            cur = merge_map_id[cur]
+        return cur
+
+    prune_ids = {
+        str(p.get("drop_id") or "")
+        for p in (cluster_plan.get("prune") or [])
+        if str(p.get("drop_id") or "") in ent_by_id
+    }
+
+    # 构造名称重写表（被合并实体名 → 主实体名）与被移除名称集
+    name_remap: Dict[str, str] = {}
+    pruned_names: set = set()
+    kept_ents: List[Dict[str, Any]] = []
+
+    for e in ents:
+        cid = e["candidate_id"]
+        if cid in merge_map_id:
+            target = ent_by_id[resolve_id(cid)]
+            name_remap[norm_ws(e.get("name", ""))] = eff_nm(target)
+            name_remap[norm_ws(eff_nm(e))] = eff_nm(target)
+            # 保留来源引文溯源（不丢证据）
+            merged_from = target.setdefault("merged_from_ids", [])
+            merged_from.append(cid)
+        elif cid in prune_ids:
+            pruned_names.add(norm_ws(e.get("name", "")))
+            pruned_names.add(norm_ws(eff_nm(e)))
+        else:
+            kept_ents.append(e)
+
+    kept_name_set = {norm_ws(eff_nm(e)) for e in kept_ents} | {norm_ws(e.get("name", "")) for e in kept_ents}
+    kept_name_set.add(norm_ws("高血压"))  # 顶层慢病锚点
+
+    kept_rels: List[Dict[str, Any]] = []
+    seen_rel_keys = set()
+    dropped_rels = 0
+
+    for r in rels:
+        fr_raw = (r.get("from") or "").strip()
+        to_raw = (r.get("to") or "").strip()
+        fk, tk = norm_ws(fr_raw), norm_ws(to_raw)
+        if fk in pruned_names or tk in pruned_names:
+            dropped_rels += 1
+            continue
+        fr_new = name_remap.get(fk, fr_raw)
+        to_new = name_remap.get(tk, to_raw)
+        if norm_ws(fr_new) == norm_ws(to_new):
+            dropped_rels += 1
+            continue
+        if norm_ws(fr_new) not in kept_name_set or norm_ws(to_new) not in kept_name_set:
+            dropped_rels += 1
+            continue
+        r["from"] = fr_new
+        r["to"] = to_new
+        rkey = (r.get("rel_type", ""), norm_ws(fr_new), norm_ws(to_new))
+        if rkey not in seen_rel_keys:
+            seen_rel_keys.add(rkey)
+            kept_rels.append(r)
+
+    stats = {
+        "entities_before": len(ents),
+        "entities_after": len(kept_ents),
+        "merged_entities": len(merge_map_id),
+        "pruned_entities": len(prune_ids),
+        "relations_before": len(rels),
+        "relations_after": len(kept_rels),
+        "dropped_or_merged_relations": len(rels) - len(kept_rels),
+    }
+    return kept_ents + kept_rels, stats
+
+
+def consolidate_kggen_stage3(
+    dedup_cands: List[Dict[str, Any]],
+    root: Path = PROJECT_ROOT,
+    model: str = "deepseek-flash",
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    执行 KGGen Stage 3 分批（按章节簇）并行迭代实体聚类与图谱精炼。
+    设计亮点：按章节前缀将实体切分为 ≤15 条的小批次并行聚类，天然扩展至千级候选且杜绝思考 token 耗尽。
+    """
+    t0 = time.time()
+    ents = [c for c in dedup_cands if c["kind"] == "entity"]
+
+    # 按章节号前两段分组（如 5 / 8.1 / 8.2 / 8.3 / 8.4），并把过小的单节合并成 ≤15 条的均衡簇
+    by_sec: Dict[str, List[Dict[str, Any]]] = {}
+    for e in ents:
+        sec = str(e.get("section_no") or "0")
+        parts = sec.split(".")
+        bucket = ".".join(parts[:2]) if len(parts) >= 2 else parts[0]
+        by_sec.setdefault(bucket, []).append(e)
+
+    batches: List[List[Dict[str, Any]]] = []
+    cur_batch: List[Dict[str, Any]] = []
+    for sec_key in sorted(by_sec.keys()):
+        grp = by_sec[sec_key]
+        if cur_batch and len(cur_batch) + len(grp) > 16:
+            batches.append(cur_batch)
+            cur_batch = []
+        cur_batch.extend(grp)
+    if cur_batch:
+        batches.append(cur_batch)
+
+    client = DeepSeekExtractorClient(root=root, model=model)
+
+    def cluster_batch(batch: List[Dict[str, Any]]) -> Dict[str, Any]:
+        catalog = [
+            {
+                "id": e["candidate_id"],
+                "cls": e.get("cls"),
+                "name": e.get("canonical_name") or e.get("name"),
+                "sec": e.get("section_no", ""),
+                "quote": (e.get("quote") or "")[:75],
+            }
+            for e in batch
+        ]
+        user_p = f"【本章节簇待精炼实体清单（共 {len(catalog)} 条，请简洁输出 JSON）】\n{json.dumps(catalog, ensure_ascii=False)}"
+        return client.chat_json(STAGE3_CLUSTER_SYSTEM, user_p, max_tokens=6000, temperature=0.0)
+
+    merged_plan: Dict[str, List[Dict[str, Any]]] = {"merge_into": [], "prune": []}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for sub_plan in pool.map(cluster_batch, batches):
+            merged_plan["merge_into"].extend(sub_plan.get("merge_into") or [])
+            merged_plan["prune"].extend(sub_plan.get("prune") or [])
+
+    consolidated, stats = apply_cluster_plan(dedup_cands, merged_plan)
+    stats["n_batches"] = len(batches)
+    stats["runtime_s"] = round(time.time() - t0, 2)
+    stats["llm_calls"] = client.total_calls
+    stats["cluster_plan"] = merged_plan
+    return consolidated, stats

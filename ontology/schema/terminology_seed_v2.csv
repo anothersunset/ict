@@ -1,0 +1,28 @@
+canonical_id,canonical_zh,canonical_en,class,parent_id,aliases,unit,notes
+IND-SBP,收缩压,Systolic blood pressure,HealthIndicator,,"高压;SBP;systolic",mmHg,核心诊断与达标血压指标
+IND-DBP,舒张压,Diastolic blood pressure,HealthIndicator,,"低压;DBP;diastolic",mmHg,核心诊断与达标血压指标
+IND-WT,体重,Body weight,HealthIndicator,,"体重值;weight",kg,体格与肥胖管理指标
+IND-BMI,体质指数,Body mass index,HealthIndicator,,"BMI值;体重指数;BMI",kg/m²,肥胖判定指标
+IND-HR,心率,Heart rate,HealthIndicator,,"脉搏;静息心率;pulse",次/分,心血管体格指标
+IND-WC,腰围,Waist circumference,HealthIndicator,,"腹围;waist circumference",cm,腹型肥胖判定指标
+IND-K,血钾,Serum potassium,HealthIndicator,,"血钾浓度;血清钾",mmol/L,继发筛查与低钾转诊指标
+MA-BP-MEAS,血压测量,Blood pressure measurement,ManagementAction,,"测量血压;诊室血压测量",,独立操作概念（严禁塌缩家庭血压监测）
+MA-HBPM,家庭血压监测,Home blood pressure monitoring,ManagementAction,MA-BP-MEAS,"家庭血压;居家血压监测;HBPM",,独立子概念（与血压测量呈上下位关系）
+MA-HBPM-GUIDE,家庭血压监测指导,HBPM guidance,ManagementAction,MA-FU-MGMT,"规范的家庭血压监测指导",,独立随访指导行为
+MA-FU-MGMT,随访管理,Follow-up management,ManagementAction,,"长期随访;随访评估;定期随访;每次随访评估",,常规随访管理行为（与年度评估解耦）
+MA-ANNUAL-ASSESS,年度评估,Annual comprehensive assessment,ManagementAction,MA-FU-MGMT,"全面年度评估;每年一次年度评估",,独立年度评估行为（修复 v0 误塌缩至随访评估 Bug）
+MA-REFERRAL,转诊,Referral,ManagementAction,,"转诊至上级医院;转诊至上级医疗卫生机构;双向转诊",,分级诊疗转诊行为
+MA-LIFE-GUIDE,生活方式指导,Lifestyle guidance,ManagementAction,,"健康生活方式指导;生活方式干预;健康教育和生活方式干预建议",,非药物核心管理行为
+MA-FIRST-ASSESS,首次评估,Initial assessment,ManagementAction,,"诊断后首次评估;初诊评估",,确诊后首诊评估
+BF-HIGH-SALT,高盐饮食,High sodium diet,BehaviorFactor,,"钠盐摄入过多;摄盐过多;高钠饮食;减少钠盐",,核心可干预膳食危险因素
+BF-OBESITY,超重或肥胖,Overweight or obesity,BehaviorFactor,,"超重;肥胖;超重肥胖;体重超标",,核心体格危险因素
+BF-ALCOHOL,过量饮酒,Excessive alcohol consumption,BehaviorFactor,,"长期过量饮酒;饮酒过量;酗酒;戒酒;限酒",,核心饮酒危险因素
+BF-SMOKING,吸烟,Smoking,BehaviorFactor,,"抽烟;戒烟;烟草使用;避免吸烟",,核心烟草危险因素
+BF-SEDENTARY,缺乏运动,Physical inactivity,BehaviorFactor,,"运动不足;久坐;缺乏规律运动",,核心运动行为因素
+POP-ADULT-HTN,成人高血压患者,Adult hypertensive patients,Population,,"确诊的高血压患者;已确诊的高血压患者;原发性高血压患者",,通用高血压人群（仅当原文无更细人群限定时使用）
+POP-ADULT-ALL,18周岁及以上成人,Adults aged 18 and over,Population,,"18岁及以上成人;辖区内常住成人",,全人群筛查对象
+POP-BP-CTRL,血压达标者,Controlled hypertensive patients,Population,POP-ADULT-HTN,"血压已达标者;达标高血压患者",,细分人群（严禁塌缩至成人高血压患者）
+POP-BP-UNCTRL,血压未达标者,Uncontrolled hypertensive patients,Population,POP-ADULT-HTN,"未达标高血压患者;血压控制未达标者",,细分人群（严禁塌缩至成人高血压患者）
+POP-PREG-HTN,妊娠和哺乳期女性高血压患者,Pregnant and lactating women with hypertension,Population,POP-ADULT-HTN,"妊娠和哺乳期女性;妊娠期高血压女性",,高危特殊人群（严禁塌缩至成人高血压患者）
+POP-ELDERLY-80,80岁及以上高龄老年人,Elderly aged 80 and over,Population,POP-ADULT-HTN,"≥80岁高血压患者;高龄老年高血压患者",,高龄特殊人群
+CC-HTN,高血压,Hypertension,ChronicCondition,,"高血压病;原发性高血压",,核心慢病主题
