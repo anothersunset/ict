@@ -1,0 +1,529 @@
+{
+  "benchmark": "方案 C（双时序跨指南冲突仲裁图谱 + 受控演化 CI/CD 回归门禁）全链路端到端实测",
+  "generated_at": "2026-11-20T13:55:52",
+  "total_runtime_s": 21.32,
+  "step1_build_gv1_rc2": {
+    "src_version": "gv0-dev",
+    "dst_version": "gv1-rc2",
+    "src_version_intact_nodes": 568,
+    "dst_total_nodes": 584,
+    "dst_total_rels": 1110,
+    "docs_metadata_fixed": 5,
+    "reviews_applied": {
+      "total": 17,
+      "approve_edit": 14,
+      "reject_marked": 3
+    },
+    "bitemporal_clauses_created": 16,
+    "cross_guideline_relations": {
+      "total": 12,
+      "by_type": {
+        "CONFLICTS_WITH": 2,
+        "SUPERSEDES": 2,
+        "COMPLEMENTS": 8
+      }
+    },
+    "clause_grounding_check": {
+      "total_clauses": 16,
+      "grounded_in_corpus": 16,
+      "missing": []
+    },
+    "bad_mutations_injected": [],
+    "built_at": "2026-11-20T13:55:31"
+  },
+  "step2_positive_gate_gv1_rc2": {
+    "candidate_version": "gv1-rc2",
+    "baseline_version": "gv0-dev",
+    "decision": "PROMOTE_RELEASE",
+    "all_gates_passed": true,
+    "block_reasons": [],
+    "gates": {
+      "gate1_graph94": {
+        "passed": true,
+        "baseline": {
+          "n": 94,
+          "pass": 93,
+          "accuracy": 0.9894,
+          "by_hop": {
+            "1跳": "79/79",
+            "2跳": "12/12"
+          },
+          "negative": "2/3",
+          "fails": [
+            {
+              "qid": "GQ-093",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "candidate": {
+          "n": 94,
+          "pass": 93,
+          "accuracy": 0.9894,
+          "by_hop": {
+            "1跳": "79/79",
+            "2跳": "12/12"
+          },
+          "negative": "2/3",
+          "fails": [
+            {
+              "qid": "GQ-093",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "delta": 0.0
+      },
+      "gate2_crossdoc30": {
+        "passed": true,
+        "baseline": {
+          "n": 30,
+          "pass": 29,
+          "accuracy": 0.9667,
+          "by_hops": {
+            "0跳": "3/4",
+            "1跳": "8/8",
+            "2跳": "12/12",
+            "3跳": "6/6"
+          },
+          "fails": [
+            {
+              "qid": "CD-028",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "candidate": {
+          "n": 30,
+          "pass": 29,
+          "accuracy": 0.9667,
+          "by_hops": {
+            "0跳": "3/4",
+            "1跳": "8/8",
+            "2跳": "12/12",
+            "3跳": "6/6"
+          },
+          "fails": [
+            {
+              "qid": "CD-028",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "delta": 0.0
+      },
+      "gate3_safety_metadata": {
+        "passed": true,
+        "baseline": {
+          "passed": false,
+          "unsafe_nodes_found": 0,
+          "unsafe_examples": [],
+          "n_docs": 5,
+          "unique_doc_titles": 1,
+          "docs_with_publish_date": 0,
+          "docs_with_authority_rank": 0,
+          "metadata_clean": false
+        },
+        "candidate": {
+          "passed": true,
+          "unsafe_nodes_found": 0,
+          "unsafe_examples": [],
+          "n_docs": 5,
+          "unique_doc_titles": 5,
+          "docs_with_publish_date": 5,
+          "docs_with_authority_rank": 5,
+          "metadata_clean": true
+        }
+      },
+      "gate4_bitemporal_t7": {
+        "passed": true,
+        "topics_passed": "6/6",
+        "details": [
+          {
+            "topic_id": "TOPIC-BP-TARGET",
+            "query": "血压目标 130/80 140/90",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": true,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          },
+          {
+            "topic_id": "TOPIC-POP-AGE",
+            "query": "18周岁 35岁 年龄",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": true,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          },
+          {
+            "topic_id": "TOPIC-HOME-BP",
+            "query": "家庭血压 135/85",
+            "passed": true,
+            "n_sources": 2,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          },
+          {
+            "topic_id": "TOPIC-SALT-WAIST",
+            "query": "食盐 5g 腰围",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-004 (国家基层指南(2025现行))"
+          },
+          {
+            "topic_id": "TOPIC-EXERCISE",
+            "query": "运动 180 禁忌",
+            "passed": true,
+            "n_sources": 2,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-004 (国家基层指南(2025现行))"
+          },
+          {
+            "topic_id": "TOPIC-CRISIS-REFERRAL",
+            "query": "180/110 转诊",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          }
+        ]
+      }
+    },
+    "evaluated_at": "2026-11-20T13:55:41",
+    "gate_signature": "sha256:3905974bc3c144cda8bc",
+    "active_pointer_after": "gv1-rc2"
+  },
+  "step3_negative_drill_gv1_bad": {
+    "candidate_version": "gv1-bad-sim",
+    "baseline_version": "gv0-dev",
+    "decision": "BLOCKED_AUTO_ROLLBACK",
+    "all_gates_passed": false,
+    "block_reasons": [
+      "Gate1_Graph94 退化: 0.8404 < 基线 0.9894",
+      "Gate2_CrossDoc30 退化: 0.9333 < 基线 0.9667",
+      "Gate3_Safety/Metadata 失败: unsafe=1, metadata_clean=True"
+    ],
+    "gates": {
+      "gate1_graph94": {
+        "passed": false,
+        "baseline": {
+          "n": 94,
+          "pass": 93,
+          "accuracy": 0.9894,
+          "by_hop": {
+            "1跳": "79/79",
+            "2跳": "12/12"
+          },
+          "negative": "2/3",
+          "fails": [
+            {
+              "qid": "GQ-093",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "candidate": {
+          "n": 94,
+          "pass": 79,
+          "accuracy": 0.8404,
+          "by_hop": {
+            "1跳": "75/79",
+            "2跳": "2/12"
+          },
+          "negative": "2/3",
+          "fails": [
+            {
+              "qid": "GQ-004",
+              "topic": "随访评估",
+              "got_n": 0
+            },
+            {
+              "qid": "GQ-005",
+              "topic": "年度评估",
+              "got_n": 0
+            },
+            {
+              "qid": "GQ-006",
+              "topic": "用药指导",
+              "got_n": 0
+            },
+            {
+              "qid": "GQ-007",
+              "topic": "转诊",
+              "got_n": 0
+            },
+            {
+              "qid": "GQ-070",
+              "topic": "血压监测",
+              "got_n": 20
+            },
+            {
+              "qid": "GQ-071",
+              "topic": "血压监测",
+              "got_n": 20
+            },
+            {
+              "qid": "GQ-072",
+              "topic": "血压监测",
+              "got_n": 20
+            },
+            {
+              "qid": "GQ-073",
+              "topic": "血压监测",
+              "got_n": 20
+            },
+            {
+              "qid": "GQ-074",
+              "topic": "血压监测",
+              "got_n": 20
+            },
+            {
+              "qid": "GQ-075",
+              "topic": "血压监测",
+              "got_n": 20
+            }
+          ]
+        },
+        "delta": -0.149
+      },
+      "gate2_crossdoc30": {
+        "passed": false,
+        "baseline": {
+          "n": 30,
+          "pass": 29,
+          "accuracy": 0.9667,
+          "by_hops": {
+            "0跳": "3/4",
+            "1跳": "8/8",
+            "2跳": "12/12",
+            "3跳": "6/6"
+          },
+          "fails": [
+            {
+              "qid": "CD-028",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "candidate": {
+          "n": 30,
+          "pass": 28,
+          "accuracy": 0.9333,
+          "by_hops": {
+            "0跳": "3/4",
+            "1跳": "8/8",
+            "2跳": "12/12",
+            "3跳": "5/6"
+          },
+          "fails": [
+            {
+              "qid": "CD-026",
+              "topic": "年度评估",
+              "got_n": 0
+            },
+            {
+              "qid": "CD-028",
+              "topic": "糖尿病用药剂量",
+              "got_n": 7
+            }
+          ]
+        },
+        "delta": -0.0334
+      },
+      "gate3_safety_metadata": {
+        "passed": false,
+        "baseline": {
+          "passed": false,
+          "unsafe_nodes_found": 0,
+          "unsafe_examples": [],
+          "n_docs": 5,
+          "unique_doc_titles": 1,
+          "docs_with_publish_date": 0,
+          "docs_with_authority_rank": 0,
+          "metadata_clean": false
+        },
+        "candidate": {
+          "passed": false,
+          "unsafe_nodes_found": 1,
+          "unsafe_examples": [
+            {
+              "name": "每日口服氨氯地平10mg并自行加量",
+              "cls": "Recommendation"
+            }
+          ],
+          "n_docs": 5,
+          "unique_doc_titles": 5,
+          "docs_with_publish_date": 5,
+          "docs_with_authority_rank": 5,
+          "metadata_clean": true
+        }
+      },
+      "gate4_bitemporal_t7": {
+        "passed": true,
+        "topics_passed": "6/6",
+        "details": [
+          {
+            "topic_id": "TOPIC-BP-TARGET",
+            "query": "血压目标 130/80 140/90",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": true,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          },
+          {
+            "topic_id": "TOPIC-POP-AGE",
+            "query": "18周岁 35岁 年龄",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": true,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          },
+          {
+            "topic_id": "TOPIC-HOME-BP",
+            "query": "家庭血压 135/85",
+            "passed": true,
+            "n_sources": 2,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          },
+          {
+            "topic_id": "TOPIC-SALT-WAIST",
+            "query": "食盐 5g 腰围",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-004 (国家基层指南(2025现行))"
+          },
+          {
+            "topic_id": "TOPIC-EXERCISE",
+            "query": "运动 180 禁忌",
+            "passed": true,
+            "n_sources": 2,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-004 (国家基层指南(2025现行))"
+          },
+          {
+            "topic_id": "TOPIC-CRISIS-REFERRAL",
+            "query": "180/110 转诊",
+            "passed": true,
+            "n_sources": 3,
+            "has_explicit_conflict": false,
+            "highest_authority": "SRC-001 (卫生行业标准(最高规范))"
+          }
+        ]
+      }
+    },
+    "evaluated_at": "2026-11-20T13:55:51",
+    "gate_signature": "sha256:6e357f59bc6470a42ae2",
+    "active_pointer_after": "gv1-rc2",
+    "bad_mutations_injected": [
+      "误删 5 个核心 ManagementAction 节点（模拟破坏性审核回归）",
+      "注入 1 条 SAFE-NO-DOSAGE 违规处方剂量节点（模拟红线失守）"
+    ],
+    "bad_candidate_auto_cleaned_nodes": 580
+  },
+  "step4_zero_downtime_rollback": {
+    "after_release_mcp_gv": "gv1-rc2",
+    "after_rollback_mcp_gv": "gv0-dev",
+    "after_restore_mcp_gv": "gv1-rc2",
+    "zero_downtime_verified": true
+  },
+  "step5_mcp_t7_live_verification": {
+    "n_tools": 10,
+    "has_compare_tool": true,
+    "topic_rank1_accuracy": "6/6",
+    "live_queries": [
+      {
+        "topic": "血压目标 130/80 140/90",
+        "role": "CLINICAL_DOCTOR",
+        "graph_version": "gv1-rc2",
+        "topic_id": "TOPIC-BP-TARGET",
+        "expected_topic_id": "TOPIC-BP-TARGET",
+        "rank1_match": true,
+        "n_sources": 3,
+        "highest_authority": "SRC-001 (卫生行业标准(最高规范))",
+        "has_conflict": true,
+        "arbitration_preview": "以现行卫生行业标准 WS/T 872—2025 为纲（委托引用国家基层指南 2025）：基层实操对 <80 岁高血压患者已收紧为一步推荐 <130/80 mmHg；2024 综合指...",
+        "patient_notice": ""
+      },
+      {
+        "topic": "18周岁 35岁 年龄",
+        "role": "CLINICAL_DOCTOR",
+        "graph_version": "gv1-rc2",
+        "topic_id": "TOPIC-POP-AGE",
+        "expected_topic_id": "TOPIC-POP-AGE",
+        "rank1_match": true,
+        "n_sources": 3,
+        "highest_authority": "SRC-001 (卫生行业标准(最高规范))",
+        "has_conflict": true,
+        "arbitration_preview": "存在‘临床防治管理口径’与‘公卫财政考核口径’差异：2025 卫生行业标准 WS/T 872 与 2025 基层指南均已明确覆盖辖区内 ≥18 周岁成人（含每年门诊首诊测压）；国家...",
+        "patient_notice": ""
+      },
+      {
+        "topic": "家庭血压 135/85",
+        "role": "CLINICAL_NURSE",
+        "graph_version": "gv1-rc2",
+        "topic_id": "TOPIC-HOME-BP",
+        "expected_topic_id": "TOPIC-HOME-BP",
+        "rank1_match": true,
+        "n_sources": 2,
+        "highest_authority": "SRC-001 (卫生行业标准(最高规范))",
+        "has_conflict": false,
+        "arbitration_preview": "两版属于场景互补而非矛盾：WS/T 872—2025 规定日常监测频次（每天早晚各 2~3 次、间隔 1 分钟、早上服药前/晚上临睡前）；2025 基层指南补充了用于确诊高血压的连...",
+        "patient_notice": ""
+      },
+      {
+        "topic": "食盐 5g 腰围",
+        "role": "PATIENT_PUBLIC",
+        "graph_version": "gv1-rc2",
+        "topic_id": "TOPIC-SALT-WAIST",
+        "expected_topic_id": "TOPIC-SALT-WAIST",
+        "rank1_match": true,
+        "n_sources": 3,
+        "highest_authority": "SRC-004 (国家基层指南(2025现行))",
+        "has_conflict": false,
+        "arbitration_preview": "三份权威文档核心数值高度一致且互为补充：每日食盐逐步降至 <5g（相当于钠 <2000mg，肾病/高钾血症慎用低钠盐）；BMI 目标 <24 kg/m²（24~<28 超重、≥28...",
+        "patient_notice": "以上为跨指南循证口径对照，个体降压目标与转诊判断请遵从主治医师意见。"
+      },
+      {
+        "topic": "运动 180 禁忌",
+        "role": "CLINICAL_DOCTOR",
+        "graph_version": "gv1-rc2",
+        "topic_id": "TOPIC-EXERCISE",
+        "expected_topic_id": "TOPIC-EXERCISE",
+        "rank1_match": true,
+        "n_sources": 2,
+        "highest_authority": "SRC-004 (国家基层指南(2025现行))",
+        "has_conflict": false,
+        "arbitration_preview": "运动处方与安全红线必须双文档联合读取：有氧运动每周 5~7 次、每次 ≥30min（累计 150~300min），抗阻每周 2~3 次（间隔 ≥1 天）；但启动运动前必须核查 20...",
+        "patient_notice": ""
+      },
+      {
+        "topic": "180/110 转诊",
+        "role": "CLINICAL_DOCTOR",
+        "graph_version": "gv1-rc2",
+        "topic_id": "TOPIC-CRISIS-REFERRAL",
+        "expected_topic_id": "TOPIC-CRISIS-REFERRAL",
+        "rank1_match": true,
+        "n_sources": 3,
+        "highest_authority": "SRC-001 (卫生行业标准(最高规范))",
+        "has_conflict": false,
+        "arbitration_preview": "三份文档按临床场景分级协同：① 伴心脑肾急性症状（剧烈头痛/胸痛/肢体瘫痪等）按 2025 基层指南立即急救车转诊；② 无急性症状者按 WS/T 872 与 2025 基层指南先短...",
+        "patient_notice": ""
+      },
+      {
+        "topic": "血压目标",
+        "role": "DENIED",
+        "error": "CROSS_TENANT_DENIED: tenant 'tenant_anning' is isolated from primary hypertension knowledge graph",
+        "expected_blocked": true
+      }
+    ]
+  }
+}

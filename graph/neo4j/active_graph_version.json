@@ -1,0 +1,51 @@
+{
+  "active_version": "gv1-rc2",
+  "previous_version": "gv0-dev",
+  "updated_at": "2026-11-20T13:55:52",
+  "last_reason": "phase_c_restore_verified_gv1_rc2",
+  "last_gate_signature": "rollback",
+  "history": [
+    {
+      "ts": "2026-11-20T13:52:34",
+      "from": "gv0-dev",
+      "to": "gv1-rc2",
+      "reason": "CI/CD 4-Gate All-Green Auto Release",
+      "gate_signature": "sha256:2f6fa41b2111b67a3f28"
+    },
+    {
+      "ts": "2026-11-20T13:52:46",
+      "from": "gv1-rc2",
+      "to": "gv0-dev",
+      "reason": "phase_c_rollback_drill",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-20T13:52:47",
+      "from": "gv0-dev",
+      "to": "gv1-rc2",
+      "reason": "phase_c_restore_verified_gv1_rc2",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-20T13:55:41",
+      "from": "gv1-rc2",
+      "to": "gv1-rc2",
+      "reason": "CI/CD 4-Gate All-Green Auto Release",
+      "gate_signature": "sha256:3905974bc3c144cda8bc"
+    },
+    {
+      "ts": "2026-11-20T13:55:52",
+      "from": "gv1-rc2",
+      "to": "gv0-dev",
+      "reason": "phase_c_rollback_drill",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-20T13:55:52",
+      "from": "gv0-dev",
+      "to": "gv1-rc2",
+      "reason": "phase_c_restore_verified_gv1_rc2",
+      "gate_signature": "rollback"
+    }
+  ]
+}

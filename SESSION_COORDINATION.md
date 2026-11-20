@@ -11,6 +11,7 @@
 | （另一会话，自称） | zcode-sess-A？ | `experiment_ingest/` 全部 + `docs/experiment/` + 多模态向量链路（近 4h 改动均在此） | 推断，请对方确认/登记 |
 | 2026-11-20 12:36 | agy-sess-A（本会话） | Git 基线初始化（`.gitignore` + `git init`）+ **方案 A 创新方向一**：新建独立模块 `adaptive_scheduler/`（OS 三级存储调度引擎 + 本体槽位缺页中断闸门 + 探索预算熔断 + Adaptive-RAG 标签自动合成与路由 + 冷热晋升回流闭环）与评测 `evaluation/os_crag_benchmark.py` 及设计文档 | **已完成并验收（2026-11-20 13:20）**：5/5 单测通过，全链路三实验退出码 0，10 题均分 1.000，冷→热缺页率 100%→0%，已 git commit |
 | 2026-11-20 13:28 | agy-sess-B（本会话接续） | **方案 B 创新方向三（零信任医疗 FGA + 异构 A2A 双签质控）**：① `mcp_server/fga_policy.py` + 集成至 `mcp_server/server.py`（含 Cypher 谓词下推，不中断宿主机 8300）；② 独立外部 A2A 1.0 循证双签质控服务 `a2a_auditor/` + 双容器 compose（`htn-a2a-auditor:8350` + `htn-mcp-fga:8309` 接入 `nexent_network`，零改动 Nexent compose）；③ TrustAgent 扩展红队与主控 V8 护栏北向端到端补证 `evaluation/zero_trust_a2a_benchmark.py` | **已完成并验收（2026-11-20 13:40）**：3/3 单测过、双容器在线、官方 ExternalA2AAgentProxy 双协议握手通过、红队 28/28、主控 V8 护栏端到端阻断与 `***` 脱敏实锤，已 git commit |
+| 2026-11-20 13:46 | agy-sess-C（本会话接续） | **方案 C 创新方向二（双时序冲突仲裁图谱 + 受控演化 CI/CD 门禁）**：① `graph/neo4j/bitemporal_evolution.py`（绝不动 `gv0-dev`，新建 `gv1-rc2` 修复5文档元数据+注入双时序与6组跨指南真实原文冲突仲裁子图）；② `graph/neo4j/evolution_gate.py`（94条图谱集+30条多跳集+安全红线+双时序完备性+正反双演练自动拦截回滚）；③ `mcp_server/server.py` 新增白名单模板 `T7_compare_guideline_versions` 与动态版本指针，重启 `htn-mcp-fga:8309` 联调验证（零干扰宿主机 8300 与 `gv0-dev`） | **已完成并验收（2026-11-20 13:56）**：4/4 单测过（A+B+C 共 12/12 全过）、`gv0-dev` 568 节点零改动、`gv1-rc2` 4 门禁全绿灯原子发布、`gv1-bad-sim` 负向演练拦截并清理、零重启回滚实通、真 MCP T7 6/6 Top-1 全命中 + FGA 跨租户阻断，已 git commit |
 
 ## 避让清单（本会话主动不碰）
 

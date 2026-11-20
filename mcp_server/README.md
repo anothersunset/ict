@@ -56,3 +56,9 @@
 - 通过 `HTN_MCP_ACL_MODE=fga` 启用四级医疗角色内容级裁剪（`ADMIN_KNOWLEDGE` 全量读写、`CLINICAL_DOCTOR` 全量临床+机构保障只读、`CLINICAL_NURSE` 屏蔽 `OrgRequirement`、`PATIENT_PUBLIC` 硬隔离 `OrgRequirement` 与机构管理词并强制 PII 脱敏+患者安全声明；跨租户与匿名直接拒绝）。
 - 业务入参实时运行 Prompt Injection 身份伪造检测，违规企图写入带 SHA-256 防篡改摘要的 `fga_audit_log.jsonl`。
 - 容器化隔离验证部署：`docker compose -f deployment/docker-compose-mcp-fga.yml up -d`（默认 `:8309`，零干扰宿主机 `:8300`）。
+
+## 2026-11-20 方案 C 升级：双时序冲突仲裁（`T7`）与零重启原子切版
+
+- **新增工具 `compare_guideline_versions`（白名单模板 `T7_compare_guideline_versions`）**：面向血压目标/管理年龄/家庭测压/限盐腰围/运动禁忌/危象转诊 6 大临床主题，返回按权威等级（`authority_rank` 1~4：国标 WS/T 872 > 2025 基层指南 > 2024 综合指南 > 食养指南）与生效期（`valid_from`）排序的多源指南逐字对照、跨指南关系边（`CONFLICTS_WITH / SUPERSEDES / COMPLEMENTS`）及循证仲裁规则，支持查询关键词相关度 Top-1 精准排序与 FGA 角色/租户隔离。
+- **动态版本指针与零重启秒级回滚**：当未显式指定环境变量 `NEO4J_GRAPH_VERSION` 时，服务端按请求动态读取 `graph/neo4j/active_graph_version.json`，配合 `graph/neo4j/evolution_gate.py`（4 道 CI/CD 回归门禁）实现 `gv0-dev ↔ gv1-rc2` 零重启原子切版与一键秒级回滚。
+- **审核拒绝态过滤**：`T1_search_by_topic` / `T1_patient_safe` / `T3_evidence_of_recommendation` 均统一排除 `review_status = 'rejected_v1'` 节点，保证人工审核驳回项在演化新版本中立即生效且不影响基线 `gv0-dev`。

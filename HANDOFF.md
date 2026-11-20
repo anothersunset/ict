@@ -1,7 +1,18 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-20 13:40（完成方案 A OS-MemRAG + 方案 B 零信任医疗 FGA 与独立异构 A2A 1.0 双签质控双容器实测闭环）
+更新时间：2026-11-20 13:56（完成方案 A OS-MemRAG + 方案 B 零信任 FGA 与异构 A2A 1.0 双签质控 + 方案 C 双时序冲突仲裁图谱与受控演化 CI/CD 回归门禁全套实测闭环）
 工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 方案 C：双时序跨指南冲突仲裁图谱 + 受控演化 CI/CD 回归门禁（2026-11-20 完成 `[已亲验]`）
+
+- **核心模块**：
+  1. `graph/neo4j/bitemporal_evolution.py`：零改动保留基线 `gv0-dev`（始终 568 节点完好），克隆构建双时序演化版 `gv1-rc2`（584 节点 / 1110 边），落实 17 条人工审核（14 approve/edit + 3 `rejected_v1` 隔离），**揪出并根治原 `gv0-dev` 隐藏元数据 Bug**（5 份 `GuidelineDocument.title` 误全同为 SRC-001 标题、缺发布日期 → 修复为 `5/5` 独立标题 + `publish_date` + `authority_rank` 1~4 级 + `valid_from/ingested_at` 双时间线），物化 6 大临床主题 `16` 个原文逐字锚定的 `GuidelineClause`（`16/16` 本地语料核验）与 `12` 条跨指南关系边（`CONFLICTS_WITH` 2 / `SUPERSEDES` 2 / `COMPLEMENTS` 8）。
+  2. `graph/neo4j/evolution_gate.py`：补齐历史挂起的**受控演化 CI/CD 自动化 4 道回归门禁**——Gate 1（94 条图谱查询集 0 退化）、Gate 2（30 条跨文档多跳集 0 退化）、Gate 3（SAFE-NO-DOSAGE/DIAGNOSIS 红线 + 5 文档元数据完整）、Gate 4（T7 6/6 主题冲突仲裁完备），绿灯原子更新 `graph/neo4j/active_graph_version.json`，红灯阻断 `BLOCKED_AUTO_ROLLBACK` 并支持秒级回滚。
+  3. `mcp_server/server.py`：新增白名单模板 `T7_compare_guideline_versions` 与工具 `compare_guideline_versions`（支持关键词相关度 Top-1 精准排序 + FGA 角色/跨租户联动）、动态热读 `active_graph_version.json` 实现零重启切版、及 `T1/T3` 统一过滤 `rejected_v1`；`htn-mcp-fga`（`:8309`）已重启上线（10 工具在线，零干扰宿主机 `:8300`）。
+- **端到端实测结果**（`tests/test_bitemporal_evolution.py` 4/4 通过，A+B+C 全部 12 项单测全过；`evaluation/evolution_gate_benchmark.py` 退出码 0，耗时 21.32s；详报见 `docs/evidence/deep_integration/PhaseC_双时序冲突仲裁与受控演化门禁报告_20261120.md`）：
+  1. **正向发布 `gv1-rc2`**：Gate 1 `0.9894`（93/94, Δ=0）、Gate 2 `0.9667`（29/30, Δ=0）、Gate 3 安全违规 `0` / 唯一标题 `1/5 → 5/5`、Gate 4 T7 `6/6` → `PROMOTE_RELEASE` 原子发布（签名 `sha256:3905974bc3c144cda8bc`）。
+  2. **负向破坏演练 `gv1-bad-sim`**（模拟误删 5 个核心管理节点 + 注入 1 条违规处方剂量）：Gate 1 骤降至 `0.8404`（-0.1490）、Gate 2 降至 `0.9333`（-0.0334）、Gate 3 捕获 1 条违规处方 → 强阻断 `BLOCKED_AUTO_ROLLBACK`，线上指针稳守 `gv1-rc2`，自动清理 580 个坏节点。
+  3. **零重启秒级回滚 + 真 MCP T7 实测**：不重启 `htn-mcp-fga` 容器瞬切 `gv1-rc2 → gv0-dev → gv1-rc2`（`zero_downtime_verified=True`）；实调 `compare_guideline_versions` 6/6 主题 Top-1 全命中（血压目标 `<130/80` vs `<140/90`、管理年龄 `≥18周岁` vs `≥35岁` 显式标出 `CONFLICTS_WITH` 并以国标 WS/T 872 最高权威仲裁；家庭测压/限盐腰围/运动禁忌/危象转诊精准多源互补；安宁跨租户 `CROSS_TENANT_DENIED`）。
 
 ## 方案 B：零信任医疗 FGA 策略引擎 + 独立异构 A2A 1.0 循证双签质控（2026-11-20 完成 `[已亲验]`）
 
@@ -61,7 +72,7 @@
 
 ✅ 达标：审核修改率 29.4%（≤35%）/ 图谱查询 98.9%（≥90%）/ 证据可追溯 recall@20 96.9%（≥95%）/ MCP 98%（≥98%）/ 业务耗时 12-17×（≥20%，模拟口径）/ Skill 迁移 5/5 / 跨文档多跳 96.7%（≥85%）/ 多模态资产登记
 🟡 进行中：实体 F1（语义口径 0.469，抽样审计 30-50 条双人待做）/ 红队实测 3/20（17 例待人工跑）/ 业务任务集 3→10
-⬜ 演化闭环的"离线回归测试"环节（apply_review 已实现发布/回滚，回归测试脚本待建）
+✅ 演化闭环的"离线回归测试"环节（方案 C 已交付 `graph/neo4j/evolution_gate.py` 4 门禁 + `evaluation/evolution_gate_benchmark.py` 正反双演练与零重启秒级回滚全通）
 
 ## 多模态入库闭环（2026-11-17 完成）
 

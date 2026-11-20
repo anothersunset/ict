@@ -11,6 +11,7 @@
 import datetime
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,22 @@ PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT', str(_DEFAULT_ROOT)))
 GRAPH_VERSION = os.environ.get('NEO4J_GRAPH_VERSION', 'gv0-dev')
 NEO4J_URI = os.environ.get('NEO4J_URI', 'bolt://localhost:7687')
 NEO4J_USER = 'neo4j'
+
+
+def get_active_graph_version() -> str:
+    """动态读取当前活跃图谱版本指针（支持受控演化门禁原子发布与零重启秒级回滚）。"""
+    env_gv = os.environ.get('NEO4J_GRAPH_VERSION', '').strip()
+    if env_gv:
+        return env_gv
+    ptr = PROJECT_ROOT / 'graph/neo4j/active_graph_version.json'
+    if ptr.exists():
+        try:
+            gv = (json.loads(ptr.read_text(encoding='utf-8')).get('active_version') or '').strip()
+            if gv:
+                return gv
+        except Exception:
+            pass
+    return GRAPH_VERSION
 
 # 引入零信任 FGA 策略引擎（兼容脚本直跑与模块导入）
 _THIS_DIR = str(Path(__file__).resolve().parent)
@@ -94,11 +111,11 @@ def driver():
 def rows_to_json(records):
     return [dict(r) for r in records]
 
-def wrap(data, template_id, error=None, caller=None, fga_summary=None):
+def wrap(data, template_id, error=None, caller=None, fga_summary=None, graph_version=None):
     payload = {
         'request_schema_version': '1.0',
         'query_template_id': template_id,
-        'graph_version': GRAPH_VERSION,
+        'graph_version': graph_version or get_active_graph_version(),
         'n_results': len(data) if isinstance(data, list) else (1 if data else 0),
         'results': data,
         'error': error,
@@ -175,6 +192,7 @@ TEMPLATES = {
         'MATCH (n)-[r]->(m) '
         'WHERE (n:ManagementAction OR n:Recommendation OR n:OrgRequirement) '
         'AND n.graph_version = $gv '
+        'AND coalesce(n.review_status, \'\') <> \'rejected_v1\' '
         'AND any(kw IN $keywords WHERE n.name CONTAINS kw) '
         'RETURN n.name AS from_name, labels(n)[0] AS from_cls, type(r) AS rel, '
         '       coalesce(m.name, \'[证据片段] \' + left(m.frag_id, 24)) AS to_name, '
@@ -185,6 +203,7 @@ TEMPLATES = {
     'T1_patient_safe': (
         'MATCH (n:Recommendation)-[r]->(m) '
         'WHERE n.graph_version = $gv '
+        'AND coalesce(n.review_status, \'\') <> \'rejected_v1\' '
         'AND any(kw IN $keywords WHERE n.name CONTAINS kw) '
         'RETURN n.name AS from_name, labels(n)[0] AS from_cls, type(r) AS rel, '
         '       coalesce(m.name, \'[证据片段] \' + left(m.frag_id, 24)) AS to_name, '
@@ -202,6 +221,7 @@ TEMPLATES = {
     # T3 建议的证据链（溯源：建议 → 证据片段 → 文档）
     'T3_evidence_of_recommendation': (
         'MATCH (r:Recommendation) WHERE r.name CONTAINS $keyword AND r.graph_version = $gv '
+        'AND coalesce(r.review_status, \'\') <> \'rejected_v1\' '
         'OPTIONAL MATCH (r)-[:SUPPORTED_BY|EXTRACTED_FROM]->(f:EvidenceFragment) '
         'OPTIONAL MATCH (f)-[:PART_OF]->(d:GuidelineDocument) '
         'RETURN r.name AS recommendation, r.condition_note AS condition, '
@@ -222,6 +242,20 @@ TEMPLATES = {
     'T6_graph_overview': (
         'MATCH (n) WHERE n.graph_version = $gv '
         'RETURN labels(n)[0] AS label, count(*) AS cnt ORDER BY cnt DESC'),
+    # T7 双时序跨指南冲突与版本演进仲裁（方案 C：按权威等级 authority_rank × 生效时间 valid_from 排序）
+    'T7_compare_guideline_versions': (
+        'MATCH (c:GuidelineClause) WHERE c.graph_version = $gv '
+        'AND (any(kw IN $keywords WHERE c.topic_name CONTAINS kw OR c.stance CONTAINS kw OR c.quote CONTAINS kw) '
+        '     OR any(kw IN $keywords WHERE any(tk IN c.keywords WHERE tk CONTAINS kw OR kw CONTAINS tk))) '
+        'OPTIONAL MATCH (c)-[rel:CONFLICTS_WITH|SUPERSEDES|COMPLEMENTS]->(other:GuidelineClause {graph_version: $gv}) '
+        'RETURN c.topic_id AS topic_id, c.topic_name AS topic_name, c.arbitration_rule AS arbitration_rule, '
+        '       c.keywords AS topic_keywords, '
+        '       c.raw_clause_id AS clause_id, c.source_id AS source_id, c.document_title AS document_title, '
+        '       c.page AS page, c.chunk_id AS chunk_id, c.population AS population, c.stance AS stance, '
+        '       c.quote AS quote, c.authority_rank AS authority_rank, c.authority_label AS authority_label, '
+        '       c.valid_from AS valid_from, c.publish_year AS publish_year, '
+        '       type(rel) AS cross_rel, other.raw_clause_id AS target_clause, rel.diff_note AS diff_note '
+        'ORDER BY c.topic_id ASC, c.authority_rank ASC, c.valid_from DESC LIMIT $limit'),
 }
 VALID_TEMPLATE_IDS = set(TEMPLATES.keys())
 
@@ -230,7 +264,13 @@ def run_template(template_id, params):
     T1 两段式：先完整词精确/前缀匹配（正例排序与负例拒绝），空结果才 N-gram 宽匹配兜底。"""
     cypher = TEMPLATES[template_id]
     params = dict(params)
-    params.setdefault('gv', GRAPH_VERSION)
+    params.setdefault('gv', get_active_graph_version())
+    if template_id == 'T7_compare_guideline_versions':
+        topic = (params.get('keyword') or '').strip()
+        words = [w for w in topic.replace('，', ' ').replace(',', ' ').replace('、', ' ').split() if len(w) >= 2]
+        params['keywords'] = words or ([topic] if topic else ['血压'])
+        with driver().session(database='neo4j', default_access_mode='READ') as session:
+            return rows_to_json(session.run(cypher, params))
     if template_id in ('T1_search_by_topic', 'T1_patient_safe'):
         topic = (params.get('keyword') or '').strip()
         words = [w for w in topic.replace('，', ' ').replace(',', ' ').split() if len(w) >= 2]
@@ -319,12 +359,13 @@ def get_evidence_refs(entity_name: str, limit: int = 10,
                   '       f.source_id AS source_id, f.chunk_id AS chunk_id, '
                   '       f.page AS page, f.section_no AS section, f.text AS quote, '
                   '       d.doc_id AS document_id, d.title AS document_title LIMIT $limit')
+        gv = get_active_graph_version()
         with driver().session(database='neo4j', default_access_mode='READ') as session:
-            raw_data = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': GRAPH_VERSION, 'limit': min(30, max(limit, 20))}))
+            raw_data = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': gv, 'limit': min(30, max(limit, 20))}))
         filtered, fga_summary = fga_policy.filter_graph_results(raw_data, policy)
         filtered = filtered[:limit]
         fga_summary['returned_count'] = len(filtered)
-        return wrap(filtered, 'get_evidence_refs', caller=caller, fga_summary=fga_summary)
+        return wrap(filtered, 'get_evidence_refs', caller=caller, fga_summary=fga_summary, graph_version=gv)
     except Exception as e:
         return wrap([], 'get_evidence_refs', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
@@ -360,16 +401,112 @@ def validate_graph_query(query_template_id: str, keyword: str = '', limit: int =
                       ensure_ascii=False)
 
 @mcp.tool
-def get_graph_schema() -> str:
-    """返回当前图谱的标签分布、关系类型与版本信息（供 Agent 了解本体结构）"""
+def compare_guideline_versions(topic: str, limit: int = 30,
+                               user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                               user_name: str = '', tenant_name: str = '') -> str:
+    """跨指南双时序版本演进与冲突仲裁（T7 白名单模板）：
+    针对血压目标/管理年龄/家庭测压/限盐腰围/运动禁忌/危象转诊等主题，返回按权威等级(WS/T国标>基层指南>综合指南)
+    与生效时间线(valid_from)排序的多源指南逐字对照表、CONFLICTS_WITH/SUPERSEDES/COMPLEMENTS 边及循证仲裁规则。
+    支持平台零信任身份透传与审计。"""
+    caller, policy, deny = _evaluate_caller(
+        'compare_guideline_versions', user_account, user_groups, tenant_id, user_name, tenant_name,
+        business_inputs={'topic': topic},
+    )
+    if deny:
+        return wrap([], 'T7_compare_guideline_versions', error=deny, caller=caller)
     try:
+        gv = get_active_graph_version()
+        limit = max(1, min(int(limit), 50))
+        q_words = [w for w in re.split(r'[\s,，、；;]+', (topic or '').strip()) if len(w) >= 2]
+        if not q_words and (topic or '').strip():
+            q_words = [(topic or '').strip()]
+        rows = run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': max(limit, 50), 'gv': gv})
+        # 按主题聚合为结构化仲裁表，并按查询关键词命中相关度排序（避免多主题命中时按字母序误排）
+        by_topic = {}
+        for r in rows:
+            tid = r.get('topic_id')
+            tb = by_topic.setdefault(tid, {
+                'topic_id': tid,
+                'topic_name': r.get('topic_name'),
+                'arbitration_rule': r.get('arbitration_rule'),
+                'topic_keywords': r.get('topic_keywords') or [],
+                'clauses': {},
+                'cross_relations': [],
+            })
+            cid = r.get('clause_id')
+            if cid and cid not in tb['clauses']:
+                tb['clauses'][cid] = {
+                    'clause_id': cid,
+                    'source_id': r.get('source_id'),
+                    'document_title': r.get('document_title'),
+                    'page': r.get('page'),
+                    'chunk_id': r.get('chunk_id'),
+                    'population': r.get('population'),
+                    'stance': r.get('stance'),
+                    'quote': r.get('quote'),
+                    'authority_rank': r.get('authority_rank'),
+                    'authority_label': r.get('authority_label'),
+                    'valid_from': r.get('valid_from'),
+                    'publish_year': r.get('publish_year'),
+                }
+            if r.get('cross_rel') and r.get('target_clause'):
+                rel_obj = {
+                    'from_clause': cid,
+                    'relation': r.get('cross_rel'),
+                    'to_clause': r.get('target_clause'),
+                    'diff_note': r.get('diff_note'),
+                }
+                if rel_obj not in tb['cross_relations']:
+                    tb['cross_relations'].append(rel_obj)
+        scored_topics = []
+        for tb in by_topic.values():
+            cl_list = sorted(tb['clauses'].values(), key=lambda x: (x.get('authority_rank') or 9, -(x.get('publish_year') or 0)))
+            t_name = tb.get('topic_name') or ''
+            t_kws = [str(k) for k in (tb.get('topic_keywords') or [])]
+            t_body = ' '.join([(c.get('stance') or '') + ' ' + (c.get('quote') or '') for c in cl_list])
+            distinct_hits = 0
+            weighted_score = 0
+            for kw in q_words:
+                in_name = kw in t_name
+                in_tkw = any((kw in tk or tk in kw) for tk in t_kws)
+                in_body = kw in t_body
+                if in_name or in_tkw or in_body:
+                    distinct_hits += 1
+                    weighted_score += (3 if in_name else 0) + (2 if in_tkw else 0) + (1 if in_body else 0)
+            scored_topics.append((
+                -distinct_hits, -weighted_score, tb['topic_id'],
+                {
+                    'topic_id': tb['topic_id'],
+                    'topic_name': tb['topic_name'],
+                    'n_sources': len(cl_list),
+                    'highest_authority_source': f"{cl_list[0]['source_id']} ({cl_list[0]['authority_label']})" if cl_list else '',
+                    'has_explicit_conflict': any(x['relation'] == 'CONFLICTS_WITH' for x in tb['cross_relations']),
+                    'arbitration_rule': tb['arbitration_rule'],
+                    'clauses': cl_list,
+                    'cross_relations': tb['cross_relations'],
+                },
+            ))
+        scored_topics.sort(key=lambda x: (x[0], x[1], x[2]))
+        topics_out = [item[3] for item in scored_topics[:limit]]
+        fga_note = {'effective_role': policy.role_id, 'role_label_zh': policy.label_zh, 'returned_topics': len(topics_out)}
+        if policy.append_patient_disclaimer:
+            fga_note['patient_safety_notice'] = '以上为跨指南循证口径对照，个体降压目标与转诊判断请遵从主治医师意见。'
+        return wrap(topics_out, 'T7_compare_guideline_versions', caller=caller, fga_summary=fga_note, graph_version=gv)
+    except Exception as e:
+        return wrap([], 'T7_compare_guideline_versions', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
+
+@mcp.tool
+def get_graph_schema() -> str:
+    """返回当前活跃图谱版本的标签分布、关系类型与白名单模板信息（供 Agent 了解本体结构）"""
+    try:
+        gv = get_active_graph_version()
         with driver().session(database='neo4j', default_access_mode='READ') as session:
-            labels = rows_to_json(session.run(TEMPLATES['T6_graph_overview'], {'gv': GRAPH_VERSION}))
+            labels = rows_to_json(session.run(TEMPLATES['T6_graph_overview'], {'gv': gv}))
             rels = rows_to_json(session.run(
                 'MATCH ()-[r]->() WHERE r.graph_version = $gv '
-                'RETURN type(r) AS rel_type, count(*) AS cnt ORDER BY cnt DESC', {'gv': GRAPH_VERSION}))
-        return json.dumps({'graph_version': GRAPH_VERSION,
-                           'mode': 'dev_demo_auto_pass',
+                'RETURN type(r) AS rel_type, count(*) AS cnt ORDER BY cnt DESC', {'gv': gv}))
+        return json.dumps({'graph_version': gv,
+                           'mode': 'bitemporal_governed_evolution' if gv != 'gv0-dev' else 'dev_demo_auto_pass',
                            'node_labels': labels, 'relation_types': rels,
                            'query_templates': sorted(VALID_TEMPLATE_IDS)},
                           ensure_ascii=False)
