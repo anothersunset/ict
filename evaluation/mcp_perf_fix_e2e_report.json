@@ -1,0 +1,81 @@
+{
+ "script": "evaluation/mcp_perf_fix_e2e.py",
+ "run_at": "2026-11-21 17:18:13",
+ "env": {
+  "neo4j_uri": "bolt://htn-neo4j:7687",
+  "graph_version": "gv1-rc2",
+  "acl_mode": "open"
+ },
+ "cases_total": 13,
+ "passed": 13,
+ "failed": 0,
+ "cases": [
+  {
+   "name": "T2 精确名 高血压 有结果（旧行为回归）",
+   "passed": true,
+   "detail": "n=10 err=None"
+  },
+  {
+   "name": "T2 含条件名短词 血压 危象 有结果（原版必空）",
+   "passed": true,
+   "detail": "n=10"
+  },
+  {
+   "name": "T2 主题词传参不崩、可读零结果",
+   "passed": true,
+   "detail": "err=None"
+  },
+  {
+   "name": "caller_identity 瘦身只剩 effective_role/security_alerts 两键",
+   "passed": true,
+   "detail": "keys=['effective_role', 'security_alerts']"
+  },
+  {
+   "name": "T1 默认无 EvidenceFragment 占位行",
+   "passed": true,
+   "detail": "n=20"
+  },
+  {
+   "name": "include_frag_edges=True 正常返回且不少于默认",
+   "passed": true,
+   "detail": "n=31"
+  },
+  {
+   "name": "复合包 graph_relations 命中",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "复合包 condition_multihop 命中",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "复合包 version_conflicts 命中",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "复合包耗时 <2s（多轮 ReAct 压缩为一轮）",
+   "passed": true,
+   "detail": "0.04s"
+  },
+  {
+   "name": "复合包 ≤4800 字符硬预算",
+   "passed": true,
+   "detail": "chars=4617"
+  },
+  {
+   "name": "复合包 ES 原文摘录通道命中",
+   "passed": true,
+   "detail": "kb=4"
+  },
+  {
+   "name": "compare_guideline_versions 回归通过",
+   "passed": true,
+   "detail": "n=6"
+  }
+ ],
+ "elapsed_s": 0.372,
+ "note": "①~④ 对应会话68慢查询四项修复；HTTP 真容器 E2E（8300/8309 双身份）由 e2e 阶段另行验证，本报告为镜像内直连用例。"
+}

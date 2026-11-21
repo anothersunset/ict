@@ -1,0 +1,18 @@
+query_template_id:
+  type: string
+  required: false
+  default: T1_search_by_topic
+  description: Whitelisted Cypher template ID (T1..T5)
+  description_zh: 白名单图谱查询模板（T1主题/T2多跳/T3证据/T4指标/T5人群）
+limit:
+  type: number
+  required: false
+  default: 20
+  description: Max returned graph edges (1-50)
+  description_zh: 最大返回关系数（上限 50）
+role:
+  type: string
+  required: false
+  default: doctor
+  description: Caller role context for FGA policy
+  description_zh: FGA 零信任视角（doctor/nurse/patient）

@@ -1,0 +1,12 @@
+queue_path:
+  type: string
+  required: false
+  default: workflows/feedback_queue.jsonl
+  description: Governed evolution feedback queue file path
+  description_zh: 受控演化反馈队列路径
+auto_apply:
+  type: boolean
+  required: false
+  default: false
+  description: Never auto-apply without human gate (must stay false in regulated domains)
+  description_zh: 是否跳过人审自动生效（高合规行业强制 false）

@@ -1,0 +1,12 @@
+role:
+  type: string
+  required: false
+  default: doctor
+  description: Delegated caller role context
+  description_zh: 委派身份角色（透传至 metadata.user_context）
+block_on_violation:
+  type: boolean
+  required: false
+  default: true
+  description: Block draft delivery when auditor verdict is BLOCKED
+  description_zh: 双签判定 BLOCKED 时是否强阻断发送

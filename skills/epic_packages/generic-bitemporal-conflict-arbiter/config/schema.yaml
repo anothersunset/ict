@@ -1,0 +1,12 @@
+domain_profile:
+  type: string
+  required: true
+  default: medical
+  description: Domain profile key providing authority_levels
+  description_zh: 提供权威层级配置的领域名
+topic:
+  type: string
+  required: true
+  default: 血压目标 130/80 140/90
+  description: Conflict topic keywords
+  description_zh: 待仲裁的主题关键词

@@ -1,0 +1,18 @@
+days:
+  type: number
+  required: false
+  default: 7
+  description: Number of plan days (default 7)
+  description_zh: 计划天数（默认 7 天）
+role:
+  type: string
+  required: false
+  default: patient
+  description: 'Recipient view: patient or doctor'
+  description_zh: 计划阅读视角（patient/doctor）
+require_a2a_signoff:
+  type: boolean
+  required: false
+  default: true
+  description: Enable standalone A2A 1.0 clinical safety sign-off
+  description_zh: 是否启用独立 A2A 1.0 循证安全双签（强烈建议开启）

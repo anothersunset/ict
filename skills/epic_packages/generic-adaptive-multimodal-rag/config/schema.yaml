@@ -1,0 +1,12 @@
+max_l3_pages:
+  type: number
+  required: false
+  default: 2
+  description: Hard exploration budget for L3 VLM page reads
+  description_zh: L3 视觉细读硬预算上限（默认 2 页）
+enable_promotion:
+  type: boolean
+  required: false
+  default: true
+  description: Enable Promote-on-Read hot pool caching
+  description_zh: 是否开启读后晋升至 L2 热池（自进化加速）

@@ -1,0 +1,12 @@
+domain_profile:
+  type: string
+  required: true
+  default: medical
+  description: Domain profile key
+  description_zh: 领域配置名（medical/gov_affairs/finance_compliance/manufacturing_sop）
+role:
+  type: string
+  required: false
+  default: patient
+  description: User audience role key
+  description_zh: 受众角色键（如 patient/doctor 或 citizen/clerk）

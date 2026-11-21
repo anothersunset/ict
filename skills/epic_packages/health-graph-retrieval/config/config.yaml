@@ -1,0 +1,3 @@
+query_template_id: T1_search_by_topic
+limit: 20
+role: doctor

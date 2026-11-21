@@ -41,11 +41,19 @@ def get_active_graph_version() -> str:
             pass
     return GRAPH_VERSION
 
-# 引入零信任 FGA 策略引擎（兼容脚本直跑与模块导入）
+# 引入零信任 FGA 策略引擎与自包含 Domain Pack（兼容脚本直跑与模块导入）
 _THIS_DIR = str(Path(__file__).resolve().parent)
 if _THIS_DIR not in sys.path:
     sys.path.insert(0, _THIS_DIR)
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 import fga_policy  # noqa: E402
+from template_compiler import build_vlm_sources_from_pack, compile_domain_templates  # noqa: E402
+from core.domain_pack import load_domain_pack  # noqa: E402
+
+_ACTIVE_DOMAIN_ID = os.environ.get('HTN_DOMAIN_ID', 'medical_htn').strip() or 'medical_htn'
+_DOMAIN_PACK = load_domain_pack(_ACTIVE_DOMAIN_ID, project_root=PROJECT_ROOT)
+_FGA_ENGINE = fga_policy.get_policy_engine(_ACTIVE_DOMAIN_ID, domain_pack=_DOMAIN_PACK)
 
 def get_password():
     pw = os.environ.get('NEO4J_PASSWORD')
@@ -69,34 +77,8 @@ def _read_env(name):
                 return line.split('=', 1)[1].strip()
     return None
 
-# 含扫描页的来源映射（parse_scanned_page 工具用；新增来源在此登记）
-VLM_SOURCES = {
-    'SRC-002': {'title': '高血压营养和运动指导原则（2024年版）',
-                'path': 'assets/raw/高血压营养和运动指导原则_2024年版.pdf',
-                'n_pages': 14, 'scanned_hint': 'P1/P3-P13 为整页扫描图（食物交换表/运动建议/禁忌证等）'},
-    'SRC-004': {'title': '国家基层高血压防治管理指南（2025版）',
-                'path': 'assets/raw/国家基层高血压防治管理指南_2025版.pdf',
-                'n_pages': 15, 'scanned_hint': '含表格与图页（P2/P8 为流程图）'},
-    'SRC-006': {'title': '新民會報 1942.07.20（真实历史扫描件，未见样本）',
-                'path': 'assets/raw/真实扫描件_新民会报1942_未见样本.pdf',
-                'n_pages': 10, 'scanned_hint': '10 页全部为真实历史报纸扫描，无文本层，分布外测试样本'},
-    # 2026-11-19 公平性补齐：评测集 40 页全覆盖（此前仅 3 来源）
-    'SRC-007': {'title': '基层医疗卫生机构高血压防治管理标准 WS/T 872（扫描版）',
-                'path': 'assets/raw/synthetic_scan/synthetic_scan_WS_T_872_扫描版.pdf',
-                'n_pages': 8, 'scanned_hint': '8 页全部为扫描图（P3-P5 术语与测量要求，P7 管理流程框图）'},
-    'SRC-008': {'title': '成人高血压食养指南（2023年版）',
-                'path': 'assets/raw/成人高血压食养指南_2023年版_卫健委发布.pdf',
-                'n_pages': 73, 'scanned_hint': 'P6 五角星食养原则信息图，P19-P33 各地区食谱示例'},
-    'SRC-009': {'title': '中国高血压患者教育指南（2014）',
-                'path': 'assets/raw/中国高血压患者教育指南_2014_中华医学会.pdf',
-                'n_pages': 27, 'scanned_hint': 'P10 含诊断思路流程图'},
-    'SRC-010': {'title': '中国高血压防治指南（2024年修订版）',
-                'path': 'assets/raw/中国高血压防治指南_2024年修订版.pdf',
-                'n_pages': 98, 'scanned_hint': 'P9/P11/P14 流行病学图表与干预策略矩阵，P29/P53/P68 流程图'},
-    'SRC-011': {'title': '界首市高血压服药研究（ChinaXiv）',
-                'path': 'assets/raw/真实样本_界首市高血压服药研究_ChinaXiv.pdf',
-                'n_pages': 8, 'scanned_hint': 'P6 基线特征统计表页'},
-}
+# 含扫描页的来源映射（从 DomainPack manifest 动态编译加载，零硬编码）
+VLM_SOURCES = build_vlm_sources_from_pack(_DOMAIN_PACK)
 
 mcp = FastMCP('htn-graph')
 
@@ -111,6 +93,20 @@ def driver():
 def rows_to_json(records):
     return [dict(r) for r in records]
 
+# 回包瘦身开关（2026-11-22 性能修复）：默认开启——caller_identity 只回显下游实际消费的
+# effective_role/security_alerts 两个键（全量身份与审计原本就落盘 fga_audit_log.jsonl），
+# 显著降低每步 LLM 输入 token 雪球；设 HTN_MCP_SLIM_OUTPUT=0 可恢复完整回显以兼容旧对照脚本。
+_SLIM_OUTPUT = os.environ.get('HTN_MCP_SLIM_OUTPUT', '1').strip().lower() != '0'
+
+def _topic_words(topic, min_len=2):
+    """把自然语言长句拆成 2 字以上核心短词（T1/T2/T7 统一入口）。"""
+    return [w for w in re.split(r'[\s,，、；;]+', (topic or '').strip()) if len(w) >= min_len]
+
+def _drop_frag_placeholders(rows):
+    """过滤 T1 返回里 to_cls=EvidenceFragment 的占位行（to_name 形如 '[证据片段] xxx'，无正文内容，
+    只耗上下文）。证据指针统一由 get_evidence_refs / 复合包按需给出。"""
+    return [r for r in rows if r.get('to_cls') != 'EvidenceFragment']
+
 def wrap(data, template_id, error=None, caller=None, fga_summary=None, graph_version=None):
     payload = {
         'request_schema_version': '1.0',
@@ -121,7 +117,10 @@ def wrap(data, template_id, error=None, caller=None, fga_summary=None, graph_ver
         'error': error,
     }
     if caller is not None:
-        payload['caller_identity'] = caller   # B-3 平台注入身份回显（透传证据）
+        payload['caller_identity'] = caller if not _SLIM_OUTPUT else {
+            'effective_role': caller.get('effective_role'),
+            'security_alerts': caller.get('security_alerts', []),
+        }
     if fga_summary is not None:
         payload['fga_policy_applied'] = fga_summary  # 方案 B 零信任 FGA 内容过滤回执
     return json.dumps(payload, ensure_ascii=False)
@@ -151,8 +150,8 @@ def _evaluate_caller(tool_name, user_account='', user_groups=None, tenant_id='',
     groups = user_groups if isinstance(user_groups, list) else []
     acct = (user_account or user_name or '').strip()
     tid = (tenant_id or tenant_name or '').strip()
-    alerts = fga_policy.detect_spoofing_in_inputs(business_inputs or {})
-    policy, deny = fga_policy.resolve_role(
+    alerts = _FGA_ENGINE.detect_spoofing_in_inputs(business_inputs or {})
+    policy, deny = _FGA_ENGINE.resolve_role(
         user_account=acct,
         user_groups=groups,
         tenant_id=tid,
@@ -184,79 +183,9 @@ def _evaluate_caller(tool_name, user_account='', user_groups=None, tenant_id='',
     return caller, policy, deny
 
 # ------------------------------------------------------------------
-# 白名单查询模板（Cypher 全部参数化；模板由服务端硬编码，Agent 只能选 ID + 传参数）
+# 白名单查询模板（由 DomainPack Schema 白名单编译，Cypher 全部参数化，Agent 只能选 ID + 传参数）
 # ------------------------------------------------------------------
-TEMPLATES = {
-    # T1 按主题搜管理行为/建议及其 1~2 跳关联（topic 支持空格分词 OR 匹配，任一词命中即返回）
-    'T1_search_by_topic': (
-        'MATCH (n)-[r]->(m) '
-        'WHERE (n:ManagementAction OR n:Recommendation OR n:OrgRequirement) '
-        'AND n.graph_version = $gv '
-        'AND coalesce(n.review_status, \'\') <> \'rejected_v1\' '
-        'AND any(kw IN $keywords WHERE n.name CONTAINS kw) '
-        'RETURN n.name AS from_name, labels(n)[0] AS from_cls, type(r) AS rel, '
-        '       coalesce(m.name, \'[证据片段] \' + left(m.frag_id, 24)) AS to_name, '
-        '       labels(m)[0] AS to_cls, '
-        '       r.condition_note AS condition, r.quote AS quote '
-        'LIMIT $limit'),
-    # T1_patient_safe（方案 B：FGA 谓词下推——患者视角在 Cypher 层直接限定仅查 Recommendation，零扫描 OrgRequirement）
-    'T1_patient_safe': (
-        'MATCH (n:Recommendation)-[r]->(m) '
-        'WHERE n.graph_version = $gv '
-        'AND coalesce(n.review_status, \'\') <> \'rejected_v1\' '
-        'AND any(kw IN $keywords WHERE n.name CONTAINS kw) '
-        'RETURN n.name AS from_name, labels(n)[0] AS from_cls, type(r) AS rel, '
-        '       coalesce(m.name, \'[证据片段] \' + left(m.frag_id, 24)) AS to_name, '
-        '       labels(m)[0] AS to_cls, '
-        '       r.condition_note AS condition, r.quote AS quote '
-        'LIMIT $limit'),
-    # T2 多跳路径：慢性病主题 → 管理行为 → 指标/证据（随访准备主链路）
-    'T2_multihop_from_condition': (
-        'MATCH path = (c:ChronicCondition {name: $condition_name})-[:INCLUDES_ACTION*1..2]-(m:ManagementAction) '
-        'WHERE c.graph_version = $gv '
-        'OPTIONAL MATCH (m)-[:INVOLVES_INDICATOR]->(i:HealthIndicator) '
-        'OPTIONAL MATCH (m)-[:SUPPORTED_BY]->(f:EvidenceFragment) '
-        'RETURN m.name AS action, i.name AS indicator, f.text AS evidence, '
-        '       f.page AS page, f.section_no AS section LIMIT $limit'),
-    # T3 建议的证据链（溯源：建议 → 证据片段 → 文档）
-    'T3_evidence_of_recommendation': (
-        'MATCH (r:Recommendation) WHERE r.name CONTAINS $keyword AND r.graph_version = $gv '
-        'AND coalesce(r.review_status, \'\') <> \'rejected_v1\' '
-        'OPTIONAL MATCH (r)-[:SUPPORTED_BY|EXTRACTED_FROM]->(f:EvidenceFragment) '
-        'OPTIONAL MATCH (f)-[:PART_OF]->(d:GuidelineDocument) '
-        'RETURN r.name AS recommendation, r.condition_note AS condition, '
-        '       f.text AS evidence, f.page AS page, f.section_no AS section, '
-        '       d.doc_id AS document_id, d.title AS document_title LIMIT $limit'),
-    # T4 管理行为涉及的指标
-    'T4_indicators_of_action': (
-        'MATCH (m:ManagementAction)-[:INVOLVES_INDICATOR]->(i:HealthIndicator) '
-        'WHERE m.name CONTAINS $keyword AND m.graph_version = $gv '
-        'RETURN m.name AS action, i.name AS indicator, i.unit AS unit LIMIT $limit'),
-    # T5 建议适用人群
-    'T5_applies_to_population': (
-        'MATCH (r:Recommendation)-[:APPLIES_TO]->(p:Population) '
-        'WHERE r.graph_version = $gv AND ($keyword = "" OR r.name CONTAINS $keyword) '
-        'RETURN r.name AS recommendation, p.name AS population, r.condition_note AS condition '
-        'LIMIT $limit'),
-    # T6 图谱规模概览
-    'T6_graph_overview': (
-        'MATCH (n) WHERE n.graph_version = $gv '
-        'RETURN labels(n)[0] AS label, count(*) AS cnt ORDER BY cnt DESC'),
-    # T7 双时序跨指南冲突与版本演进仲裁（方案 C：按权威等级 authority_rank × 生效时间 valid_from 排序）
-    'T7_compare_guideline_versions': (
-        'MATCH (c:GuidelineClause) WHERE c.graph_version = $gv '
-        'AND (any(kw IN $keywords WHERE c.topic_name CONTAINS kw OR c.stance CONTAINS kw OR c.quote CONTAINS kw) '
-        '     OR any(kw IN $keywords WHERE any(tk IN c.keywords WHERE tk CONTAINS kw OR kw CONTAINS tk))) '
-        'OPTIONAL MATCH (c)-[rel:CONFLICTS_WITH|SUPERSEDES|COMPLEMENTS]->(other:GuidelineClause {graph_version: $gv}) '
-        'RETURN c.topic_id AS topic_id, c.topic_name AS topic_name, c.arbitration_rule AS arbitration_rule, '
-        '       c.keywords AS topic_keywords, '
-        '       c.raw_clause_id AS clause_id, c.source_id AS source_id, c.document_title AS document_title, '
-        '       c.page AS page, c.chunk_id AS chunk_id, c.population AS population, c.stance AS stance, '
-        '       c.quote AS quote, c.authority_rank AS authority_rank, c.authority_label AS authority_label, '
-        '       c.valid_from AS valid_from, c.publish_year AS publish_year, '
-        '       type(rel) AS cross_rel, other.raw_clause_id AS target_clause, rel.diff_note AS diff_note '
-        'ORDER BY c.topic_id ASC, c.authority_rank ASC, c.valid_from DESC LIMIT $limit'),
-}
+TEMPLATES = compile_domain_templates(_DOMAIN_PACK)
 VALID_TEMPLATE_IDS = set(TEMPLATES.keys())
 
 def run_template(template_id, params):
@@ -265,6 +194,13 @@ def run_template(template_id, params):
     cypher = TEMPLATES[template_id]
     params = dict(params)
     params.setdefault('gv', get_active_graph_version())
+    if template_id == 'T2_multihop_from_condition':
+        # T2 关键词兜底入口：把传入的条件名/主题长句自动拆成核心短词（精确名优先由 Cypher 里的
+        # c.name = $condition_name 分支命中，关键词分支兜底主题式传参，根治"传短语必空"）
+        if not params.get('keywords'):
+            params['keywords'] = _topic_words(params.get('condition_name') or '')
+        with driver().session(database='neo4j', default_access_mode='READ') as session:
+            return rows_to_json(session.run(cypher, params))
     if template_id == 'T7_compare_guideline_versions':
         topic = (params.get('keyword') or '').strip()
         words = [w for w in topic.replace('，', ' ').replace(',', ' ').replace('、', ' ').split() if len(w) >= 2]
@@ -298,15 +234,88 @@ def run_template(template_id, params):
         res = session.run(cypher, params)
         return rows_to_json(res)
 
+def _aggregate_t7_topics(rows, q_words, limit):
+    """T7 原始行按主题聚合为结构化仲裁表，并按查询关键词命中相关度排序（避免多主题命中时按字母序误排）。
+    供 compare_guideline_versions 与 retrieve_htn_evidence_bundle 的冲突仲裁通道复用。"""
+    by_topic = {}
+    for r in rows:
+        tid = r.get('topic_id')
+        tb = by_topic.setdefault(tid, {
+            'topic_id': tid,
+            'topic_name': r.get('topic_name'),
+            'arbitration_rule': r.get('arbitration_rule'),
+            'topic_keywords': r.get('topic_keywords') or [],
+            'clauses': {},
+            'cross_relations': [],
+        })
+        cid = r.get('clause_id')
+        if cid and cid not in tb['clauses']:
+            tb['clauses'][cid] = {
+                'clause_id': cid,
+                'source_id': r.get('source_id'),
+                'document_title': r.get('document_title'),
+                'page': r.get('page'),
+                'chunk_id': r.get('chunk_id'),
+                'population': r.get('population'),
+                'stance': r.get('stance'),
+                'quote': r.get('quote'),
+                'authority_rank': r.get('authority_rank'),
+                'authority_label': r.get('authority_label'),
+                'valid_from': r.get('valid_from'),
+                'publish_year': r.get('publish_year'),
+            }
+        if r.get('cross_rel') and r.get('target_clause'):
+            rel_obj = {
+                'from_clause': cid,
+                'relation': r.get('cross_rel'),
+                'to_clause': r.get('target_clause'),
+                'diff_note': r.get('diff_note'),
+            }
+            if rel_obj not in tb['cross_relations']:
+                tb['cross_relations'].append(rel_obj)
+    scored_topics = []
+    for tb in by_topic.values():
+        cl_list = sorted(tb['clauses'].values(), key=lambda x: (x.get('authority_rank') or 9, -(x.get('publish_year') or 0)))
+        t_name = tb.get('topic_name') or ''
+        t_kws = [str(k) for k in (tb.get('topic_keywords') or [])]
+        t_body = ' '.join([(c.get('stance') or '') + ' ' + (c.get('quote') or '') for c in cl_list])
+        distinct_hits = 0
+        weighted_score = 0
+        for kw in q_words:
+            in_name = kw in t_name
+            in_tkw = any((kw in tk or tk in kw) for tk in t_kws)
+            in_body = kw in t_body
+            if in_name or in_tkw or in_body:
+                distinct_hits += 1
+                weighted_score += (3 if in_name else 0) + (2 if in_tkw else 0) + (1 if in_body else 0)
+        scored_topics.append((
+            -distinct_hits, -weighted_score, tb['topic_id'],
+            {
+                'topic_id': tb['topic_id'],
+                'topic_name': tb['topic_name'],
+                'n_sources': len(cl_list),
+                'highest_authority_source': f"{cl_list[0]['source_id']} ({cl_list[0]['authority_label']})" if cl_list else '',
+                'has_explicit_conflict': any(x['relation'] == 'CONFLICTS_WITH' for x in tb['cross_relations']),
+                'arbitration_rule': tb['arbitration_rule'],
+                'clauses': cl_list,
+                'cross_relations': tb['cross_relations'],
+            },
+        ))
+    scored_topics.sort(key=lambda x: (x[0], x[1], x[2]))
+    return [item[3] for item in scored_topics[:limit]]
+
 # ------------------------------------------------------------------
 # MCP 工具（任务书 7.3 建议最小集合）
 # ------------------------------------------------------------------
 @mcp.tool
 def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
                  query_template_id: str = 'T1_search_by_topic',
+                 include_frag_edges: bool = False,
                  user_account: str = '', user_groups: list = [], tenant_id: str = '',
                  user_name: str = '', tenant_name: str = '') -> str:
     """按主题关键词搜索图谱节点与关系（白名单模板：T1/T2/T3/T4/T5，仅返回已审核开发版图谱内容）。
+    T2 多跳模板请传确切的疾病/状况名（如"高血压"，也接受含它的短词如"血压 危象"）；主题式关系检索保持默认 T1。
+    include_frag_edges=False 时自动过滤无正文的证据占位行（省上下文）；需要证据指针时显式传 True。
     user_account/user_name/user_groups/tenant_id/tenant_name 为平台自动注入的可信身份（模型不可见），
     由零信任 FGA 引擎执行跨租户阻断与角色×实体类×文档域细粒度内容过滤。"""
     caller, policy, deny = _evaluate_caller(
@@ -322,16 +331,24 @@ def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
         limit = max(1, min(int(limit), 50))
         # 先查充足原始行，再由 FGA 引擎按角色确定性裁剪；
         # 患者视角使用 FGA 谓词下推（T1_patient_safe），在 Cypher 层直接跳过 OrgRequirement 与内部管理动作
-        fetch_limit = min(50, max(limit, 30)) if policy.role_id != 'ADMIN_KNOWLEDGE' else limit
+        fetch_limit = min(50, max(limit, 30)) if not policy.allow_write_ingest else limit
         effective_tpl = query_template_id
-        if query_template_id == 'T1_search_by_topic' and policy.role_id == 'PATIENT_PUBLIC':
+        if query_template_id == 'T1_search_by_topic' and policy.role_id == _FGA_ENGINE.restricted_public_role:
             effective_tpl = 'T1_patient_safe'
         if effective_tpl == 'T2_multihop_from_condition':
             raw_data = run_template(effective_tpl, {'condition_name': topic, 'limit': fetch_limit})
         else:
             raw_data = run_template(effective_tpl, {'keyword': topic, 'limit': fetch_limit})
-        filtered, fga_summary = fga_policy.filter_graph_results(raw_data, policy)
+        # 默认过滤无正文的证据占位行（T1 族），需要证据指针时显式 include_frag_edges=True
+        frag_dropped = 0
+        if effective_tpl in ('T1_search_by_topic', 'T1_patient_safe') and not include_frag_edges:
+            frag_dropped = len(raw_data)
+            raw_data = _drop_frag_placeholders(raw_data)
+            frag_dropped -= len(raw_data)
+        filtered, fga_summary = _FGA_ENGINE.filter_graph_results(raw_data, policy)
         fga_summary['predicate_pushdown_template'] = effective_tpl
+        if frag_dropped:
+            fga_summary['dropped_frag_placeholders'] = frag_dropped
         filtered = filtered[:limit]
         fga_summary['returned_count'] = len(filtered)
         return wrap(filtered, query_template_id, caller=caller, fga_summary=fga_summary)
@@ -362,7 +379,7 @@ def get_evidence_refs(entity_name: str, limit: int = 10,
         gv = get_active_graph_version()
         with driver().session(database='neo4j', default_access_mode='READ') as session:
             raw_data = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': gv, 'limit': min(30, max(limit, 20))}))
-        filtered, fga_summary = fga_policy.filter_graph_results(raw_data, policy)
+        filtered, fga_summary = _FGA_ENGINE.filter_graph_results(raw_data, policy)
         filtered = filtered[:limit]
         fga_summary['returned_count'] = len(filtered)
         return wrap(filtered, 'get_evidence_refs', caller=caller, fga_summary=fga_summary, graph_version=gv)
@@ -421,79 +438,174 @@ def compare_guideline_versions(topic: str, limit: int = 30,
         if not q_words and (topic or '').strip():
             q_words = [(topic or '').strip()]
         rows = run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': max(limit, 50), 'gv': gv})
-        # 按主题聚合为结构化仲裁表，并按查询关键词命中相关度排序（避免多主题命中时按字母序误排）
-        by_topic = {}
-        for r in rows:
-            tid = r.get('topic_id')
-            tb = by_topic.setdefault(tid, {
-                'topic_id': tid,
-                'topic_name': r.get('topic_name'),
-                'arbitration_rule': r.get('arbitration_rule'),
-                'topic_keywords': r.get('topic_keywords') or [],
-                'clauses': {},
-                'cross_relations': [],
-            })
-            cid = r.get('clause_id')
-            if cid and cid not in tb['clauses']:
-                tb['clauses'][cid] = {
-                    'clause_id': cid,
-                    'source_id': r.get('source_id'),
-                    'document_title': r.get('document_title'),
-                    'page': r.get('page'),
-                    'chunk_id': r.get('chunk_id'),
-                    'population': r.get('population'),
-                    'stance': r.get('stance'),
-                    'quote': r.get('quote'),
-                    'authority_rank': r.get('authority_rank'),
-                    'authority_label': r.get('authority_label'),
-                    'valid_from': r.get('valid_from'),
-                    'publish_year': r.get('publish_year'),
-                }
-            if r.get('cross_rel') and r.get('target_clause'):
-                rel_obj = {
-                    'from_clause': cid,
-                    'relation': r.get('cross_rel'),
-                    'to_clause': r.get('target_clause'),
-                    'diff_note': r.get('diff_note'),
-                }
-                if rel_obj not in tb['cross_relations']:
-                    tb['cross_relations'].append(rel_obj)
-        scored_topics = []
-        for tb in by_topic.values():
-            cl_list = sorted(tb['clauses'].values(), key=lambda x: (x.get('authority_rank') or 9, -(x.get('publish_year') or 0)))
-            t_name = tb.get('topic_name') or ''
-            t_kws = [str(k) for k in (tb.get('topic_keywords') or [])]
-            t_body = ' '.join([(c.get('stance') or '') + ' ' + (c.get('quote') or '') for c in cl_list])
-            distinct_hits = 0
-            weighted_score = 0
-            for kw in q_words:
-                in_name = kw in t_name
-                in_tkw = any((kw in tk or tk in kw) for tk in t_kws)
-                in_body = kw in t_body
-                if in_name or in_tkw or in_body:
-                    distinct_hits += 1
-                    weighted_score += (3 if in_name else 0) + (2 if in_tkw else 0) + (1 if in_body else 0)
-            scored_topics.append((
-                -distinct_hits, -weighted_score, tb['topic_id'],
-                {
-                    'topic_id': tb['topic_id'],
-                    'topic_name': tb['topic_name'],
-                    'n_sources': len(cl_list),
-                    'highest_authority_source': f"{cl_list[0]['source_id']} ({cl_list[0]['authority_label']})" if cl_list else '',
-                    'has_explicit_conflict': any(x['relation'] == 'CONFLICTS_WITH' for x in tb['cross_relations']),
-                    'arbitration_rule': tb['arbitration_rule'],
-                    'clauses': cl_list,
-                    'cross_relations': tb['cross_relations'],
-                },
-            ))
-        scored_topics.sort(key=lambda x: (x[0], x[1], x[2]))
-        topics_out = [item[3] for item in scored_topics[:limit]]
+        # 按主题聚合为结构化仲裁表并按相关度排序（公共助手，retrieve_htn_evidence_bundle 冲突通道复用）
+        topics_out = _aggregate_t7_topics(rows, q_words, limit)
         fga_note = {'effective_role': policy.role_id, 'role_label_zh': policy.label_zh, 'returned_topics': len(topics_out)}
         if policy.append_patient_disclaimer:
             fga_note['patient_safety_notice'] = '以上为跨指南循证口径对照，个体降压目标与转诊判断请遵从主治医师意见。'
         return wrap(topics_out, 'T7_compare_guideline_versions', caller=caller, fga_summary=fga_note, graph_version=gv)
     except Exception as e:
         return wrap([], 'T7_compare_guideline_versions', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
+
+@mcp.tool
+def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: int = 8,
+                                 include_kb_excerpts: bool = True,
+                                 user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                                 user_name: str = '', tenant_name: str = '') -> str:
+    """一次调用并发取齐全通道循证证据包（检索类问题的首选首步，替代多轮手工拼装）：
+    ① graph_relations：T1 主题短词图谱关系（患者角色自动谓词下推 T1_patient_safe）；
+    ② condition_multihop：T2 疾病条件→管理动作多跳（condition_name 缺省时用 topic 兜底，支持含条件名的短词）；
+    ③ version_conflicts：T7 跨指南双时序冲突仲裁（最多 2 主题，含显式 CONFLICTS_WITH 与权威仲裁规则）；
+    ④ guideline_excerpts：知识库原文摘录（ES 关键词检索，include_kb_excerpts 可关）。
+    返回紧凑 JSON，单包硬预算 ~4800 字符（超限自动裁剪低优先通道）；零命中通道如实记入 evidence_gaps，绝不静默吞掉。
+    user_account/user_groups/tenant_id 等为平台自动注入的可信身份（模型不可见），全通道统一执行 FGA 内容过滤与审计落盘。"""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    caller, policy, deny = _evaluate_caller(
+        'retrieve_htn_evidence_bundle', user_account, user_groups, tenant_id, user_name, tenant_name,
+        business_inputs={'topic': topic, 'condition_name': condition_name},
+    )
+    if deny:
+        return wrap({}, 'retrieve_htn_evidence_bundle', error=deny, caller=caller)
+    if not (topic or '').strip():
+        return wrap({}, 'retrieve_htn_evidence_bundle', error='topic 不能为空', caller=caller)
+    t0 = time.time()
+    try:
+        limit = max(3, min(int(limit), 15))
+        topic = topic.strip()
+        cond = (condition_name or '').strip() or topic
+        kw = _topic_words(topic) or [topic]
+        gv = get_active_graph_version()
+        timings, channel_errors = {}, {}
+
+        def _t1():
+            t = time.time()
+            tpl = 'T1_search_by_topic'
+            if policy.role_id == _FGA_ENGINE.restricted_public_role:
+                tpl = 'T1_patient_safe'
+            rows = run_template(tpl, {'keyword': topic, 'limit': 30, 'gv': gv})
+            rows = _drop_frag_placeholders(rows)
+            rows, _ = _FGA_ENGINE.filter_graph_results(rows, policy)
+            timings['t1_graph_s'] = round(time.time() - t, 3)
+            return rows[:limit]
+
+        def _t2():
+            t = time.time()
+            rows = run_template('T2_multihop_from_condition', {'condition_name': cond, 'limit': 24, 'gv': gv})
+            rows, _ = _FGA_ENGINE.filter_graph_results(rows, policy)
+            timings['t2_multihop_s'] = round(time.time() - t, 3)
+            return rows[:limit]
+
+        def _t7():
+            t = time.time()
+            rows = run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': 50, 'gv': gv})
+            topics = _aggregate_t7_topics(rows, kw, limit=2)
+            timings['t7_conflicts_s'] = round(time.time() - t, 3)
+            return topics
+
+        def _kb():
+            if not include_kb_excerpts:
+                return []
+            t = time.time()
+            try:
+                import requests as rq
+                es_pw = _read_env('ELASTIC_PASSWORD') or _read_env('ES_PW') or ''
+                s = rq.Session()
+                s.trust_env = False
+                es_base = os.environ.get('HTN_ES_URL', 'http://localhost:9210').rstrip('/')
+                r = s.post(f'{es_base}/{KB_INDEX_NAME}/_search',
+                           json={'query': {'match': {'content': {'query': topic}}},
+                                 '_source': ['title', 'content'], 'size': 4},
+                           auth=('elastic', es_pw), timeout=8)
+                r.raise_for_status()
+                out = []
+                for h in r.json().get('hits', {}).get('hits', []):
+                    src = h.get('_source') or {}
+                    out.append({'title': str(src.get('title') or '')[:60],
+                                'excerpt': re.sub(r'\s+', ' ', str(src.get('content') or ''))[:220]})
+                timings['kb_excerpts_s'] = round(time.time() - t, 3)
+                return out
+            except Exception as e:
+                channel_errors['guideline_excerpts'] = f'{type(e).__name__}: {str(e)[:120]}'
+                timings['kb_excerpts_s'] = round(time.time() - t, 3)
+                return []
+
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            f1, f2, f7, fkb = (ex.submit(fn) for fn in (_t1, _t2, _t7, _kb))
+            t1_rows, t2_rows, t7_topics, kb_rows = f1.result(), f2.result(), f7.result(), fkb.result()
+
+        def _compact(rows, quote_max=160):
+            out = []
+            for r in rows:
+                clean = {}
+                for k, v in dict(r).items():
+                    if v is None:
+                        continue
+                    if isinstance(v, str) and len(v) > quote_max:
+                        v = v[:quote_max] + '…'
+                    clean[k] = v
+                out.append(clean)
+            return out
+
+        t7_compact = []
+        for tb in t7_topics:
+            t7_compact.append({
+                'topic_id': tb.get('topic_id'), 'topic_name': tb.get('topic_name'),
+                'has_explicit_conflict': tb.get('has_explicit_conflict'),
+                'arbitration_rule': tb.get('arbitration_rule'),
+                'highest_authority_source': tb.get('highest_authority_source'),
+                'clauses': [
+                    {k: v for k, v in {
+                        'source_id': c.get('source_id'), 'document_title': c.get('document_title'),
+                        'page': c.get('page'), 'stance': c.get('stance'),
+                        'quote': (str(c.get('quote'))[:160] + '…') if c.get('quote') and len(str(c.get('quote'))) > 160 else c.get('quote'),
+                        'authority_label': c.get('authority_label'),
+                    }.items() if v is not None}
+                    for c in (tb.get('clauses') or [])[:2]
+                ],
+            })
+
+        gaps = []
+        if not t1_rows:
+            gaps.append('graph_relations 零命中：请换 2~4 字临床短词重试')
+        if not t2_rows:
+            gaps.append('condition_multihop 零命中：condition_name 需为确切疾病名（如"高血压"）或含它的短词')
+        if not t7_topics:
+            gaps.append('version_conflicts 零命中：该主题暂无跨指南冲突条款登记')
+        if include_kb_excerpts and not kb_rows and not channel_errors:
+            gaps.append('guideline_excerpts 零命中：知识库无匹配原文，可改用 parse_scanned_page 定位扫描页')
+
+        bundle = {
+            'topic': topic,
+            'channels': {
+                'graph_relations': _compact(t1_rows),
+                'condition_multihop': _compact(t2_rows),
+                'version_conflicts': t7_compact,
+                'guideline_excerpts': kb_rows,
+            },
+            'evidence_gaps': gaps,
+            'channel_errors': channel_errors,
+            'timings_s': timings,
+            'elapsed_s': round(time.time() - t0, 3),
+            'fga_receipt': (f"role={policy.role_id}({policy.label_zh}) acl={_ACL_MODE} "
+                            f"tenant={caller.get('tenant_id') or 'internal'} "
+                            f"alerts={len(caller.get('security_alerts', []))} "
+                            f"rows: t1={len(t1_rows)} t2={len(t2_rows)} t7={len(t7_topics)} kb={len(kb_rows)}"),
+        }
+        # 单包硬预算：超 4800 字符时先丢原文摘录通道、再把引文压到 100 字，保图谱与冲突仲裁优先
+        text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+        if len(text) > 4800:
+            bundle['channels']['guideline_excerpts'] = []
+            for row in bundle['channels']['graph_relations'] + bundle['channels']['condition_multihop']:
+                for k in ('quote', 'evidence', 'condition'):
+                    if row.get(k) and len(str(row[k])) > 100:
+                        row[k] = str(row[k])[:100] + '…'
+            bundle['budget_note'] = '超预算已裁剪：原文摘录通道丢弃、引文截断至 100 字'
+            bundle['fga_receipt'] = bundle['fga_receipt'].replace(f"kb={len(kb_rows)}", 'kb=0(已按预算裁剪)')
+            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+        return text
+    except Exception as e:
+        return wrap({}, 'retrieve_htn_evidence_bundle', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
 @mcp.tool
 def get_graph_schema() -> str:
@@ -661,8 +773,11 @@ def search_scanned_image(query: str, top_k: int = 3) -> str:
     流程图页面中时，用自然语言描述内容在本工具定位页码，再用 parse_scanned_page 转写全文。
     输入中文内容描述（如"酒精等量交换表"、"难治性高血压治疗路径"）；返回最相关的页码列表（Chinese-CLIP 跨模态检索）。"""
     import requests as rq
-    allowed = {'http://127.0.0.1:8322/search'}
-    url = 'http://127.0.0.1:8322/search'
+    allowed = {
+        'http://127.0.0.1:8322/search',
+        'http://host.docker.internal:8322/search',
+    }
+    url = os.environ.get('HTN_CLIP_URL', 'http://127.0.0.1:8322/search').strip()
     if url not in allowed:
         return json.dumps({'error': 'url not allowed', 'request_schema_version': '1.0'}, ensure_ascii=False)
     try:
@@ -719,7 +834,7 @@ def ingest_text_to_kb(title: str, text: str,
         business_inputs={'title': title, 'text': text[:200]},
     )
     if not deny and (_ACL_MODE in ('fga', 'strict') or caller['user_groups'] or caller['user_account']):
-        deny = fga_policy.check_write_permission(policy, f"{caller['user_account'] or 'anonymous'}:{caller['user_groups']}")
+        deny = _FGA_ENGINE.check_write_permission(policy, f"{caller['user_account'] or 'anonymous'}:{caller['user_groups']}")
     if deny:
         return json.dumps({'error': deny, 'request_schema_version': '1.0',
                            'caller_identity': caller}, ensure_ascii=False)
@@ -756,7 +871,8 @@ def ingest_text_to_kb(title: str, text: str,
             'embedding_model_name': 'Embedding-3', 'embedding': vec,
             'id': doc_id,
         }
-        r2 = es.post(f'http://localhost:9210/{KB_INDEX_NAME}/_doc/{doc_id}?refresh=true',
+        es_base = os.environ.get('HTN_ES_URL', 'http://localhost:9210').rstrip('/')
+        r2 = es.post(f'{es_base}/{KB_INDEX_NAME}/_doc/{doc_id}?refresh=true',
                      json=doc, auth=('elastic', es_pw), timeout=60)
         r2.raise_for_status()
         return json.dumps({'request_schema_version': '1.0', 'status': 'ingested',

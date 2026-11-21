@@ -1,0 +1,18 @@
+target_sbp:
+  type: number
+  required: false
+  default: 135
+  description: Home systolic BP reference threshold in mmHg
+  description_zh: 家庭收缩压参考阈值（mmHg，默认 135）
+target_dbp:
+  type: number
+  required: false
+  default: 85
+  description: Home diastolic BP reference threshold in mmHg
+  description_zh: 家庭舒张压参考阈值（mmHg，默认 85）
+role_view:
+  type: string
+  required: false
+  default: patient
+  description: 'Target audience tone: patient or doctor'
+  description_zh: 输出受众视角（patient 患者白话 / doctor 基层医护专业）

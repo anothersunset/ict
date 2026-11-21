@@ -1,0 +1,12 @@
+domain_profile:
+  type: string
+  required: true
+  default: medical
+  description: Domain profile key
+  description_zh: 领域配置名
+query_template_id:
+  type: string
+  required: false
+  default: T1_search_by_topic
+  description: Whitelisted template ID allowed by domain profile
+  description_zh: 领域白名单允许的查询模板 ID

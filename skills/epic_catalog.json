@@ -1,0 +1,764 @@
+{
+  "schema_version": "epic-skill-v2.0",
+  "nexent_target_version": "v2.7.0",
+  "generated_at": "2026-11-21T17:17:33",
+  "total_skills": 13,
+  "medical_skills": 5,
+  "generic_skills": 8,
+  "nexent_compliant_count": 13,
+  "all_compliant": true,
+  "skills": [
+    {
+      "name": "bp-record-review",
+      "legacy_name": "bp_record_review",
+      "display_zh": "血压记录确定性整理与质控",
+      "category": "medical",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "medical",
+        "hypertension",
+        "bp-record",
+        "deterministic-script",
+        "epic-skill"
+      ],
+      "description": "当用户粘贴血压/心率记录或上传 CSV/Excel 测量表并询问“帮我整理记录/看看趋势/是否达标”时激活。通过内置确定性 Python 脚本在毫秒内完成表头兼容解析、mmHg/kPa 单位校核、生理异常 suspicious 标记、≥180/110 急症预警及全周期/近 7 天/早晚差统计，彻底杜绝 LLM 算术幻觉；只整理不诊断。",
+      "schema": {
+        "target_sbp": {
+          "type": "number",
+          "required": false,
+          "default": 135,
+          "description": "Home systolic BP reference threshold in mmHg",
+          "description_zh": "家庭收缩压参考阈值（mmHg，默认 135）"
+        },
+        "target_dbp": {
+          "type": "number",
+          "required": false,
+          "default": 85,
+          "description": "Home diastolic BP reference threshold in mmHg",
+          "description_zh": "家庭舒张压参考阈值（mmHg，默认 85）"
+        },
+        "role_view": {
+          "type": "string",
+          "required": false,
+          "default": "patient",
+          "description": "Target audience tone: patient or doctor",
+          "description_zh": "输出受众视角（patient 患者白话 / doctor 基层医护专业）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "脚本返回 crisis_alert=true（任一读数 ≥180/110 mmHg）时，立即在首行置顶急症就医红线，跳过次要统计细节。",
+        "clarify_if_missing": "若用户未贴读数且未传附件，直接输出 2 题轻量引导（粘贴读数 / 拖拽 CSV / 用示例体验），绝不盲跑知识库。",
+        "hitl_gate": "仅做只读统计与质量审计（不修改/删除原始异常值）；涉及个体控制目标或用药调整时提示与随访医生确认。",
+        "next_actions": [
+          "基于整理后的 14 天趋势生成下周非药物行为管理草案",
+          "核对《WS/T 872—2025》家庭血压早晚规范测量步骤"
+        ]
+      },
+      "bundled_scripts": [
+        "bp_record_analyzer.py"
+      ],
+      "zip_file": "skills/nexent_zips/bp-record-review.zip",
+      "zip_name": "bp-record-review.zip",
+      "package_dir": "skills/epic_packages/bp-record-review",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "bp-record-review.zip",
+        "size_bytes": 11629,
+        "skill_name": "bp-record-review",
+        "skill_md_lines": 45,
+        "n_files": 5,
+        "bundled_scripts": [
+          "bp-record-review/scripts/bp_record_analyzer.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "health-graph-retrieval",
+      "legacy_name": "health_graph_retrieval",
+      "display_zh": "零信任健康知识图谱多跳检索",
+      "category": "medical",
+      "skill_type": "tool_bundle",
+      "tags": [
+        "medical",
+        "neo4j",
+        "mcp-fga",
+        "multihop-graph",
+        "epic-skill"
+      ],
+      "description": "当问题涉及慢病概念、适用人群、随访管理行为、必查健康指标与转诊条件之间的结构关系时激活。通过白名单 MCP-FGA 工具（search_graph / get_evidence_refs）按调用者角色自动执行 Cypher 谓词下推隔离，绝不向患者泄漏机构保障条款（OrgRequirement）。",
+      "schema": {
+        "query_template_id": {
+          "type": "string",
+          "required": false,
+          "default": "T1_search_by_topic",
+          "description": "Whitelisted Cypher template ID (T1..T5)",
+          "description_zh": "白名单图谱查询模板（T1主题/T2多跳/T3证据/T4指标/T5人群）"
+        },
+        "limit": {
+          "type": "number",
+          "required": false,
+          "default": 20,
+          "description": "Max returned graph edges (1-50)",
+          "description_zh": "最大返回关系数（上限 50）"
+        },
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "doctor",
+          "description": "Caller role context for FGA policy",
+          "description_zh": "FGA 零信任视角（doctor/nurse/patient）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "严禁提交自由 Cypher；所有参数走白名单绑定，患者角色自动下推 T1_patient_safe。注意：Nexent 脚本沙箱默认断网，严禁通过 run_skill_script 发起 HTTP 访问 MCP，必须直接调用智能体已挂载的原生 MCP 工具。",
+        "clarify_if_missing": "把自然语言长句自动拆解为 2~4 字核心短词（如“随访 指标 转诊”），首轮空结果换同义短词补检索 ≤2 轮。",
+        "hitl_gate": "只读查询自动快跑，不打扰用户；若图谱无命中，将零命中说明放入文末折叠溯源区而非首行报错。",
+        "next_actions": [
+          "展开核验对应原文逐字条款（guideline-evidence-search）",
+          "比对新旧指南是否存在口径差异（evidence-consistency-check）"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/health-graph-retrieval.zip",
+      "zip_name": "health-graph-retrieval.zip",
+      "package_dir": "skills/epic_packages/health-graph-retrieval",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "health-graph-retrieval.zip",
+        "size_bytes": 3621,
+        "skill_name": "health-graph-retrieval",
+        "skill_md_lines": 44,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "guideline-evidence-search",
+      "legacy_name": "guideline_evidence_search",
+      "display_zh": "指南原文逐字检索与溯源",
+      "category": "medical",
+      "skill_type": "tool_bundle",
+      "tags": [
+        "medical",
+        "rag",
+        "citation",
+        "evidence-grounding",
+        "epic-skill"
+      ],
+      "description": "当问题涉及具体数值阈值（血压达标值、食盐/酒精上限、腰围标准）、操作频次或运动禁忌证时激活。检索 5 份权威高血压指南知识库，返回逐字锚定片段、文档名与页码定位，并如实报告证据缺口。",
+      "schema": {
+        "index_names": {
+          "type": "array",
+          "required": false,
+          "default": [
+            "高血压健康管理"
+          ],
+          "description": "Target knowledge base index names",
+          "description_zh": "目标知识库名称列表"
+        },
+        "top_k": {
+          "type": "number",
+          "required": false,
+          "default": 5,
+          "description": "Number of top chunks to retrieve",
+          "description_zh": "返回原文片段条数（默认 5）"
+        },
+        "max_retry_rounds": {
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "Maximum query reformulation retries on empty hits",
+          "description_zh": "无命中时最多同义扩词重试轮次（上限 2）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "涉及扫描表格/运动禁忌数值时绝不靠模型记忆补齐，未检索到原文必须明确声明证据缺口。",
+        "clarify_if_missing": "先构造精炼组合关键词（如“家庭血压 频次 早晚”），无结果再换同义词补检 ≤2 轮。",
+        "hitl_gate": "只读检索无摩擦自动执行；输出采用倒金字塔：正文给简明人话结论，逐字引文与页码收拢在文末依据区。",
+        "next_actions": [
+          "如发现多个来源说法不同，一键启动双时序冲突仲裁（evidence-consistency-check）"
+        ]
+      },
+      "bundled_scripts": [
+        "triage_and_clarify.py"
+      ],
+      "zip_file": "skills/nexent_zips/guideline-evidence-search.zip",
+      "zip_name": "guideline-evidence-search.zip",
+      "package_dir": "skills/epic_packages/guideline-evidence-search",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "guideline-evidence-search.zip",
+        "size_bytes": 12236,
+        "skill_name": "guideline-evidence-search",
+        "skill_md_lines": 41,
+        "n_files": 5,
+        "bundled_scripts": [
+          "guideline-evidence-search/scripts/triage_and_clarify.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "evidence-consistency-check",
+      "legacy_name": "evidence_consistency_check",
+      "display_zh": "跨指南证据一致性核验与冲突并列",
+      "category": "medical",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "medical",
+        "conflict-arbitration",
+        "bitemporal",
+        "cognitive-friction",
+        "epic-skill"
+      ],
+      "description": "当图谱与原文双通道均返回证据，或用户询问两份指南对同一临床指标（如降压目标 <130/80 vs <140/90、管理年龄 ≥18 vs ≥35 岁）说法不一致时激活。执行可控认知摩擦（Judicial AI）：严禁静默合并冲突，必须双栏并列原文并按权威等级×生效日期给出透明仲裁。",
+      "schema": {
+        "topic": {
+          "type": "string",
+          "required": true,
+          "default": "血压目标 130/80 140/90",
+          "description": "Clinical topic keywords to cross-check across guideline versions",
+          "description_zh": "待比对的临床主题关键词"
+        },
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "doctor",
+          "description": "Caller role (doctor/nurse/patient)",
+          "description_zh": "调用身份角色"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "发现冲突时严禁私自平均或丢弃旧版说法，必须完整保留各方原文、发布年份与适用人群。冲突查询直接调原生 MCP 工具 `compare_guideline_versions`，不要在断网沙箱里发起 HTTP。",
+        "clarify_if_missing": "同时拉取原生 MCP 工具 `compare_guideline_versions`（T7）与 `knowledge_base_search` 原文片段交叉互证。",
+        "hitl_gate": "触发可控认知摩擦（Calibrated Cognitive Friction）：对显式冲突输出双栏对照表并标注“以现行高权威规范为主，具体采纳由临床人员确认”。",
+        "next_actions": [
+          "按现行优先规范继续生成随访核对清单或行动草案"
+        ]
+      },
+      "bundled_scripts": [
+        "response_formatter.py"
+      ],
+      "zip_file": "skills/nexent_zips/evidence-consistency-check.zip",
+      "zip_name": "evidence-consistency-check.zip",
+      "package_dir": "skills/epic_packages/evidence-consistency-check",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "evidence-consistency-check.zip",
+        "size_bytes": 10529,
+        "skill_name": "evidence-consistency-check",
+        "skill_md_lines": 46,
+        "n_files": 5,
+        "bundled_scripts": [
+          "evidence-consistency-check/scripts/response_formatter.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "health-plan-draft",
+      "legacy_name": "health_plan_draft",
+      "display_zh": "循证 7 天非药物健康管理计划草案",
+      "category": "medical",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "medical",
+        "plan-draft",
+        "hitl",
+        "a2a-signoff",
+        "epic-skill"
+      ],
+      "description": "当用户请求制定“下周健康管理计划 / 7天非药物行为方案 / 控盐运动安排”时激活。严格执行 Slot-First 分诊（缺关键血压/人群前提先抛 ≤3 题轻选项，拒绝盲跑 80 秒）→ 确定性数据整理 → 图谱+原文双通道并行检索 → 交叉核验 → 独立 A2A 双签 → 显性人工确认门。",
+      "schema": {
+        "days": {
+          "type": "number",
+          "required": false,
+          "default": 7,
+          "description": "Number of plan days (default 7)",
+          "description_zh": "计划天数（默认 7 天）"
+        },
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "patient",
+          "description": "Recipient view: patient or doctor",
+          "description_zh": "计划阅读视角（patient/doctor）"
+        },
+        "require_a2a_signoff": {
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Enable standalone A2A 1.0 clinical safety sign-off",
+          "description_zh": "是否启用独立 A2A 1.0 循证安全双签（强烈建议开启）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "先跑本地沙箱脚本 `triage_and_clarify.py`（纯标准库零依赖）：若存在急症症状或血压 ≥180/110，立刻中断计划生成并提示立即就医（严禁给出运动安排）。",
+        "clarify_if_missing": "若缺少近期血压范围与人群/合并症特征，先抛出 ≤3 道选择题让用户点选，严禁信息不明就盲跑生成长文。",
+        "hitl_gate": "强人工确认门（HITL）：任何管理计划均标记为“非药物行为草案”，必须附运动禁忌红线并要求用户/随访医生确认后方可执行。",
+        "next_actions": [
+          "在 Nexent 中设置每周五定时提醒复盘本周血压打卡",
+          "将计划导出携带至下次社区随访请医生复核"
+        ]
+      },
+      "bundled_scripts": [
+        "triage_and_clarify.py",
+        "bp_record_analyzer.py",
+        "response_formatter.py"
+      ],
+      "zip_file": "skills/nexent_zips/health-plan-draft.zip",
+      "zip_name": "health-plan-draft.zip",
+      "package_dir": "skills/epic_packages/health-plan-draft",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "health-plan-draft.zip",
+        "size_bytes": 27511,
+        "skill_name": "health-plan-draft",
+        "skill_md_lines": 52,
+        "n_files": 7,
+        "bundled_scripts": [
+          "health-plan-draft/scripts/triage_and_clarify.py",
+          "health-plan-draft/scripts/bp_record_analyzer.py",
+          "health-plan-draft/scripts/response_formatter.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-asset-ingestion",
+      "legacy_name": "generic_asset_ingestion",
+      "display_zh": "通用·多模态资产增量接入与变更检测",
+      "category": "generic",
+      "skill_type": "agent_skill",
+      "tags": [
+        "generic",
+        "multimodal",
+        "delta-ingest",
+        "domain-profile",
+        "epic-skill"
+      ],
+      "description": "跨行业通用资产接入骨架（由 domain_profile.yaml 驱动）。将 PDF/Word/表格/扫描图登记为带唯一 asset_id 与 SHA-256 指纹的受控资产，执行块级二级哈希 Diff（ADDED/MODIFIED/UNCHANGED/DEPRECATED），跳过未变内容大幅省算（实测省算 86.19%）。",
+      "schema": {
+        "domain_profile": {
+          "type": "string",
+          "required": true,
+          "default": "medical",
+          "description": "Domain profile key in skills/domain_profile.yaml",
+          "description_zh": "领域配置名（medical/gov_affairs/finance_compliance/manufacturing_sop）"
+        },
+        "mode": {
+          "type": "string",
+          "required": false,
+          "default": "incremental",
+          "description": "Ingest mode: incremental or full",
+          "description_zh": "入库模式（incremental 增量 / full 全量）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "大 PDF 自动执行页型路由与乱码前置检测，拒绝脏文字层污染知识库。",
+        "clarify_if_missing": "自动从 `domain_profile.yaml` 读取允许文件类型、跳过章节（前言/参考文献）与资产编号规则。",
+        "hitl_gate": "解析报告与跳过块比例强制落盘 `metadata_manifest.json`，便于审计追溯。",
+        "next_actions": [
+          "进入通用本体候选抽取（generic-ontology-candidate-builder）"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/generic-asset-ingestion.zip",
+      "zip_name": "generic-asset-ingestion.zip",
+      "package_dir": "skills/epic_packages/generic-asset-ingestion",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-asset-ingestion.zip",
+        "size_bytes": 2758,
+        "skill_name": "generic-asset-ingestion",
+        "skill_md_lines": 37,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-ontology-candidate-builder",
+      "legacy_name": "generic_ontology_candidate_builder",
+      "display_zh": "通用·KGGen三阶段本体候选构建与决策包压缩",
+      "category": "generic",
+      "skill_type": "agent_skill",
+      "tags": [
+        "generic",
+        "ontology",
+        "kggen-v2",
+        "decision-pack",
+        "epic-skill"
+      ],
+      "description": "跨行业通用低资源本体半自动化构建骨架（对标 Hofer 2024 七大任务）。按 domain_profile 注入领域 Schema、分级防塌缩词表与安全红线，执行 KG-Aware 三阶段解耦抽取、非对称 OOV 术语自生长、语义指纹审核继承与 P1~P4 高价值决策包压缩（较 V1 压缩 99.11%）。",
+      "schema": {
+        "domain_profile": {
+          "type": "string",
+          "required": true,
+          "default": "medical",
+          "description": "Target domain profile name",
+          "description_zh": "目标领域配置名"
+        },
+        "enable_stage3_cluster": {
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Enable Stage-3 iterative entity clustering",
+          "description_zh": "是否开启 KGGen Stage-3 迭代图谱聚类去重"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "候选域与正式图谱域物理隔离；V1 引文防幻觉与领域安全红线全量硬拦截。",
+        "clarify_if_missing": "从 `domain_profile.yaml` 读取核心类/关系白名单、标准码与审核角色。",
+        "hitl_gate": "仅输出 P1~P4 高价值决策包送人工审阅（语义指纹跨模型 100% 继承，绝不让专家重复审旧条目）。",
+        "next_actions": [
+          "经人审通过后触发 CI/CD 四门禁与增量版本入库"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/generic-ontology-candidate-builder.zip",
+      "zip_name": "generic-ontology-candidate-builder.zip",
+      "package_dir": "skills/epic_packages/generic-ontology-candidate-builder",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-ontology-candidate-builder.zip",
+        "size_bytes": 2906,
+        "skill_name": "generic-ontology-candidate-builder",
+        "skill_md_lines": 36,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-graph-multihop-retrieval",
+      "legacy_name": "generic_graph_multihop_retrieval",
+      "display_zh": "通用·零信任白名单图谱多跳检索",
+      "category": "generic",
+      "skill_type": "tool_bundle",
+      "tags": [
+        "generic",
+        "graph",
+        "zero-trust-fga",
+        "whitelist-cypher",
+        "epic-skill"
+      ],
+      "description": "跨行业通用零信任图谱多跳检索骨架。通过白名单参数化查询模板与 FGA 角色谓词下推，保障跨租户与角色内容级隔离，杜绝任意 Cypher 注入与越权数据泄漏。",
+      "schema": {
+        "domain_profile": {
+          "type": "string",
+          "required": true,
+          "default": "medical",
+          "description": "Domain profile key",
+          "description_zh": "领域配置名"
+        },
+        "query_template_id": {
+          "type": "string",
+          "required": false,
+          "default": "T1_search_by_topic",
+          "description": "Whitelisted template ID allowed by domain profile",
+          "description_zh": "领域白名单允许的查询模板 ID"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "所有查询走全参数绑定只读会话；跨租户与身份伪造直接拦截并记 SHA-256 告警。注意：Nexent 沙箱断网，必须直接调用智能体挂载的原生 MCP 工具，严禁在沙箱脚本内发 HTTP。",
+        "clarify_if_missing": "按 `domain_profile.yaml` 裁剪合法模板子集；空命中自动执行 N-gram 宽匹配补偿。",
+        "hitl_gate": "只读检索无审批摩擦；返回结果强制携带 `graph_version` 供文末溯源。",
+        "next_actions": [
+          "交由 generic-evidence-trace 组装完整证据包"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/generic-graph-multihop-retrieval.zip",
+      "zip_name": "generic-graph-multihop-retrieval.zip",
+      "package_dir": "skills/epic_packages/generic-graph-multihop-retrieval",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-graph-multihop-retrieval.zip",
+        "size_bytes": 2890,
+        "skill_name": "generic-graph-multihop-retrieval",
+        "skill_md_lines": 38,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-evidence-trace",
+      "legacy_name": "generic_evidence_trace",
+      "display_zh": "通用·倒金字塔循证溯源与角色呈现",
+      "category": "generic",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "generic",
+        "evidence-trace",
+        "inverted-pyramid",
+        "ux-contract",
+        "epic-skill"
+      ],
+      "description": "跨行业通用双向渐进式披露呈现骨架（EPIC-Skill 核心创新）。将任意领域的检索片段、图谱路径、冲突条款与质控签章，自动按角色组装为“L0安全首屏 → L1三秒结论与行动卡 → L2角色安全尾注 → L3文末折叠溯源+下一步引导”的可读成品。",
+      "schema": {
+        "domain_profile": {
+          "type": "string",
+          "required": true,
+          "default": "medical",
+          "description": "Domain profile key",
+          "description_zh": "领域配置名（medical/gov_affairs/finance_compliance/manufacturing_sop）"
+        },
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "patient",
+          "description": "User audience role key",
+          "description_zh": "受众角色键（如 patient/doctor 或 citizen/clerk）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "严禁把 `graph_version`、`n_results=0` 等后台调试日志放在回复开头第一屏。",
+        "clarify_if_missing": "从 `epic_ux_profiles.yaml` 读取对应领域的倒金字塔章节标签、角色语气与安全尾注。",
+        "hitl_gate": "涉及高风险结论或规范冲突时，显性呈现人工确认条与双栏对比表。",
+        "next_actions": [
+          "依据 `default_next_actions` 自动附带 2~3 条零门槛承接问题"
+        ]
+      },
+      "bundled_scripts": [
+        "response_formatter.py",
+        "triage_and_clarify.py"
+      ],
+      "zip_file": "skills/nexent_zips/generic-evidence-trace.zip",
+      "zip_name": "generic-evidence-trace.zip",
+      "package_dir": "skills/epic_packages/generic-evidence-trace",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-evidence-trace.zip",
+        "size_bytes": 18882,
+        "skill_name": "generic-evidence-trace",
+        "skill_md_lines": 44,
+        "n_files": 6,
+        "bundled_scripts": [
+          "generic-evidence-trace/scripts/response_formatter.py",
+          "generic-evidence-trace/scripts/triage_and_clarify.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-adaptive-multimodal-rag",
+      "legacy_name": "generic_adaptive_multimodal_rag",
+      "display_zh": "通用·OS-MemRAG三级自适应多模态调度",
+      "category": "generic",
+      "skill_type": "agent_skill",
+      "tags": [
+        "generic",
+        "os-memrag",
+        "multimodal",
+        "promote-on-read",
+        "epic-skill"
+      ],
+      "description": "沉淀方案 A 核心算法创新：面向扫描页/复杂表格/流程图密集行业的 OS 三级存储自适应检索骨架。L1 图谱骨架 → L2 文本+读后晋升热池 → L3 视觉定位+PTE 页表细读；由本体槽位完备度触发缺页中断与乱码 0.0s 前置熔断，冷页经门禁核验自动晋升至 L2 热池（实测缺页率 100%→0%，耗时降 34%~42%）。",
+      "schema": {
+        "max_l3_pages": {
+          "type": "number",
+          "required": false,
+          "default": 2,
+          "description": "Hard exploration budget for L3 VLM page reads",
+          "description_zh": "L3 视觉细读硬预算上限（默认 2 页）"
+        },
+        "enable_promotion": {
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Enable Promote-on-Read hot pool caching",
+          "description_zh": "是否开启读后晋升至 L2 热池（自进化加速）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "入口乱码检测 0.0s 前置熔断，防止坏 OCR 死题空耗视觉 API 预算。",
+        "clarify_if_missing": "仅当必需本体槽位在 L1+L2 覆盖不足时才抛出缺页中断（专治虚假置信与过度误触发）。",
+        "hitl_gate": "向用户侧隐藏底层 PTE/CLIP 参数，仅在文末溯源区展示“热池极速命中 / 按需视觉定页”徽章。",
+        "next_actions": [
+          "查看热池已自动晋升的高频扫描页卡片"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/generic-adaptive-multimodal-rag.zip",
+      "zip_name": "generic-adaptive-multimodal-rag.zip",
+      "package_dir": "skills/epic_packages/generic-adaptive-multimodal-rag",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-adaptive-multimodal-rag.zip",
+        "size_bytes": 3206,
+        "skill_name": "generic-adaptive-multimodal-rag",
+        "skill_md_lines": 40,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-bitemporal-conflict-arbiter",
+      "legacy_name": "generic_bitemporal_conflict_arbiter",
+      "display_zh": "通用·双时序跨文档冲突自动仲裁",
+      "category": "generic",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "generic",
+        "bitemporal",
+        "conflict-arbitration",
+        "t7-template",
+        "epic-skill"
+      ],
+      "description": "沉淀方案 C 核心创新：跨版本、多层级规范冲突自动发现与双时序仲裁骨架。按 domain_profile 声明的 authority_rank（法规/国标/指南层级）× valid_from（生效时间）自动排序，显式输出 CONFLICTS_WITH/SUPERSEDES/COMPLEMENTS，杜绝旧版废止条款覆盖现行标准。",
+      "schema": {
+        "domain_profile": {
+          "type": "string",
+          "required": true,
+          "default": "medical",
+          "description": "Domain profile key providing authority_levels",
+          "description_zh": "提供权威层级配置的领域名"
+        },
+        "topic": {
+          "type": "string",
+          "required": true,
+          "default": "血压目标 130/80 140/90",
+          "description": "Conflict topic keywords",
+          "description_zh": "待仲裁的主题关键词"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "显式冲突绝不静默合并；已废止/低权威条款必须标注生效区间与受限范围。注意：冲突仲裁必须直接调用原生 MCP 工具 `compare_guideline_versions`，严禁在断网沙箱里发起 HTTP 请求。",
+        "clarify_if_missing": "从 `domain_profile.yaml` 读取 `authority_levels` 与 `functional_slots`。",
+        "hitl_gate": "输出双栏并列对照表 + 权威优先裁决草案，保留人类专家最终复核权。",
+        "next_actions": [
+          "在演化门禁通过后一键零重启切换活跃知识版本"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/generic-bitemporal-conflict-arbiter.zip",
+      "zip_name": "generic-bitemporal-conflict-arbiter.zip",
+      "package_dir": "skills/epic_packages/generic-bitemporal-conflict-arbiter",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-bitemporal-conflict-arbiter.zip",
+        "size_bytes": 3025,
+        "skill_name": "generic-bitemporal-conflict-arbiter",
+        "skill_md_lines": 38,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-a2a-dual-signoff",
+      "legacy_name": "generic_a2a_dual_signoff",
+      "display_zh": "通用·独立异构A2A 1.0循证双签质控",
+      "category": "generic",
+      "skill_type": "tool_bundle",
+      "tags": [
+        "generic",
+        "a2a-1.0",
+        "zero-trust",
+        "dual-signoff",
+        "epic-skill"
+      ],
+      "description": "沉淀方案 B 核心安全创新：不共享主控上下文的独立异构 A2A 1.0 质控双签骨架。对主智能体生成的待发草案执行 6 维独立核查（委派提示注入、领域安全红线、角色越界、PII 双层脱敏、关键数值循证、跨租户校验），签发带 SHA-256 电子指纹的持久化审定 Artifact。",
+      "schema": {
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "doctor",
+          "description": "Delegated caller role context",
+          "description_zh": "委派身份角色（透传至 metadata.user_context）"
+        },
+        "block_on_violation": {
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "description": "Block draft delivery when auditor verdict is BLOCKED",
+          "description_zh": "双签判定 BLOCKED 时是否强阻断发送"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "质控判定 `BLOCKED` 时强制阻断高风险草案对外输出。重要：Nexent 脚本沙箱断网，严禁在沙箱脚本内访问 `127.0.0.1:8350`，必须直接委派智能体已挂载的外部协作 A2A 智能体 `htn_clinical_evidence_auditor`！",
+        "clarify_if_missing": "在 Nexent「高级设置 → 协作智能体」添加外部 A2A Agent（`http://htn-a2a-auditor:8350/.well-known/agent-card.json`）；若当前未挂载该协作智能体，则执行 6 维本地声明式自检并在文末如实注明未签发 A2A 指纹。",
+        "hitl_gate": "通过则展示绿盾双签指纹；告警/修订项需人工复核后放行。",
+        "next_actions": [
+          "查看持久化任务状态与三通道审计日志"
+        ]
+      },
+      "bundled_scripts": [],
+      "zip_file": "skills/nexent_zips/generic-a2a-dual-signoff.zip",
+      "zip_name": "generic-a2a-dual-signoff.zip",
+      "package_dir": "skills/epic_packages/generic-a2a-dual-signoff",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-a2a-dual-signoff.zip",
+        "size_bytes": 3076,
+        "skill_name": "generic-a2a-dual-signoff",
+        "skill_md_lines": 39,
+        "n_files": 4,
+        "bundled_scripts": [],
+        "issues": []
+      }
+    },
+    {
+      "name": "generic-workflow-eval-feedback",
+      "legacy_name": "generic_workflow_eval_feedback",
+      "display_zh": "通用·受控工作流轨迹归因与经验回流",
+      "category": "generic",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "generic",
+        "awm-feedback",
+        "governed-evolution",
+        "observability",
+        "epic-skill"
+      ],
+      "description": "借鉴 CMU/MIT《Agent Workflow Memory (AWM)》与受控演化理念：自动解析工作流执行轨迹中的 0 命中、条件回跳、冲突捕获、A2A 拦截与人工修订信号，去例化提炼可复用改进候选并幂等写入待审演化队列，绝不绕过门禁静默改写线上系统。",
+      "schema": {
+        "queue_path": {
+          "type": "string",
+          "required": false,
+          "default": "workflows/feedback_queue.jsonl",
+          "description": "Governed evolution feedback queue file path",
+          "description_zh": "受控演化反馈队列路径"
+        },
+        "auto_apply": {
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Never auto-apply without human gate (must stay false in regulated domains)",
+          "description_zh": "是否跳过人审自动生效（高合规行业强制 false）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "强制 `auto_apply=false`：所有归纳出的模板/知识优化项必须进入审核与 CI/CD 回归门禁。",
+        "clarify_if_missing": "自动按 SHA-256 内容指纹幂等去重，防止同一高频缺口刷爆审核队列。",
+        "hitl_gate": "改进候选标注 `review_status=pending` 与精确修改目标文件，交由知识维护员批量审批。",
+        "next_actions": [
+          "将已批准的知识缺口候选送入 `ontology/pipeline_runner.py` 开启增量构建"
+        ]
+      },
+      "bundled_scripts": [
+        "feedback_collector.py"
+      ],
+      "zip_file": "skills/nexent_zips/generic-workflow-eval-feedback.zip",
+      "zip_name": "generic-workflow-eval-feedback.zip",
+      "package_dir": "skills/epic_packages/generic-workflow-eval-feedback",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "generic-workflow-eval-feedback.zip",
+        "size_bytes": 6756,
+        "skill_name": "generic-workflow-eval-feedback",
+        "skill_md_lines": 43,
+        "n_files": 5,
+        "bundled_scripts": [
+          "generic-workflow-eval-feedback/scripts/feedback_collector.py"
+        ],
+        "issues": []
+      }
+    }
+  ]
+}

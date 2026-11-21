@@ -1,0 +1,12 @@
+domain_profile:
+  type: string
+  required: true
+  default: medical
+  description: Domain profile key in skills/domain_profile.yaml
+  description_zh: 领域配置名（medical/gov_affairs/finance_compliance/manufacturing_sop）
+mode:
+  type: string
+  required: false
+  default: incremental
+  description: 'Ingest mode: incremental or full'
+  description_zh: 入库模式（incremental 增量 / full 全量）

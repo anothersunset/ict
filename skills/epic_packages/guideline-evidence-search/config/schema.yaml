@@ -1,0 +1,19 @@
+index_names:
+  type: array
+  required: false
+  default:
+  - 高血压健康管理
+  description: Target knowledge base index names
+  description_zh: 目标知识库名称列表
+top_k:
+  type: number
+  required: false
+  default: 5
+  description: Number of top chunks to retrieve
+  description_zh: 返回原文片段条数（默认 5）
+max_retry_rounds:
+  type: number
+  required: false
+  default: 2
+  description: Maximum query reformulation retries on empty hits
+  description_zh: 无命中时最多同义扩词重试轮次（上限 2）

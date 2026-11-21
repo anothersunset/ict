@@ -1,0 +1,2 @@
+queue_path: workflows/feedback_queue.jsonl
+auto_apply: false

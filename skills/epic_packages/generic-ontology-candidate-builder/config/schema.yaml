@@ -1,0 +1,12 @@
+domain_profile:
+  type: string
+  required: true
+  default: medical
+  description: Target domain profile name
+  description_zh: 目标领域配置名
+enable_stage3_cluster:
+  type: boolean
+  required: false
+  default: true
+  description: Enable Stage-3 iterative entity clustering
+  description_zh: 是否开启 KGGen Stage-3 迭代图谱聚类去重

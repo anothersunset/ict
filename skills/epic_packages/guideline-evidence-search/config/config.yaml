@@ -1,0 +1,4 @@
+index_names:
+- 高血压健康管理
+top_k: 5
+max_retry_rounds: 2
