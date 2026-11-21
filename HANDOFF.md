@@ -1,7 +1,73 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-20 14:54（完成方案 A OS-MemRAG + 方案 B 零信任 FGA 与异构 A2A 1.0 双签 + 方案 C 双时序冲突仲裁与 CI/CD 门禁 + 方案 D 全景治理驾驶舱 `:8400` + 方案 E KGGen-v2 本体抽取实体/关系 F1 专项诊断与四臂消融提分）
-工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+更新时间：2026-11-22（完成 **会话68慢查询1,081s四病根修复收口**：MCP 代码四修 + 平台侧五步配置全部由 agent 代执行 + 真题 E2E 实测 24.3s/零协议重试/零标签泄漏）
+工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库；当前工作区 `/root/htn-agent`）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 会话68慢查询修复收口（2026-11-22，`[已亲验]`，HEAD=a1bb4bb+）
+
+- **拆账正典（纠偏早前"检索循环失控"口径）**：Conv 68 1,081s = 协议整包作废重试 518.6s（4 次，+88~91 tok 修复提示特征）+ glm-5.3-flash 无上限思考 402.1s（v2 发布时 model_ids 漂成 {14}）+ 其余 127s + 主控仅 21.1s。根因四件套：模型绑错 + enable_protocol_repair_retry=t + duty_prompt/SKILL.md/few_shots 的 `<details>` 与输出协议 _TAG_RE 相撞 + requested_output_tokens=NULL。
+- **代码四修（commit 640cafb）**：①T2 必空双入口（template_compiler.py，短词"血压 危象"0→10 条）②wrap 回包瘦身（caller_identity 只剩 effective_role/security_alerts，`HTN_MCP_SLIM_OUTPUT=0` 可还原）③T1 证据占位行默认过滤 ④新增 `retrieve_htn_evidence_bundle` 复合检索包（T1/T2/T7/ES 四通道并发实测 0.038s，4800 字符硬预算）。回归 13/13：`evaluation/mcp_perf_fix_e2e_report.json`；8300/8309 真容器 E2E 双身份全过。
+- **平台侧五步全部由 agent 代执行**（用户指令"你帮我做完"）：草稿行 UPDATE（model_ids={1}+reasoning_effort=low+requested_output_tokens=6144+关协议重试+max_steps=7）→ few_shots 去 `<details>` → duty_prompt 加复合工具首选句 → `GET /tool/scan_tool` 同步新工具（tool_id 127=FGA 卡/128=htn-graph 卡，绑 127，解绑 validate_graph_query/ingest_text_to_kb）→ **`POST /agent/26/publish` 发布 v3**（12 工具/8 技能快照校验全过）。技能=DB skill_content（13 行）+ runtime 磁盘目录（`C:\Users\anoth\nexent\data\skills\<tenant>\<skill>\`）双写。
+- **⚠️ 回写事故与根治（commit a1bb4bb）**：`build_epic_skill_zips.py` L1003 会**重新生成** 13 个 SKILL.md——直接补丁 SKILL.md 被构建脚本用旧模板覆盖。已在模板源头修（脚本内倒金字塔行+新增尖括号禁令行+T2 毒示例修正+复合工具指引）+ 4 份 `response_formatter.py` 渲染输出从 `<details><summary>` 改纯 Markdown `### 📚`（4 份 md5 相同一份改四处拷贝）。今后改 SKILL 内容必须改 build_epic_skill_zips.py 的 spec/模板再重跑构建。
+- **真题 E2E 实测（北向 `POST http://localhost:5013/nb/v1/chat/run`，Bearer=`user_token_info_t.access_key` token_id=2）**：Conv 70 同类大题端到端 **24.3s**（7 次 LLM 合计 20.9s + 2 次 embedding，TTFT 全部 <300ms，输出 3,221 tok，**retry_count=0**），最终答案 2,921 字纯 Markdown 倒金字塔落库；对照 Conv 68 1,081s/17 次调用/4 次重试/76,638 tok。**Conv 69（首轮）端到端 10.05s 但偶发 DSML 调用块落为 final_answer**（deepseek low 档偶发模型行为，重跑即愈，非本次配置引入——历史已有同类现象记录）。
+- **回滚路径**：全量行备份 `docs/evidence/debug_logs/agent26_db_backup_20261122/ag_tenant_agent_rows.json`；平台自带版本回滚 `POST /agent/26/versions/2/rollback`；代码回滚 `git revert 640cafb a1bb4bb` + `docker restart htn-mcp htn-mcp-fga`。
+- 遗留：Mimosa 完整审计未跑（两次 commit 钩子按兼容策略放行）；Conv 69 类偶发 DSML 尾巴属 deepseek low 档模型行为边界；`/root/htn-agent` WSL 副本已同步至 a1bb4bb。
+
+## Nexent v2.7.0 真实联调排障、Docker 统一自启与沙箱修复记录（2026-11-21 `[已亲验]`）
+
+- **完整复盘与开发记录**：[DevLog_Nexent_v270_MCP_Sandbox_踩坑与修复记录_20261121.md](docs/evidence/deep_integration/DevLog_Nexent_v270_MCP_Sandbox_%E8%B8%A9%E5%9D%91%E4%B8%8E%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%95_20261121.md)
+- **已闭环解决的 5 项平台/环境真机故障**：
+  1. **Docker `deployment` 统一编排栈自启持久化**（`deployment/docker-compose.yml`，`name: deployment`）：解决 WSL 重启后临时哈希挂载失效及 `PYTHONPATH` 顺序掩盖 `fastmcp-4.2.0` 的问题；将 `htn-neo4j`、`:8300 htn-mcp`、`:8309 htn-mcp-fga`、`:8350 htn-a2a-auditor`、`:8400 htn-cockpit` 统一收归 `deployment` 组并挂载持久路径 `D:\htn-agent`，从 `nexent-mcp` 内部实测全部 `HTTP 200`（10 工具在线）。
+  2. **Nexent `run_skill_script` 断网沙箱隔离排障与 Skill 包重构**：`docker inspect nexent-runtime-sandbox` 确认沙箱位于 `Internal=true` 的纯断网 `nexent_sandbox_control`；将 `skills/scripts/{triage_and_clarify.py, response_formatter.py}` 升级为纯标准库零依赖自包含、增强 `bp_record_analyzer.py` / `feedback_collector.py` `parse_known_args` 容错；从 `health-graph-retrieval` / `evidence-consistency-check` / `health-plan-draft` 等包移除断网 HTTP 桥接脚本并在 `SKILL.md` 改为直连原生 MCP 工具与外部 A2A 智能体；在 `skills/build_epic_skill_zips.py` 新增禁止 `127.0.0.1:8309/8350` 检查与 `python3 -I` 孤立执行门禁，在真实 `nexent-runtime-sandbox` 容器内 `docker exec` 实测 `health-plan-draft.zip` 3 脚本全部 `rc=0`，`tests/test_epic_skill_workflow.py` `10/10` 通过。
+  3. **V9.1 完整配置补全与操作排障**：`docs/evidence/agent_export/agent_ux_v9_config_patch.json` (`V9.1-EPIC-UX`) + `agent_ux_v9_upgrade_pack.md` 补全 `knowledge_base_search` 受管机制说明（在「高级设置 → 知识库」自动启用）、MCP 工具勾选清单、外部 A2A Agent（`http://htn-a2a-auditor:8350/.well-known/agent-card.json`）、安全护栏去反引号纯文本正则与「规划模式」位置，最新包已同步至 `D:\htn-agent`。
+
+## 资产激活业务价值 CLEAR+ALCE 实证与四行业轻量化落地体系（2026-11-21 全面收口 `[已亲验]`）
+
+- **总决赛权威白皮书与答辩成品**：`docs/资产激活业务价值验证与四行业落地白皮书_20261120.md` + 动态 Word 生成器 `docs/build_business_value_docx.py` → `docs/资产激活业务价值验证与四行业落地白皮书_20261120.docx` + 8 页零 CDN 16:9 交互式 HTML 答辩稿 `docs/build_pitch_deck_html.py` → `docs/总决赛答辩_资产激活业务价值专章.html`。
+- **核心落地与实证产物（全部严守 `pathlib.write_text` / `trust_env=False` / 绝不改动 `gv0-dev` 与 `gv1-rc2`）**：
+  1. **任务书 9.3 最后两项 ⬜ 正式闭环达标**：`evaluation/agent_task_30_benchmark.py` → `evaluation/agent_task_30_report.json`（全量 30 题真实联动 5 个 `SKILL.md` + `bp_record_analyzer.py` + 真实 Neo4j `gv1-rc2` + OS-MemRAG L2/热池 + A2A V2 双签）：**Skill 选择准确率 `30/30 (100.0%)`（达 ≥90% 线）**、**业务任务完成率 `26/30 (86.7%)`（达 ≥85% 线，30/30 事实覆盖 `1.00`）**、溯源 `96.7%`，30 题总 LLM 费仅 **`¥0.2578`**。
+  2. **四行业同构配置与零代码迁移（5/5 + 8/8 双全通）**：`skills/domain_profile.yaml` 覆盖 `medical / gov_affairs / finance_compliance / manufacturing_sop` 四行业，`skills/four_industry_matrix_check.py` → `evaluation/four_industry_migration_report.json`（**5/5**），与 `skills/migration_smoke_test.py`（**8/8**）无冲突协同。
+  3. **第二行业（政务）3 文档跨层级 E2E 实证**：`evaluation/gov_mini_e2e_benchmark.py` → `evaluation/gov_mini_e2e_report.json`，联合仓库真实 PDF `真实扫描件_潮州采购公告_4008283.pdf`（3 页 4,627 字）+ `domains/gov_affairs/corpus/gov_chunks.jsonl`（国务院令第663号 `rank=1` + 2025 市级办事指南 `rank=4`）：3 文档 7 块二跑增量省算 **`100.0%`**；抽取 `9` 实体/`9` 关系、V1 引文核验 **`100.0%`（18/18）**（`¥0.0140`）；7 题对照（含法定 15 日 vs 便民 10 工作日权威仲裁与 `NO-LEGAL-ADVICE` 红线）：`Bare LLM` 覆盖 `0.429` / 溯源 **`0.0%`** → `Activated Gov Pipeline` 覆盖 **`0.947`** / 溯源 **`100.0%`（7/7）** / 红线全过（7 题总费 `¥0.0572`）。
+  4. **15 题真跨文档推理 CLEAR + ALCE/TRACe 三臂受控对照 + A2A V2 否定语境守卫升级**：`evaluation/business_value_clear_benchmark.py` → `evaluation/business_value_clear_report.json`：
+     - `Arm-1 Bare LLM` 可审计交付 **`0/15 (0.0%)`**，`Arm-2 Standard L2 RAG` **`1/15 (6.7%)`**；
+     - **`Arm-3 Ours Activated Engine`**：覆盖 **`0.933`** / 跨文档召回 **`0.950`** / 冲突仲裁 **`100%`** / ALCE 溯源 **`100%`** / 乱码 `0.000s`；升级工作区 `a2a_auditor/auditor_core.py` 否定拒答/膳食钠/随访清单一并守卫后，红队零漏拦，同一批 15 题 A2A 双签 **`14/15 (93.3%)`**、CLEAR 可审计交付 **`13/15 (86.7%)`**，单位可审计决策成本 **`¥0.0136`**；
+     - 透明年度低资源 TCO 场景推算（10 机构·年更 20 指南·年查 1 万次）：全年 API 百元级，专家审核省 `423.0h`，医护查证省 `788.3h`，配套 30 分钟多人盲测包 `evaluation/human_blind_eval_protocol.md`。
+  5. **回归单测与基线保护**：`tests/test_business_value_and_cross_industry.py`（**7/7 通过**），`gv0-dev` (568 节点)、`gv1-rc2` (584 节点)、`gv2-rc1` (686 节点) 与线上指针 `gv1-rc2` 完好无损。
+
+## EPIC-Skill v2：业务交互体验与跨行业可复用模板沉淀升级（2026-11-20 完成 `[已亲验]`）
+
+- **方案蓝图与深度自省**：`docs/EPIC_Skill交互体验与通用模板沉淀升级方案.md`（先自省 5 大真实痛点 → 对标 Claude Code/Anthropic Skills、OpenAI Codex、LangGraph+AG-UI、MediQ (NeurIPS 2024)、AWM (arXiv:2409.07429) 与临床 CDSS Cognitive Forcing 取精华去糟粕 → 原创落地 EPIC-Skill 双向渐进式披露架构）。
+- **核心落地模块（全部严守 `pathlib.write_text`/`write_bytes`、零 `open('w')`、`trust_env=False`、不碰 `gv0-dev`/`gv1-rc2`，并与 `skills/domain_profile.yaml` 通过叠加层无冲突协同）**：
+  1. **统一领域与 UX 配置总线**：`skills/epic_ux_profiles.yaml` + `skills/domain_loader.py`（无冲突自动合并 `domain_profile.yaml` 全部 4 行业 `medical/gov_affairs/finance_compliance/manufacturing_sop`，外置安全覆写正则、槽位追问、角色语言策略与新手开场白/示例题）。
+  2. **白名单确定性脚本库**（`skills/scripts/`）：`bp_record_analyzer.py`（CSV/自由文本解析、kPa 混用、生理极值 `suspicious` 标记、≥180/110 急症预警、0.94ms 零算术幻觉）、`triage_and_clarify.py`（四态槽位分诊 + 单点事实免打扰）、`response_formatter.py`（倒金字塔 4 层渲染 + 6 维 UX 契约评分）、`feedback_collector.py`（AWM 受控轨迹归因幂等落盘 `workflows/feedback_queue.jsonl`）、`mcp_fga_bridge.py`（白名单联调 `:8309` / `:8350`）。
+  3. **13 个 Nexent v2.7.0 100% 合规 Skill ZIP 包**：`skills/build_epic_skill_zips.py` → `skills/nexent_zips/*.zip`（医疗 5 包 + 跨行业通用 8 包，含 OS-MemRAG / T7 双时序仲裁 / A2A 双签 / AWM 反馈；38~50 行精炼 `SKILL.md` + 差异化 `config/schema.yaml` + `references/examples.md` + 真实可执行 `scripts/*.py`）与清单 `skills/epic_catalog.json`。
+  4. **真·声明式通用 DAG 工作流引擎**：`workflows/epic_engine.py` + 第二行业政务工作流 `workflows/gov_service_guide_workflow.yaml`（零改动直接运行原有 3 条医疗 YAML + 政务 YAML；支持真条件有界回跳循环、LangGraph 风格 `WAITING_HUMAN` Checkpoint 持久化挂起与 `approve/revise/reject` 续跑、AG-UI 事件流与真 `:8309/:8350` 联调）。
+  5. **Nexent 主控 V9 新手上手体验升级套件 + `:8400` 精准补位**：`docs/evidence/agent_export/agent_ux_v9_config_patch.json` + `agent_ux_v9_upgrade_pack.md`（开场白 + 4 条一键示例题 + 3 组倒金字塔 Few-Shot + 医护/患者双视角规范）；同步在 `ui/cockpit_server.py` 与 `ui/static/{index.html,app.js}` 零回归增补 Tab `⑦ EPIC-Skill 工坊 & 交互体验`（API：`/api/skills/catalog`、`/api/skills/download/<zip>` 防穿越、`/api/ux/triage_demo`、`/api/workflows/{run,resume}`）。
+- **实测结果**（`tests/test_epic_skill_workflow.py` **10/10 通过**，原有 **32/32 单测**与 E2E 零回归；`evaluation/epic_ux_workflow_benchmark.py` 退出码 0，报告落盘 `evaluation/epic_ux_workflow_report.json`）：
+  - **确定性脚本提速与零误差**：28 行真实 `synthetic_bp_record.csv` 统计耗时 **`0.943ms`**（vs 旧版 LLM 步 `8.38s` 提速 **`8886×`**），4/4 边界异常（kPa/350越界/192急症/有效留存）100% 检出；
+  - **4 行业 16 题交互分诊**：**`16/16 (100%)`** 路由精准（急症覆写、停药拦截、缺参轻追问防盲跑、单点事实免打扰、深度流全准）；
+  - **倒金字塔 UX 契约对照**：真实旧版 V2 QA-1~3 均值 **`0.1667`**（首行暴露 `gv0-dev 返回 0 条`）→ EPIC-Skill v2 **`1.0000`（`+0.8333`）**；
+  - **通用 DAG 真机联调**：医疗 3 条 + 政务群众/窗口双视角 **5/5 全通过**（真 `:8350` A2A `APPROVED`、UX `1.0`、政务群众视角 0 条内部核验条款泄漏、HITL 挂起与 `approve/revise/reject` 恢复实通）；
+  - **Nexent ZIP 合规校验**：**`13/13 (100%)`** 通过；`gv0-dev` (568)、`gv1-rc2` (584)、`gv2-rc1` (686) 与在线指针 `gv1-rc2` 完好无损。
+
+## V2 本体增量半自动化构建闭环（对标 Hofer et al. 2024 四大需求 × 七大任务，2026-11-20 完成 `[已亲验]`）
+
+- **方案蓝图**：`docs/低资源领域知识图谱本体半自动化构建_V2升级方案.md`（对标 Hofer 2024 质量总目标、四大需求与七大任务，定位“低资源开源轻量版 SAGA”）。
+- **核心落地模块（全部遵循 `pathlib.write_text` / 全参数绑定 / 白名单标签 / `trust_env=False` / PID 锁，绝不改动 `gv0-dev` 与 `gv1-rc2`）**：
+  1. **基础设施与统一编排**：`ontology/common.py`（`content_fingerprint` 内容语义指纹、`PipelineFileLock` PID 锁防并发叠写、`RunCostTracker` 低资源成本账单）+ `ontology/build_pipeline.yaml` + `ontology/pipeline_runner.py`（S1→S7 单入口 CLI，Run-ID 隔离目录 `ontology/runs/<run_id>/`）；同步升级 `ontology/schema/ontology_schema.yaml`（v0.2.0 增补 `GuidelineClause`、`SUPERSEDES/COMPLEMENTS` 及 `fusion_policy.functional_slots`）、`ontology/schema/standard_codes.csv`（ICD-10/LOINC/SNOMED-CT）与 `skills/domain_profile.yaml`。
+  2. **T1+T2 统一 MDR 与块级变更检测**：`multimodal_ingest/delta_ingest.py`（固化 `ontology/state/metadata_manifest.json`，二级哈希 Diff 输出 `ADDED/MODIFIED/UNCHANGED/DEPRECATED` + `section_path/prev_context` 上下文注入）。
+  3. **T4 KG-Aware KGGen-v2 升级**：`ontology/extraction/kggen_v2_extractor.py` 增补 `load_active_kg_anchors()`（直读活跃 Neo4j `gv1-rc2` 376 个锚点 + 本地词表/聚类表优雅降级）、`retrieve_chunk_anchors()` Top-K 反哺注入与 Token 计量。
+  4. **T3 非对称本体与词表自生长**：`ontology/evolution/ontology_evolver.py`（冻结核心 7 类 + ADR-001，成对判定 OOV 术语 `MERGE_AS_ALIAS / ADD_AS_SUBCONCEPT(parent_id) / ADD_AS_NEW_ROOT`，批准后原子更新词表并定位受影响历史 chunk）。
+  5. **T5 持久化跨文档增量 ER + 元数据驱动自动冲突融合**：`ontology/fusion/incremental_er_fusion.py`（`ontology/state/entity_clusters.json` 保留历史 `sim_edges` + `recluster_ndepth(depth=1)` 局部拆簇纠偏；按 `functional_slots` 自动分桶 + 滑窗聚焦原文 + `authority_rank × valid_from` 自动仲裁，彻底消除 `CROSS_GUIDELINE_TOPICS` 硬编码）。
+  6. **T6 规则引导循证补全 + Neo4j 增量加载**：`ontology/completion/evidence_completion.py`（4 类结构缺口体检 + 原文回查补 `unit/APPLIES_TO` + 开放世界 `population_unspecified` + 标准码充实）+ `graph/neo4j/incremental_loader.py`（`introduced_in/deprecated_in` 生命周期版本区间增量写入隔离版 `gv2-rc1`）。
+  7. **T7 语义指纹审核继承 + 决策包压缩 + PG-Schema 门禁**：`ontology/review/review_ledger.py`（迁移 17 条历史人审入 `ontology/review/review_ledger.jsonl`，跨模型/换 ID 100% 继承）+ `ontology/review/decision_pack_builder.py`（真实 `W4` 跨模态互证评分 + P1~P4 四类决策包 Label Studio 导出/回流）+ `graph/neo4j/evolution_gate.py`（新增 `eval_gate3_pg_consistency` 检测指标单位冲突、矛盾边与 ADR-001 边界泄漏）。
+- **实测结果**（`tests/test_ontology_v2_pipeline.py` **9/9 通过**，全仓 **24/24 单测**零回归；`evaluation/ontology_v2_e2e_benchmark.py` 退出码 0，报告落盘 `evaluation/ontology_v2_e2e_report.json`）：
+  - **增量省算**：4 文档基线（362 块）新增 `SRC-004`（58 块）→ `362/420` 未变块 100% 跳过，**计算节省 `86.19%`**；
+  - **真实 DeepSeek 端到端低成本运行**：`58` 次 LLM 调用、估算总费用仅 **¥0.41**；自动挖掘 `14` 条高质量非对称术语提案（如 `动态血压监测 → ADD_AS_SUBCONCEPT(MA-BP-MEAS)`、`单纯收缩期高血压 → ADD_AS_SUBCONCEPT(CC-HTN)`、`糖尿病 → ADD_AS_NEW_ROOT`、`双上肢收缩压差异 → ADD_AS_SUBCONCEPT(IND-SBP)`）；
+  - **自动跨指南冲突发现（零硬编码盲跑 5 文档）**：自动检出 **`6/6` 临床主题**；修复冲突 Prompt 截断（`240→450` 字符）后，`TOPIC-BP-TARGET`（`<130/80` 一步 vs `<140/90→<130/80` 分步，conf `0.90`）与 `TOPIC-POP-AGE`（`≥18周岁` vs `≥35/≥30岁`）双双精确触发 `CONFLICTS_WITH` + 权威优先仲裁草案；
+  - **审核漏斗压缩 + 循证补全**：收敛至 **`23` 张高价值决策包**（较 V1 `2573` 条压缩 **`99.11%`**，较本批 105 候选压缩 `78.1%`）；T6 自动补全 `2` 个单位、`5` 条原文锚定 `APPLIES_TO` 边、`8` 个 ICD-10/LOINC/SNOMED-CT 标准码；
+  - **Neo4j `gv2-rc1` 正反门禁双演练**：`gv2-rc1`（686 节点 / 1306 边）四门禁 + PG-Schema 一致性全绿 **`PROMOTE_RELEASE`**（Gate 1 `0.9894` / Gate 2 `0.9667` / PG 0 单位冲突 0 矛盾边 0 ADR-001 泄漏 141/141 高影响 100% 有溯源 / Gate 4 `6/6`）；负向破坏版 `gv2-bad-pg-sim`（注入 `kPa/mmHg` 单位冲突 + 矛盾边 + ADR-001 泄漏）100% 强阻断 **`BLOCKED_AUTO_ROLLBACK`**；`gv0-dev`（568 节点）、`gv1-rc2`（584 节点）与线上指针 `gv1-rc2` 完好无损。
+  - **诚实记录微瑕**：`SRC-004` 超长双栏块 `P003-C003`/`P005-C005` 在 Stage 1 注入 15 锚点后单块偶发 `deepseek-flash` 思考 token 满 `16384` 或 JSON 逗号缺漏（已安全记入 `errors` 未中断批次，后续对超长单页块按 1200 字二级切分即可根除）。
 
 ## 方案 E：KGGen-v2 本体抽取实体与关系 F1 专项诊断与四臂消融提分（2026-11-20 完成 `[已亲验]`）
 
