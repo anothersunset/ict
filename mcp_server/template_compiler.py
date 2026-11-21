@@ -99,19 +99,27 @@ def compile_domain_templates(pack: DomainPack) -> Dict[str, str]:
             "       r.condition_note AS condition, r.quote AS quote "
             "LIMIT $limit"
         ),
-        # T2 修复（2026-11-22）：原版对 {name: $condition_name} 精确匹配，模型传主题短词必然 0 条。
-        # 现支持"精确名 OR 关键词包含"双入口：keywords 由 server.run_template 从 condition_name 自动分词注入，
-        # 仍全参数绑定，零注入面；新增 condition 列返回命中条件名，便于上层去重与溯源。
+        # T2 修复（2026-11-22 v2 审查整改）：①精确名 OR 关键词包含双入口根治主题词必空；
+        # ②按 (condition, action) 聚合指标与代表性证据，根治双 OPTIONAL MATCH 笛卡尔重复行挤爆预算；
+        # ③显式返回 from_cls=labels(m)[0] 供 FGA 策略引擎按实体类隔离（患者角色自动拦截内部管理动作）；
+        # ④保留 indicators[0] AS indicator 兼容旧单值键的下游消费。
         "T2_multihop_from_condition": (
             f"MATCH (c:{root_cls}) "
             "WHERE c.graph_version = $gv "
             "AND (c.name = $condition_name "
             "     OR ($keywords <> [] AND any(kw IN $keywords WHERE c.name CONTAINS kw))) "
-            f"MATCH path = (c)-[:{act_rel}*1..2]-(m:{act_cls}) "
+            f"MATCH (c)-[:{act_rel}*1..2]-(m:{act_cls}) "
+            "WHERE m.graph_version = $gv "
+            "AND coalesce(m.review_status, '') <> 'rejected_v1' "
             f"OPTIONAL MATCH (m)-[:{ind_rel}]->(i:{ind_cls}) "
             "OPTIONAL MATCH (m)-[:SUPPORTED_BY]->(f:EvidenceFragment) "
-            "RETURN DISTINCT c.name AS condition, m.name AS action, i.name AS indicator, "
-            "       f.text AS evidence, f.page AS page, f.section_no AS section LIMIT $limit"
+            "WITH c.name AS condition, m.name AS action, labels(m)[0] AS from_cls, "
+            "     collect(DISTINCT i.name)[0..8] AS indicators, "
+            "     [x IN collect(DISTINCT {text: f.text, page: f.page, section: f.section_no}) "
+            "      WHERE x.text IS NOT NULL][0] AS ev "
+            "RETURN condition, action, from_cls, indicators, indicators[0] AS indicator, "
+            "       ev.text AS evidence, ev.page AS page, ev.section AS section "
+            "ORDER BY action ASC LIMIT $limit"
         ),
         "T3_evidence_of_recommendation": (
             f"MATCH (r:{ev_cls}) WHERE r.name CONTAINS $keyword AND r.graph_version = $gv "

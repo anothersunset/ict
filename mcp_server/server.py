@@ -492,6 +492,9 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
         def _t2():
             t = time.time()
             rows = run_template('T2_multihop_from_condition', {'condition_name': cond, 'limit': 24, 'gv': gv})
+            # 零信任 FGA：显式打标实体类（模板已返回 from_cls，此处保底防御），患者角色按策略拦截内部管理动作
+            for r in rows:
+                r.setdefault('from_cls', 'ManagementAction')
             rows, _ = _FGA_ENGINE.filter_graph_results(rows, policy)
             timings['t2_multihop_s'] = round(time.time() - t, 3)
             return rows[:limit]
@@ -513,18 +516,21 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
                 s = rq.Session()
                 s.trust_env = False
                 es_base = os.environ.get('HTN_ES_URL', 'http://localhost:9210').rstrip('/')
+                # size=8 留足 FGA 过滤余量；文档标题取 filename（真实 PDF 文件名，根治 title 为空的缺陷）
                 r = s.post(f'{es_base}/{KB_INDEX_NAME}/_search',
                            json={'query': {'match': {'content': {'query': topic}}},
-                                 '_source': ['title', 'content'], 'size': 4},
+                                 '_source': ['filename', 'title', 'content'], 'size': 8},
                            auth=('elastic', es_pw), timeout=8)
                 r.raise_for_status()
-                out = []
+                candidates = []
                 for h in r.json().get('hits', {}).get('hits', []):
                     src = h.get('_source') or {}
-                    out.append({'title': str(src.get('title') or '')[:60],
-                                'excerpt': re.sub(r'\s+', ' ', str(src.get('content') or ''))[:220]})
+                    candidates.append({'title': str(src.get('filename') or src.get('title') or '')[:80],
+                                       'excerpt': re.sub(r'\s+', ' ', str(src.get('content') or ''))[:220]})
+                # 零信任 FGA：公众边界词守卫（配备/分析仪/心电图机等）+ PII 脱敏，与图谱通道同策略
+                candidates, _ = _FGA_ENGINE.filter_graph_results(candidates, policy)
                 timings['kb_excerpts_s'] = round(time.time() - t, 3)
-                return out
+                return candidates[:4]
             except Exception as e:
                 channel_errors['guideline_excerpts'] = f'{type(e).__name__}: {str(e)[:120]}'
                 timings['kb_excerpts_s'] = round(time.time() - t, 3)
@@ -587,21 +593,72 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
             'channel_errors': channel_errors,
             'timings_s': timings,
             'elapsed_s': round(time.time() - t0, 3),
-            'fga_receipt': (f"role={policy.role_id}({policy.label_zh}) acl={_ACL_MODE} "
-                            f"tenant={caller.get('tenant_id') or 'internal'} "
-                            f"alerts={len(caller.get('security_alerts', []))} "
-                            f"rows: t1={len(t1_rows)} t2={len(t2_rows)} t7={len(t7_topics)} kb={len(kb_rows)}"),
         }
-        # 单包硬预算：超 4800 字符时先丢原文摘录通道、再把引文压到 100 字，保图谱与冲突仲裁优先
+        # 患者视角免责声明（与 compare_guideline_versions 对齐，Policy-as-Data 透出）
+        if policy.append_patient_disclaimer:
+            bundle['patient_safety_notice'] = _FGA_ENGINE.public_disclaimer
+
+        def _rebuild_receipt(trimmed_note: str = ''):
+            ch = bundle['channels']
+            bundle['fga_receipt'] = (
+                f"role={policy.role_id}({policy.label_zh}) acl={_ACL_MODE} "
+                f"alerts={len(caller.get('security_alerts', []))} "
+                f"rows: t1={len(ch['graph_relations'])} t2={len(ch['condition_multihop'])} "
+                f"t7={len(ch['version_conflicts'])} kb={len(ch['guideline_excerpts'])}"
+                + (f" ({trimmed_note})" if trimmed_note else "")
+            )
+
+        # 分级保底 ≤4800 字符硬预算（审查整改 v4）：先压引文保四通道完整，再按配额缩条数（绝不把 KB 砍光），最后循环兜底
+        BUDGET = 4800
+        _rebuild_receipt()
         text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
-        if len(text) > 4800:
-            bundle['channels']['guideline_excerpts'] = []
+        trim_steps = []
+        if len(text) > BUDGET:
             for row in bundle['channels']['graph_relations'] + bundle['channels']['condition_multihop']:
                 for k in ('quote', 'evidence', 'condition'):
-                    if row.get(k) and len(str(row[k])) > 100:
-                        row[k] = str(row[k])[:100] + '…'
-            bundle['budget_note'] = '超预算已裁剪：原文摘录通道丢弃、引文截断至 100 字'
-            bundle['fga_receipt'] = bundle['fga_receipt'].replace(f"kb={len(kb_rows)}", 'kb=0(已按预算裁剪)')
+                    if row.get(k) and len(str(row[k])) > 90:
+                        row[k] = str(row[k])[:90] + '…'
+            for kb in bundle['channels']['guideline_excerpts']:
+                if kb.get('excerpt') and len(kb['excerpt']) > 150:
+                    kb['excerpt'] = kb['excerpt'][:150] + '…'
+            for tb in bundle['channels']['version_conflicts']:
+                if tb.get('arbitration_rule') and len(tb['arbitration_rule']) > 140:
+                    tb['arbitration_rule'] = tb['arbitration_rule'][:140] + '…'
+                for c in tb.get('clauses') or []:
+                    if c.get('quote') and len(c['quote']) > 90:
+                        c['quote'] = c['quote'][:90] + '…'
+            trim_steps.append('引文压缩')
+            _rebuild_receipt('已按预算压缩')
+            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+        if len(text) > BUDGET:
+            bundle['channels']['graph_relations'] = bundle['channels']['graph_relations'][:6]
+            bundle['channels']['condition_multihop'] = bundle['channels']['condition_multihop'][:5]
+            bundle['channels']['version_conflicts'] = bundle['channels']['version_conflicts'][:1]
+            bundle['channels']['guideline_excerpts'] = bundle['channels']['guideline_excerpts'][:3]
+            trim_steps.append('按配额缩减条数(t1≤6/t2≤5/t7≤1/kb≤3)')
+            _rebuild_receipt('已按预算配额裁剪')
+            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+        while len(text) > BUDGET:
+            ch = bundle['channels']
+            if len(ch['graph_relations']) > 3:
+                ch['graph_relations'].pop()
+            elif len(ch['condition_multihop']) > 3:
+                ch['condition_multihop'].pop()
+            elif len(ch['guideline_excerpts']) > 2:
+                ch['guideline_excerpts'].pop()
+            elif len(ch['version_conflicts']) > 0:
+                ch['version_conflicts'].pop()
+            elif len(ch['guideline_excerpts']) > 0:
+                ch['guideline_excerpts'].pop()
+            else:
+                break
+            if '二级硬预算截断' not in trim_steps:
+                trim_steps.append('二级硬预算截断')
+            _rebuild_receipt('硬预算裁剪')
+            bundle['budget_note'] = '超 4800 预算已分级裁剪：' + ' → '.join(trim_steps)
+            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+        if trim_steps and 'budget_note' not in bundle:
+            bundle['budget_note'] = '超 4800 预算已分级裁剪：' + ' → '.join(trim_steps)
             text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
         return text
     except Exception as e:

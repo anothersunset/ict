@@ -1,7 +1,16 @@
 # HANDOFF — 慢性病健康管理可进化决策智能体（高血压示范）
 
-更新时间：2026-11-22（完成 **会话68慢查询1,081s四病根修复收口**：MCP 代码四修 + 平台侧五步配置全部由 agent 代执行 + 真题 E2E 实测 24.3s/零协议重试/零标签泄漏）
+更新时间：2026-11-22（v3 收口 + **审查整改 v4 闭环**：复合检索包 FGA 零信任补齐/T2 聚合去重/分级预算/技能表真实换行/恢复协议自愈/防拆单；北向 3 轮 0 DSML 0 重试，21 用例 fga 模式全过）
 工程根：`D:\htn-agent`（WSL `/mnt/d/htn-agent`，Docker 挂载真源，已建 Git 仓库；当前工作区 `/root/htn-agent`）· zcode 工作区有任务书固化副本 · 平台账号见 memory
+
+## 审查整改 v4 闭环（2026-11-22，`[已亲验]`，按 docs/审查整改执行方案_会话68性能与FGA补齐_20261122.md 执行）
+
+- **T1 MCP 深修**：T2 模板按 (condition, action) 聚合（`collect(DISTINCT i.name)[0..8]`+代表性证据，根治双 OPTIONAL 笛卡尔重复行，保留 `indicators[0] AS indicator` 向后兼容，新增 `from_cls` 供 FGA 实体类隔离）；`retrieve_htn_evidence_bundle` 五处：_t2() 保底打标+FGA 过滤（患者 t2=0）、_kb() ES `_source` 加 `filename`（title 取 filename 根治空标题，size 4→8）+ 四通道统一 FGA 过滤（公众边界词守卫/PII 脱敏）、`patient_safety_notice` 透出、`fga_receipt` 去 UUID、**四级分级保底 ≤4800 硬预算**（引文压缩→配额 t1≤6/t2≤5/t7≤1/kb≥2→循环兜底，绝不砍光 KB）。
+- **T2 回归固化**：`evaluation/mcp_perf_fix_e2e.py` 扩至 **21 条**（身份参数化 doctor/patient，新增 T2 多动作无重复 ≥2 动作、KB title 非空、limit=10 保 KB≥2、limit=15 击穿压测、患者零机构泄漏、receipt 零 UUID、匿名 ACL_DENIED、跨租户 CROSS_TENANT_DENIED——后两条仅 fga 模式断言）。实测：**open 19/19+2SKIP、fga 21/21 全 PASS**；真容器 :8309/:8300 四身份直探 0 失败（医生 t1=6/t2=5/kb=3；患者 t1=0/t2=0/kb=4+免责声明）。既有单测 3/4 文件全绿（test_real_runtime_sandbox_contract 需宿主 docker CLI，容器内 Ran 0 tests 环境限制非代码回归）。
+- **T3 PG 纠偏 + v4**：`ag_skill_info_t` 22..34 共 13 行 skill_content 经 psycopg2 参数化从磁盘真源重写为**真实换行**（终审 lit_bs_n=f/real_nl=t/has_details=f 全 13 行达标；此前"残留"为 LIKE/heredoc 反斜杠转义歧义误报——复核 SQL 用 `chr(92)||chr(92)||'n'` 零歧义写法）；`enable_protocol_repair_retry=true` 恢复（protocol 自愈兜底 Conv 69 类 DSML）；**发布 v4**（version_id=42，v0/v4 六字段一致：{1}|7|t|6144|reasoning_effort=low，12 工具/8 技能快照）。
+- **T4 防拆单 + 双入口**：workbench_main（agent 1）duty_prompt"### 能力使用"段新增两条（单一子智能体单次合并委派严禁拆分 + 专业题必须委派不得凭记忆直答）；**agent 1 为平台系统代理，publish 被"System Agent is managed by the platform"拒绝——草稿行 runtime 实时生效，版本快照平台策略不允许，如实记录**。北向直连 agent 26 连跑 3 轮原题：**3/3 零 DSML 零 `<details>`、retry 全 0、答案含指南出处**；耗时 18.3/27.0/17.0s（Conv 72 27s 超 25s 阈值 2s），LLM 次数 7/13/5（超"≤5 理想线"，根因=deepseek low 档自主多轮检索波动，duty_prompt 无检索轮数硬上限属第二层遗留）；主控链路 3 轮全部 0 委派直答（模型自主决策，防拆单达成 0≤1 但 subagent_start=1 未复现——演示口径按方案 4.1 方案 B 走直连入口）。
+- **T5 卫生**：备份 JSON 清洗为合法数组（5 rows）；`D:\htn-agent`↔`/root/htn-agent` 全量零差异同步；整改 commit 入库。
+- **回滚**：`git revert <v4_commit>` + `docker restart htn-mcp htn-mcp-fga`；`POST /agent/26/versions/3/rollback`；技能表从磁盘真源重导。
 
 ## 会话68慢查询修复收口（2026-11-22，`[已亲验]`，HEAD=a1bb4bb+）
 

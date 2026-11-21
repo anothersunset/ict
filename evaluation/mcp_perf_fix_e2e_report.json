@@ -1,14 +1,15 @@
 {
- "script": "evaluation/mcp_perf_fix_e2e.py",
- "run_at": "2026-11-21 17:18:13",
+ "script": "evaluation/mcp_perf_fix_e2e.py (v2 审查整改)",
+ "run_at": "2026-11-21 18:16:55",
  "env": {
   "neo4j_uri": "bolt://htn-neo4j:7687",
   "graph_version": "gv1-rc2",
-  "acl_mode": "open"
+  "acl_mode": "fga"
  },
- "cases_total": 13,
- "passed": 13,
+ "cases_total": 21,
+ "passed": 21,
  "failed": 0,
+ "skipped": 0,
  "cases": [
   {
    "name": "T2 精确名 高血压 有结果（旧行为回归）",
@@ -58,12 +59,12 @@
   {
    "name": "复合包耗时 <2s（多轮 ReAct 压缩为一轮）",
    "passed": true,
-   "detail": "0.04s"
+   "detail": "0.05s"
   },
   {
    "name": "复合包 ≤4800 字符硬预算",
    "passed": true,
-   "detail": "chars=4617"
+   "detail": "chars=4110"
   },
   {
    "name": "复合包 ES 原文摘录通道命中",
@@ -74,8 +75,49 @@
    "name": "compare_guideline_versions 回归通过",
    "passed": true,
    "detail": "n=6"
+  },
+  {
+   "name": "T2 多动作无重复（(condition,action) 唯一且覆盖 ≥2 个管理动作）",
+   "passed": true,
+   "detail": "pairs=5 unique=5 actions=['冥想与呼吸训练', '减重代谢手术', '分级管理', '容量管理', '年度评估']"
+  },
+  {
+   "name": "KB 摘录 title 非空（命中真实 PDF 文件名）",
+   "passed": true,
+   "detail": "kb=3 titles=['WS_T_872-2025_基层医疗卫生', '国家基层高血压防治管理指南_2025版.', '国家基层高血压防治管理指南_2025版.']"
+  },
+  {
+   "name": "默认 limit=10 保住 KB 通道（≥2 条且 ≤4800）",
+   "passed": true,
+   "detail": "kb=3 chars=4176"
+  },
+  {
+   "name": "limit=15 硬预算绝不击穿（≤4800）",
+   "passed": true,
+   "detail": "chars=4251"
+  },
+  {
+   "name": "FGA 患者零机构泄漏（t1 无 OrgRequirement / t2=0 / kb 无机构词 / 含患者免责声明）",
+   "passed": true,
+   "detail": "t1=0 t2=0 kb=4 inst_leak=[] role=role=PATIENT_PUBLIC(患者/居民教育视角) acl=fga alerts=0 rows: t1=0 t"
+  },
+  {
+   "name": "fga_receipt 零 UUID 泄漏（无 tenant= 字段）",
+   "passed": true,
+   "detail": "receipt=role=CLINICAL_DOCTOR(基层临床医师) acl=fga alerts=0 rows: t1=6 t2=5 t7=1 kb="
+  },
+  {
+   "name": "匿名调用被零信任拒访（ACL_DENIED）",
+   "passed": true,
+   "detail": "err=ACL_DENIED: anonymous caller forbidden in fga zero-trust mode"
+  },
+  {
+   "name": "跨租户 tenant_anning 被拒访（CROSS_TENANT_DENIED）",
+   "passed": true,
+   "detail": "err=CROSS_TENANT_DENIED: tenant 'tenant_anning' is isolated from primary hypertensio"
   }
  ],
- "elapsed_s": 0.372,
- "note": "①~④ 对应会话68慢查询四项修复；HTTP 真容器 E2E（8300/8309 双身份）由 e2e 阶段另行验证，本报告为镜像内直连用例。"
+ "skipped_cases": [],
+ "elapsed_s": 0.547,
+ "note": "v2 按 20261122 审查整改方案扩充：T2 聚合去重/KB filename/分级预算/患者零泄漏/receipt 瘦身/匿名与跨租户拒访（fga 模式）。"
 }
