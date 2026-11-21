@@ -279,12 +279,9 @@ def render_inverted_pyramid(
         quote = str(ref.get("text") or ref.get("quote") or "").replace("\n", " ")[:140]
         ev_lines.append(f"- **[依据 {idx}] {loc}**：\"{quote}\"")
 
-    lines.append("<details>")
-    lines.append(f"<summary>{lbl_ev}</summary>")
+    lines.append(f"### {lbl_ev}")
     lines.append("")
     lines.extend(ev_lines)
-    lines.append("")
-    lines.append("</details>")
     lines.append("")
     cards.append({"layer": "L3_EVIDENCE_DRAWER", "items": ev_lines})
 
@@ -315,7 +312,7 @@ def evaluate_ux_contract(markdown: str) -> Dict[str, Any]:
     no_tech_in_lead = not bool(tech_leak_pat.search(lead_180))
     conclusion_first = bool(re.search(r"(核心结论|一句话|⚠️|🛡️|🎯|请立即|建议您|请先确认|共\s*\d+\s*次)", lead_240))
     structured = bool(re.search(r"(\n\|.+\||\n-\s*\[[ x]\]|\n\d+\.\s*\*\*)", text))
-    evidence_sep = ("<details>" in text) or ("循证依据" in text) or ("政策文号" in text) or ("依据来源" in text)
+    evidence_sep = ("循证依据" in text) or ("政策文号" in text) or ("依据来源" in text)
     next_step = bool(re.search(r"(下一步|您可以继续|可选参考|请先确认|直接回复)", text))
     safety_present = bool(re.search(r"(不替代|随访医生|立即就医|120|法律意见|专业人员确认|安全边界|温馨提示|辅助提示)", text))
 

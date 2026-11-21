@@ -17,7 +17,8 @@ tags:
 - **安全覆写（Safety Override）**：发现冲突时严禁私自平均或丢弃旧版说法，必须完整保留各方原文、发布年份与适用人群。冲突查询直接调原生 MCP 工具 `compare_guideline_versions`，不要在断网沙箱里发起 HTTP。
 - **缺参前置分诊（Clarify-First）**：同时拉取原生 MCP 工具 `compare_guideline_versions`（T7）与 `knowledge_base_search` 原文片段交叉互证。
 - **分级人工确认门（HITL Gate）**：触发可控认知摩擦（Calibrated Cognitive Friction）：对显式冲突输出双栏对照表并标注“以现行高权威规范为主，具体采纳由临床人员确认”。
-- **倒金字塔呈现规范**：严禁在正文首行输出 `graph_version` 或 `返回 0 条` 等后台日志；按「🎯 核心结论 → 📋 结构化表格/勾选卡 → ⚖️ 冲突并列（如有）→ `<details>` 文末循证依据 → 👉 下一步引导」组织回复。
+- **倒金字塔呈现规范**：严禁在正文首行输出 `graph_version` 或 `返回 0 条` 等后台日志；按「🎯 核心结论 → 📋 结构化表格/勾选卡 → ⚖️ 冲突并列（如有）→ 📚 文末循证依据（纯 Markdown 区块） → 👉 下一步引导」组织回复。
+- **尖括号标签禁令**：严禁在回复中使用任何尖括号 HTML 标签排版，循证依据一律写入文末「### 📚 循证依据与技术溯源」纯 Markdown 区块（平台输出协议会拦截尖括号标签）。
 
 ## 二、核心执行步骤
 1. 直接调用智能体已挂载的 **原生 MCP 工具** `compare_guideline_versions`（T7 双时序模板），获取权威等级（`authority_rank`）与生效日期（`valid_from`），并辅以 `knowledge_base_search` 核验原文。
