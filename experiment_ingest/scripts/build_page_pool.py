@@ -6,13 +6,14 @@
 输出： experiment_ingest/page_pool.csv
 说明：启发式初筛仅供人工选页参考，最终类别以人工确认为准。
 """
+import os
 from pathlib import Path
 import csv
 import sys
 
 import pymupdf
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 RAW = ROOT / "assets" / "raw"
 OUT = ROOT / "experiment_ingest" / "page_pool.csv"
 

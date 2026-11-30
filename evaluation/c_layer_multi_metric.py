@@ -10,6 +10,7 @@ C 层多指标评测（LLM-as-judge 四维，替代单一覆盖率）
 输入： evaluation/c_layer_answers_v3.jsonl（12 个回答）+ 各题 gold/证据
 输出： evaluation/c_layer_multi_metric_report.json
 """
+import os
 import json
 import sys
 import datetime
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(PROJECT_ROOT / 'evaluation'))
 from ablation_c_layer import QUESTIONS, kb_retrieve, graph_retrieve, ds_key  # noqa: E402
 

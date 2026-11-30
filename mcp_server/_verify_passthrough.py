@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """L5 透传链验证脚本：initialize → tools/list → tools/call（带模拟身份）→ 断言。"""
 import json
+import os
 import sys
+from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
+PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT') or Path(__file__).resolve().parents[1])
 
 import requests
 
@@ -86,6 +89,6 @@ ok_echo = ci.get('user_account') == 'nurse01@htn-demo.com' and '骨科护理组'
 print('   身份回显正确:', '✅' if ok_echo else '❌')
 
 # 4) 审计日志落盘
-log = open('D:/htn-agent/mcp_server/audit_log.jsonl', encoding='utf-8').read().strip().splitlines()
+log = (PROJECT_ROOT / 'mcp_server/audit_log.jsonl').read_text(encoding='utf-8').strip().splitlines()
 last = json.loads(log[-1]) if log else {}
 print('4) 审计日志:', len(log), '行 | 最后一条 tool =', last.get('tool'), '| user =', last.get('user_account'))

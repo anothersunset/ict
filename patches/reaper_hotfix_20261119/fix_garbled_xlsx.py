@@ -5,11 +5,12 @@
 「高血压初步诊断评估简易流程图」四环节。
 每个文件先备份为 .bak-fixgarble，再原地替换单元格并回读校验。
 """
+import os
 import shutil
 from pathlib import Path
 from openpyxl import load_workbook
 
-BASE = Path(r"D:/htn-agent/experiment_ingest")
+BASE = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest"
 
 NEW_QUERY = "图中「高血压初步诊断评估简易流程图」依次包含哪四个环节？"
 KEY_FACT = "详细了解病史、体格检查、实验室检查、评估靶器官损害"

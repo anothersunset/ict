@@ -7,6 +7,7 @@
   - 页级对账：每页转写字符数/原文字符数比率
 产出： evaluation/scan_coverage_poc.json
 """
+import os
 import json
 import re
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 import requests
 import fitz
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 DS_KEY = None
 for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
     if line.startswith('DEEPSEEK_API_KEY='):

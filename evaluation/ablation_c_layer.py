@@ -8,6 +8,7 @@ C 层编排消融实验（任务书 9.1 C 层 / 9.6 评分点 1：比较固定�
 指标：gold 要点覆盖率（别名匹配）、延迟、工具调用次数。
 口径：KB 为本地检索模拟（召回层等效）；LLM 生成统一 deepseek-flash。
 """
+import os
 import json
 import re
 import sys
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(PROJECT_ROOT / 'mcp_server'))
 import server  # noqa: E402
 

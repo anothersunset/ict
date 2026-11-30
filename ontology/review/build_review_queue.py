@@ -11,6 +11,7 @@
 排序：低分先审（低置信/高影响优先）；Recommendation/OrgRequirement 高影响置顶。
 审核动作约定：approve=通过 / edit=修改 / reject=拒绝 / defer=暂缓；审核人+理由必填（ONT-04）。
 """
+import os
 import csv
 import datetime
 import io
@@ -18,7 +19,7 @@ import json
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 PATHS = {
     'in': PROJECT_ROOT / 'ontology/extraction/validated_candidates.jsonl',
     'out_csv': PROJECT_ROOT / 'ontology/review/review_queue.csv',

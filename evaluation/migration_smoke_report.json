@@ -1,10 +1,9 @@
 {
-  "test": "多行业迁移烟雾测试（medical → gov_affairs）",
-  "n_tests": 5,
-  "n_pass": 5,
-  "conclusion": "通用模板骨架在 domain_profile 切换后全部可复用",
-  "note": "政务 profile 为演示性烟雾测试，未开展政务领域生产部署（任务书 7.6 口径）",
-  "tested_at": "2026-11-14T02:30:54",
+  "test": "多行业迁移烟雾与动态执行流全链路验证（medical_htn → gov_affairs）",
+  "n_tests": 8,
+  "n_pass": 8,
+  "conclusion": "通用微内核 + DomainPack 在零改动核心代码条件下完成医疗→政务全链路迁移",
+  "tested_at": "2026-11-21T11:50:23",
   "results": [
     {
       "test": "T1 schema 替换",
@@ -14,7 +13,7 @@
     {
       "test": "T2 术语词表替换",
       "pass": true,
-      "detail": "政务词表 3 条，类 {'RequiredMaterial', 'LegalBasis', 'GovService'} 全部落在政务 schema 内"
+      "detail": "政务词表 9 条，类 ['GovService', 'LegalBasis', 'RequiredMaterial'] 全部落在政务 schema 内"
     },
     {
       "test": "T3 查询模板裁剪",
@@ -29,7 +28,22 @@
     {
       "test": "T5 骨架零改动复用",
       "pass": true,
-      "detail": "政务词表加载 8 别名映射；\"居住证办理\"命中=True"
+      "detail": "政务词表加载 27 别名映射；\"居住证办理\"命中=True"
+    },
+    {
+      "test": "T6 DomainPack 双包静态契约与槽位编译",
+      "pass": true,
+      "detail": "medical_htn=True(THRESHOLD_ACTION), gov_affairs=True(TIME_FEE_THRESHOLD), errs=[]"
+    },
+    {
+      "test": "T7 FGA+MCP模板+A2A双签零代码切政务",
+      "pass": true,
+      "detail": "MCP模板编译=True, FGA隔离=True(公众仅见1/2条), A2A政务双签=True"
+    },
+    {
+      "test": "T8 StateGraph 零代码跑通政务全流程+人工门恢复",
+      "pass": true,
+      "detail": "挂起Checkpoint=True, 审批恢复=True, 证据池=6条, A2A=APPROVED"
     }
   ]
 }

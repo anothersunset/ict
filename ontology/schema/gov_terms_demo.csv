@@ -1,4 +1,10 @@
 canonical_id,canonical_zh,canonical_en,class,aliases,unit,notes
-SVC-RESIDENCE,居住证办理,Residence permit application,GovService,居住证申领;办居住证,
-MAT-LEASE,租赁合同,Lease contract,RequiredMaterial,租房合同;房屋租赁协议,
+SVC-RESIDENCE,居住证办理,Residence permit application,GovService,居住证申领;办居住证,,
+MAT-LEASE,租赁合同,Lease contract,RequiredMaterial,租房合同;房屋租赁协议,,
 BAS-REGULATION,居住证暂行条例,Residence permit regulation,LegalBasis,国务院条例,,
+SVC-GOV-PROCURE,政府采购公开招标,Public Government Procurement Bidding,GovService,公开招标;政府采购项目;非集中采购设备,,
+MAT-SME-DECL,中小企业声明函,SME Declaration Form,RequiredMaterial,中小企业声明;小微企业声明函,,
+MAT-QUAL-PROMISE,资格承诺函,Qualification Commitment Letter,RequiredMaterial,投标函;无重大违法记录承诺,,
+BAS-PROCURE-LAW,中华人民共和国政府采购法,Government Procurement Law of PRC,LegalBasis,政府采购法;政府采购法第二十二条,,
+BAS-FIN-2022-3,财库〔2022〕3号文,Caiku [2022] No. 3 Notice,LegalBasis,财库〔2022〕3号;较大数额罚款认定标准,万元,200万元以上较大数额罚款
+BAS-FIN-2020-46,政府采购促进中小企业发展管理办法,SME Government Procurement Measures,LegalBasis,财库〔2020〕46号;中小企业采购管理办法,,

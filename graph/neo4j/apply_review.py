@@ -9,6 +9,7 @@ apply_review（任务书 8.3 演化闭环 / 6.1 第 7 步 / AT-08）
   3. 支持回滚：MCP 查询按 graph_version 过滤，切回 gv0-dev 即回滚（server.py 环境变量）
   4. 产出变更说明 change_log
 """
+import os
 import csv
 import json
 import datetime
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 SRC_GV = 'gv0-dev'
 DST_GV = 'gv1-rc1'
 REVIEW_CSV = PROJECT_ROOT / 'ontology/review/review_queue.csv'

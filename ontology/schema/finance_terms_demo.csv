@@ -1,0 +1,6 @@
+canonical_id,canonical_zh,canonical_en,class,aliases,unit,notes
+FIN-PROD-SME,普惠小微流动资金贷款,SME Working Capital Loan,CreditProduct,小微流贷;小微企业贷款,,
+FIN-RULE-LTV,抵押率上限,Loan-to-Value Cap,RiskRule,抵质押率上限;LTV红线,%,函数性冲突检测槽位
+FIN-RULE-AML,高风险行业禁入清单,High-Risk Sector Exclusion,RiskRule,禁入行业;授信负面清单,,
+FIN-CTRL-DUAL,双人双签审贷审批,Dual-Signoff Credit Approval,InternalControlPolicy,双签审批;风控复核,,对应A2A双签质控
+FIN-REG-CBIRC,流动资金贷款管理办法,Working Capital Loan Regulation,RegulatoryBasis,流贷办法;监管流贷新规,,

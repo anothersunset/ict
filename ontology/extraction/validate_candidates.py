@@ -14,6 +14,7 @@
   N1 术语归一           名称→canonical（术语表精确/别名匹配）；保留原始词形与归一依据
 状态：pass / warn / blocked；blocked 不进入审核队列默认视图。
 """
+import os
 import csv
 import datetime
 import json
@@ -23,7 +24,7 @@ from pathlib import Path
 
 import yaml
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 PATHS = {
     'candidates': PROJECT_ROOT / 'ontology/extraction/ontology_candidates.jsonl',
     'schema': PROJECT_ROOT / 'ontology/schema/ontology_schema.yaml',

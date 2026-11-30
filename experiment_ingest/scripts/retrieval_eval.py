@@ -10,6 +10,7 @@ chunk→页 映射后算 Recall@5 / MRR（gold = manifest 的 doc+page）。
   KB-B：chunk 文本里的【溯源 IMG-... DOC-xxx PNN】标记；
   兜底：chunk 文本对该页转写文本的 50 字探针匹配。
 """
+import os
 from pathlib import Path
 import json
 import csv
@@ -20,7 +21,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from platform_uploader import login, BASE
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 ING = ROOT / "experiment_ingest"
 
 INDEXES = {

@@ -1,0 +1,91 @@
+# =====================================================================
+# 医疗高血压领域：本体槽位原型与声明式题型分类规则
+# 替代原先硬编码在 adaptive_scheduler/config.py & ontology_slot_gate.py 的字典和 if-elif
+# =====================================================================
+default_prototype: GENERAL_GUIDELINE
+
+classification_rules:
+  - prototype: TABLE_LOOKUP
+    any_keywords: ["表格", "等量交换表", "食物交换表", "统计表", "每份", "数值（含单位）"]
+  - prototype: FLOWCHART_BRANCH
+    any_keywords: ["流程图", "下一步", "进入哪个环节", "按图中路径"]
+  - prototype: CONTRAINDICATION_SAFETY
+    any_keywords: ["禁忌", "注意事项", "禁止", "不能运动", "流出道压差"]
+  - prototype: MEASUREMENT_PROTOCOL
+    any_keywords: ["监测", "测量", "频次", "频率", "时间", "随访"]
+    exclude_keywords: ["差异超过", "超过20", "≥180", "180/110", ">25"]
+  - prototype: THRESHOLD_ACTION
+    any_keywords: ["mmHg", "超过", "≥", "≤", ">", "<", "差异", "显著升高", "转诊"]
+
+profiles:
+  THRESHOLD_ACTION:
+    name_zh: 阈值与临床处置型
+    ontology_classes: [HealthIndicator, ManagementAction, Recommendation]
+    required_slots:
+      - id: threshold_condition
+        label: 触发数值/临床条件
+        desc: 明确血压数值、压差或指标触发条件
+      - id: clinical_action
+        label: 规定处置动作/转诊要求
+        desc: 达到该条件后指南明确要求做什么（如转诊、复测、暂缓运动等）
+      - id: clinical_rationale_or_target
+        label: 排查目标/限制前提
+        desc: 为何做此处置或需除外何种疾病/适用何种人群（如除外锁骨下动脉狭窄、伴急性症状等）
+
+  MEASUREMENT_PROTOCOL:
+    name_zh: 测量与随访规范型
+    ontology_classes: [ManagementAction, HealthIndicator, Recommendation]
+    required_slots:
+      - id: frequency_timing
+        label: 频次与时间节点
+        desc: 每天/每周测几次、早晚/服药前/睡前等具体时机
+      - id: operation_detail
+        label: 操作要点与记录要求
+        desc: 每次测几遍、间隔时间、坐位/袖带或记录所有值等核心要求
+
+  TABLE_LOOKUP:
+    name_zh: 表格与量化数值查询型
+    ontology_classes: [TableAsset, HealthIndicator, BehaviorFactor]
+    required_slots:
+      - id: exact_table_identity
+        label: 目标表格/条目精确匹配
+        desc: 必须命中题目所问的具体表格名称与目标行/项（严禁拿蔬菜表等其他表张冠李戴）
+      - id: exact_numeric_value
+        label: 精确数值与计量单位
+        desc: 表格中对应的具体数值区间、能量/克数/毫升/频率及单位
+      - id: baseline_scope
+        label: 基准份量或适用口径
+        desc: 每份基准（如每份90kcal / 5g盐 / 15g酒精）或细分食物类别
+
+  FLOWCHART_BRANCH:
+    name_zh: 流程图决策分支型
+    ontology_classes: [FigureAsset, ManagementAction, Recommendation]
+    required_slots:
+      - id: trigger_node
+        label: 流程图当前条件节点
+        desc: 图中对应的判断框/症状/指标情形
+      - id: next_step_branch
+        label: 下一步决策分支
+        desc: 箭头指向的下一步具体环节、检查或处置步骤
+
+  CONTRAINDICATION_SAFETY:
+    name_zh: 禁忌证与安全红线型
+    ontology_classes: [Recommendation, BehaviorFactor, Population]
+    required_slots:
+      - id: risk_or_contraindication
+        label: 具体禁忌证/危险阈值
+        desc: 明确哪些疾病、压差或血压上限属于禁忌或高危
+      - id: safety_guidance
+        label: 安全处置与注意事项
+        desc: 明确禁忌下的替代建议、运动前后防护或遵医嘱/就医要求
+
+  GENERAL_GUIDELINE:
+    name_zh: 综合指南知识型
+    ontology_classes: [ChronicCondition, Recommendation, Population]
+    required_slots:
+      - id: core_guideline_fact
+        label: 指南核心原则/规定
+        desc: 覆盖问题涉及的核心指南要点与适用人群
+      - id: evidence_trace
+        label: 来源文档依据
+        desc: 有明确指南原文或图谱证据支撑

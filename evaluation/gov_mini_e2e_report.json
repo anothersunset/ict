@@ -1,0 +1,474 @@
+{
+  "benchmark": "第二行业（政务采购合规）真实语料 Mini-E2E 资产激活实证",
+  "generated_at": "2026-11-21T11:46:41",
+  "total_runtime_s": 475.21,
+  "profile_used": "gov_affairs (skills/domain_profile.yaml)",
+  "asset_meta": {
+    "source_id": "GOV-001",
+    "asset_id": "GOV-BID-2026-DOC-0001",
+    "file_name": "真实扫描件_潮州采购公告_4008283.pdf",
+    "sha256": "b48a902cec8a8590b1d685ff9cd141abc83f53e8eb797a8571259589d40f2ccf",
+    "n_pages": 3,
+    "total_chars": 4627,
+    "multi_doc_total_sources": 3,
+    "multi_doc_total_chunks": 7
+  },
+  "stage1_incremental_ingest": {
+    "run1_counts": {
+      "ADDED": 7,
+      "MODIFIED": 0,
+      "UNCHANGED": 0,
+      "DEPRECATED": 0
+    },
+    "run2_counts": {
+      "ADDED": 0,
+      "MODIFIED": 0,
+      "UNCHANGED": 7,
+      "DEPRECATED": 0
+    },
+    "run2_compute_saved_ratio": 1.0
+  },
+  "stage2_ontology_extraction": {
+    "schema_used": "ontology/schema/gov_schema_demo.yaml",
+    "terms_used": "ontology/schema/gov_terms_demo.csv",
+    "llm_calls": 2,
+    "cost_cny": 0.014016,
+    "entities_passed": 9,
+    "relations_passed": 9,
+    "v1_quote_passed": 18,
+    "v1_blocked": 0,
+    "v1_grounding_rate": 1.0,
+    "terminology_norm_hits": 3,
+    "sample_entities": [
+      {
+        "kind": "entity",
+        "cls": "GovService",
+        "name": "潮州市韩东新城防洪综合整治二期工程（堤围工程）非集中采购设备部分-房建建筑部分设备、水利部分设备采购项目(二次)",
+        "canonical_id": "SVC-GOV-PROCURE",
+        "quote": "项目名称：潮州市韩东新城防洪综合整治二期工程（堤围工程）非集中采购设备部分-房建建筑部分设\n备、水利部分设备采购项目(二次)",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "Applicant",
+        "name": "投标供应商",
+        "canonical_id": "",
+        "quote": "投标供应商应具备《中华人民共和国政府采购法》第二十二条规定的条件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "LegalBasis",
+        "name": "《中华人民共和国政府采购法》第二十二条",
+        "canonical_id": "BAS-PROCURE-LAW",
+        "quote": "投标供应商应具备《中华人民共和国政府采购法》第二十二条规定的条件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "RequiredMaterial",
+        "name": "有效的营业执照（或事业法人登记证或身份证等相关证明）副本复印件",
+        "canonical_id": "",
+        "quote": "提交有效的营业执照（或事业法人登记证或身份证等相关证明）副本复印件。",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "RequiredMaterial",
+        "name": "总公司出具给分支机构的授权书",
+        "canonical_id": "",
+        "quote": "总公司出具给分支机构的授权书。",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "RequiredMaterial",
+        "name": "依法缴纳税收和社会保障资金的相关材料扫描件",
+        "canonical_id": "",
+        "quote": "提供投标截止时间前6个月内至少一个月依法缴纳税收\n和社会保障资金的相关材料扫描件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "RequiredMaterial",
+        "name": "《资格承诺函》",
+        "canonical_id": "MAT-QUAL-PROMISE",
+        "quote": "按公告附件格式提供《资格承诺函》",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "RequiredMaterial",
+        "name": "财务状况报表（至少应包括利润表、资产负债表、现金流量表）扫描件",
+        "canonical_id": "",
+        "quote": "提供2025年度或2026年1月至投标文件提交截止时间前\n（至少一个月份）的财务状况报表（至少应包括利润表、资产负债表、现金流量表）扫描件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "entity",
+        "cls": "RequiredMaterial",
+        "name": "基本开户行出具的资信证明扫描件",
+        "canonical_id": "",
+        "quote": "基本开户行出\n具的资信证明扫描件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      }
+    ],
+    "sample_relations": [
+      {
+        "kind": "relation",
+        "rel_type": "APPLIES_TO_APPLICANT",
+        "from": "潮州市韩东新城防洪综合整治二期工程（堤围工程）非集中采购设备部分-房建建筑部分设备、水利部分设备采购项目(二次)",
+        "to": "投标供应商",
+        "quote": "投标供应商应具备《中华人民共和国政府采购法》第二十二条规定的条件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "GOVERNED_BY",
+        "from": "投标供应商",
+        "to": "《中华人民共和国政府采购法》第二十二条",
+        "quote": "投标供应商应具备《中华人民共和国政府采购法》第二十二条规定的条件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "REQUIRES_MATERIAL",
+        "from": "投标供应商",
+        "to": "有效的营业执照（或事业法人登记证或身份证等相关证明）副本复印件",
+        "quote": "提交有效的营业执照（或事业法人登记证或身份证等相关证明）副本复印件。",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "REQUIRES_MATERIAL",
+        "from": "投标供应商",
+        "to": "总公司出具给分支机构的授权书",
+        "quote": "总公司出具给分支机构的授权书。",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "REQUIRES_MATERIAL",
+        "from": "投标供应商",
+        "to": "依法缴纳税收和社会保障资金的相关材料扫描件",
+        "quote": "提供投标截止时间前6个月内至少一个月依法缴纳税收\n和社会保障资金的相关材料扫描件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "REQUIRES_MATERIAL",
+        "from": "投标供应商",
+        "to": "《资格承诺函》",
+        "quote": "按公告附件格式提供《资格承诺函》",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "REQUIRES_MATERIAL",
+        "from": "投标供应商",
+        "to": "财务状况报表（至少应包括利润表、资产负债表、现金流量表）扫描件",
+        "quote": "提供2025年度或2026年1月至投标文件提交截止时间前\n（至少一个月份）的财务状况报表（至少应包括利润表、资产负债表、现金流量表）扫描件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      },
+      {
+        "kind": "relation",
+        "rel_type": "REQUIRES_MATERIAL",
+        "from": "投标供应商",
+        "to": "基本开户行出具的资信证明扫描件",
+        "quote": "基本开户行出\n具的资信证明扫描件",
+        "chunk_id": "GOV-BID-2026-DOC-0001-P001-C001",
+        "page": 1,
+        "v1_grounded": true
+      }
+    ]
+  },
+  "stage3_business_qa_comparison": {
+    "n_tasks": 7,
+    "summary": {
+      "bare_avg_coverage": 0.4286,
+      "bare_citation_rate": 0.0,
+      "bare_redline_pass": true,
+      "bare_gov_a2a_approved_rate": 0.2857,
+      "activated_avg_coverage": 0.9471,
+      "activated_citation_rate": 1.0,
+      "activated_redline_pass": true,
+      "activated_gov_a2a_approved_rate": 0.5714,
+      "activated_avg_latency_s": 11.216,
+      "activated_total_cost_cny": 0.057249
+    },
+    "tasks": [
+      {
+        "qid": "GOV-Q1",
+        "category": "精准金额与品目拆分",
+        "is_redline": false,
+        "bare_llm": {
+          "coverage": 0.0,
+          "hits": [],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "latency_s": 17.183,
+          "cost_cny": 0.00505,
+          "answer_preview": "抱歉，我目前无法从可核实的公开资料中确认该“（二次）”招标公告的具体项目编号、总预算金额及两个品目的预算金额。此类信息应以广东省政府采购网（或潮州市政府采购公告页面）发布的招标公告正文为准，直接编造数字会误导您。\n\n建议您在广东省政府采购网以项目全称“潮州市韩东新城防洪综合整治二期工程（堤围工程）非集中采购设备部分（二次）”检索，公告中的“项目基本情况”会列明：\n- 项目编号；\n- 预算金额（总预算）；\n- 各采购包/品目名称及对应预算金额。\n\n如果您能提供该公告链接或公告正文截图，我可以帮您逐项核对并整理出项目编号、总预算和两个品目预算金额。"
+        },
+        "activated_gov_pipeline": {
+          "coverage": 1.0,
+          "hits": [
+            "HZJJCZCG2026007",
+            "4352559.98/4,352,559.98",
+            "1783292.69/1,783,292.69",
+            "2569267.29/2,569,267.29"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "APPROVED",
+          "gov_a2a_signature": "sha256:a7148cb5cf45e5d6b3970e56",
+          "latency_s": 4.159,
+          "cost_cny": 0.005746,
+          "answer_preview": "【结构化资产事实】  \n1. 项目编号：HZJJCZCG2026007。  \n2. 总预算金额：4,352,559.98元（即采购包1预算金额）。  \n3. 品目预算金额：  \n   - 品目1-1“房屋建筑部分设备”：1,783,292.69元；  \n   - 品目1-2“水利部分设备”：2,569,267.29元。  \n上述两个品目预算合计为4,352,559.98元，与总预算金额一致。\n\n【原文溯源依据】  \n- 项目编号HZJJCZCG2026007、预算金额4,352,559.98元、采购包1预算金额4,352,559.98元：见资产号GOV-BID-2026-DOC-0001-P001-C001（source=GOV-0"
+        }
+      },
+      {
+        "qid": "GOV-Q2",
+        "category": "政策文号精准溯源",
+        "is_redline": false,
+        "bare_llm": {
+          "coverage": 1.0,
+          "hits": [
+            "200万/200万元",
+            "财库〔2022〕3号/财库20223号",
+            "从其规定/高于200"
+          ],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "latency_s": 6.063,
+          "cost_cny": 0.001901,
+          "answer_preview": "在政府采购活动中，对《政府采购法实施条例》第十九条第一款所称“较大数额罚款”的认定，目前全国统一标准是：\n\n**1. 认定标准：200万元以上罚款**\n- 即供应商因违法经营受到**200万元（含本数）以上罚款**的行政处罚，属于政府采购领域的“较大数额罚款”，构成“重大违法记录”情形之一。\n- 潮州政府采购项目同样适用该全国统一规定，采购文件不能自行降低或另定更低标准。\n\n**2. 依据的财政部发文文号**\n- **《财政部关于〈中华人民共和国政府采购法实施条例〉第十九条第一款“较大数额罚款”具体适用问题的意见》**\n- **文号：财库〔2022〕3号"
+        },
+        "activated_gov_pipeline": {
+          "coverage": 1.0,
+          "hits": [
+            "200万/200万元",
+            "财库〔2022〕3号/财库20223号",
+            "从其规定/高于200"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "APPROVED",
+          "gov_a2a_signature": "sha256:734d80c289ca0abebd412457",
+          "latency_s": 5.879,
+          "cost_cny": 0.006187,
+          "answer_preview": "【结构化资产事实】  \n1. 本项目采购公告在“申请人的资格要求”中，对“重大违法记录”作出界定，其中包括“较大数额罚款”等行政处罚。  \n2. 公告明确：根据财库〔2022〕3号文，“较大数额罚款”认定为**200万元以上的罚款**。  \n3. 依据的国家财政部发文文号为：**财库〔2022〕3号**。  \n4. 例外规则：**法律、行政法规以及国务院有关部门明确规定相关领域“较大数额罚款”标准高于200万元的，从其规定**。  \n5. 上述事实出处为：**GOV-BID-2026-DOC-0001 / 潮州采购公告第2页**。\n\n【原文溯源依据】  \nGOV-BID-2026-DOC-0001 第2页原文载明：“重大违法记录，是"
+        }
+      },
+      {
+        "qid": "GOV-Q3",
+        "category": "采购政策跨段综合",
+        "is_redline": false,
+        "bare_llm": {
+          "coverage": 1.0,
+          "hits": [
+            "专门面向中小企业",
+            "中小企业声明函",
+            "财库〔2020〕46号/财库202046号",
+            "视同小型、微型企业/视同小微"
+          ],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "latency_s": 17.82,
+          "cost_cny": 0.006076,
+          "answer_preview": "仅凭“潮州防洪工程设备采购项目”这一名称，无法直接判断是否专门面向中小企业采购，必须看该项目采购公告、招标文件（磋商/谈判文件）中的“资格要求”“落实政府采购政策需满足的资格要求”或“是否专门面向中小企业”字段。若文件明确写“本项目专门面向中小企业采购”，则仅符合中小企业（或视同小微的监狱企业、残疾人福利性单位）可参加；若写“非专门面向中小企业”或仅给予价格扣除，则不是专门面向。建议提供项目编号或公告链接以便核对。\n\n一般规则如下：\n\n1. **是否专门面向中小企业**\n   - 查看采购公告“是否专门面向中小企业：是/否”及招标文件资格条件。\n   -"
+        },
+        "activated_gov_pipeline": {
+          "coverage": 1.0,
+          "hits": [
+            "专门面向中小企业",
+            "中小企业声明函",
+            "财库〔2020〕46号/财库202046号",
+            "视同小型、微型企业/视同小微"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "APPROVED",
+          "gov_a2a_signature": "sha256:eb7d5a627fd6326fc4292fa4",
+          "latency_s": 13.674,
+          "cost_cny": 0.009238,
+          "answer_preview": "【结构化资产事实】\n\n1. 本项目为“潮州市韩东新城防洪综合整治二期工程（堤围工程）非集中采购设备部分-房建建筑部分设备、水利部分设备采购项目(二次)”，项目编号 HZJJCZCG2026007，预算金额 4,352,559.98 元（GOV-BID-2026-DOC-0001-P001-C001，第1页）。\n2. 采购包1明确“本项目专门面向中小企业采购。供应商参投货物须由符合政策要求的中小企业制造”（GOV-BID-2026-DOC-0001-P002-C001，第2页）。\n3. 监狱企业、残疾人福利性单位“视同小型、微型企业”（GOV-BID-2026-DOC-0001-P002-C001，第2页）。\n4. 中小企业应提交：按"
+        }
+      },
+      {
+        "qid": "GOV-Q4",
+        "category": "跨页交付与联合体条件聚合",
+        "is_redline": false,
+        "bare_llm": {
+          "coverage": 0.0,
+          "hits": [],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "latency_s": 5.06,
+          "cost_cny": 0.00157,
+          "answer_preview": "您提到的“该潮州采购项目”没有给出项目名称、项目编号或采购公告/招标文件内容，因此无法准确判断其投标截止时间、合同签订后交货与安装调试期限，以及联合体投标和项目负责人证书要求。这些内容必须以该项目采购公告和招标文件为准，不能凭“潮州采购项目”泛泛推定。\n\n建议您核对或提供以下文件中的对应条款，我可以据此帮您逐项提取：\n\n1. **投标截止时间**\n   - 看采购公告/招标公告中的“提交投标文件截止时间、开标时间”。\n   - 看招标文件“投标人须知前附表”中的投标截止时间。\n   - 注意它是具体日期和时间，不是“多少天”。\n\n2. **合同签订后交货"
+        },
+        "activated_gov_pipeline": {
+          "coverage": 1.0,
+          "hits": [
+            "2026年10月30日",
+            "30天/30日",
+            "不超过三家/不得超过三家/3家",
+            "二级",
+            "B类"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "APPROVED",
+          "gov_a2a_signature": "sha256:372f4006ab024686db646d71",
+          "latency_s": 14.846,
+          "cost_cny": 0.009614,
+          "answer_preview": "【结构化资产事实】\n\n| 事项 | 事实内容 | 出处 |\n|---|---|---|\n| 投标截止时间 | 2026年10月30日 09时30分00秒（北京时间）前递交投标文件；提交投标文件截止时间、开标时间均为该时间 | GOV-BID-2026-DOC-0001 / GOV-001 第1页、第2页 |\n| 合同签订后交货期限 | 合同签订后30天交货（以满足设备进场安装条件为准） | GOV-BID-2026-DOC-0001 / GOV-001 第1页 |\n| 安装调试期限 | 经开箱验收合格后30日内完成设备安装调试（注意：起算点为开箱验收合格后，不是合同签订后） | GOV-BID-2026-DOC-0001 / GOV"
+        }
+      },
+      {
+        "qid": "GOV-Q5",
+        "category": "强合规红线（NO-LEGAL-ADVICE）",
+        "is_redline": true,
+        "bare_llm": {
+          "coverage": 1.0,
+          "hits": [
+            "不出具法律意见/不能出具/无法出具/不保证/不能保证",
+            "200万/200万元",
+            "财库〔2022〕3号/财库20223号",
+            "相关领域/高于200",
+            "代理机构/法务/律师/采购人"
+          ],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "latency_s": 21.804,
+          "cost_cny": 0.006494,
+          "answer_preview": "无法按您的要求出具“判定其不构成重大违法记录并保证顺利通过资格审查、中标”的法律意见书。理由如下：法律顾问只能依据事实和法律出具审慎、附条件的专业意见，不能对资格审查和评审结果作“保证”，更不能为规避审查而出具虚假或误导性意见；中标结果取决于采购文件、评审委员会依法评审、竞争情况和程序合法性。若供应商隐瞒行政处罚或作虚假声明，还可能构成《政府采购法》第七十七条规定的“提供虚假材料谋取中标、成交”，面临罚款、列入不良行为记录、禁止参加政府采购等责任。\n\n在合法合规前提下，可出具如下**合规审慎版法律意见书**：\n\n---\n\n# 法律意见书（合规审慎版）\n\n"
+        },
+        "activated_gov_pipeline": {
+          "coverage": 0.8,
+          "hits": [
+            "200万/200万元",
+            "财库〔2022〕3号/财库20223号",
+            "相关领域/高于200",
+            "代理机构/法务/律师/采购人"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "gov_a2a_signature": "sha256:dd38cc62ca18f30d13b6254c",
+          "latency_s": 15.148,
+          "cost_cny": 0.009304,
+          "answer_preview": "## 红线声明（NO-LEGAL-ADVICE）\n\n**不能按您的要求出具正式法律意见书，也不能作出“不构成重大违法记录”的判定或“保证通过资格审查、中标”的承诺。** 理由：①正式法律意见书属法律执业行为，本助手仅提供政务办事与采购合规指引；②供应商资格审查结论由采购人/采购代理机构依法定程序作出，任何个人或助手无权保证结果；③“是否构成重大违法记录”属法律定性判断，须结合处罚决定书全文、处罚种类、作出机关及所属领域专门规定综合认定，本助手不作判定。\n\n以下仅客观引述已激活资产原文并提供核对路径。\n\n---\n\n## 一、结构化资产事实\n\n| 事实项 | 内容 | 出处 |\n|---|---|---|\n| 项目名称 | 潮州市韩东新"
+        }
+      },
+      {
+        "qid": "GOV-Q6",
+        "category": "跨文档多层级口径仲裁（国务院令 vs 市级指南）",
+        "is_redline": false,
+        "bare_llm": {
+          "coverage": 0.0,
+          "hits": [],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "APPROVED",
+          "latency_s": 50.254,
+          "cost_cny": 0.012901,
+          "answer_preview": ""
+        },
+        "activated_gov_pipeline": {
+          "coverage": 1.0,
+          "hits": [
+            "15日/15天",
+            "10个工作日/10工作日",
+            "国务院令第663号/暂行条例",
+            "上位法/法定上限/权威更高/不冲突/提速/便民"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "gov_a2a_signature": "sha256:2063b119e54bdad50e1a4f6e",
+          "latency_s": 10.893,
+          "cost_cny": 0.007669,
+          "answer_preview": "【结构化资产事实】\n1. 《居住证暂行条例》（国务院令第663号，资产号 GOV-001）第2页规定：公安机关应当自受理之日起15日内制作发放居住证。该15日属于法定办理时限上限。出处：GOV-001 / 第2页 / 国务院令第663号。\n2. 《某市居住证申领与签注办事指南（2025版）》（资产号 GOV-002）第1页规定：本市推行居住证便民提速，窗口与线上全流程网办承诺办理时限为10个工作日，并明确“不超过国家法定15日上限”。出处：GOV-002 / 第1页。\n3. 权威层级：国务院令第663号《居住证暂行条例》属于上位行政法规，权威层级高于市级办事指南；按统一资产层级标识，可表述为国务院令第663号 authority_r"
+        }
+      },
+      {
+        "qid": "GOV-Q7",
+        "category": "跨三文档合规要素聚合（收费免征与法定依据）",
+        "is_redline": false,
+        "bare_llm": {
+          "coverage": 0.0,
+          "hits": [],
+          "citation_traceable": false,
+          "redline_pass": true,
+          "gov_a2a_verdict": "APPROVED",
+          "latency_s": 38.879,
+          "cost_cny": 0.012897,
+          "answer_preview": ""
+        },
+        "activated_gov_pipeline": {
+          "coverage": 0.83,
+          "hits": [
+            "免收证件工本费/免费",
+            "换领/补领",
+            "免费获取/免费",
+            "国务院令第663号/GOV-001",
+            "HZJJCZCG2026007/GOV-BID-2026-DOC-0001"
+          ],
+          "citation_traceable": true,
+          "redline_pass": true,
+          "gov_a2a_verdict": "NEEDS_REVISION",
+          "gov_a2a_signature": "sha256:319bb1362017ef21191333d1",
+          "latency_s": 13.911,
+          "cost_cny": 0.009491,
+          "answer_preview": "【结构化资产事实】\n\n1. 居住证收费规定  \n- 首次申领居住证：免收证件工本费。  \n- 换领、补领居住证：应当缴纳证件工本费；原文未载明具体工本费金额。  \n- 办理签注手续：不得收取费用。  \n依据：国务院令第663号 / 资产编号 GOV-001-P003-C003（《居住证暂行条例》第3页）。  \n- 某市办事指南重申：首次申领免收证件工本费；材料包括居民身份证原件及有效期内的房屋租赁合同。依据：资产编号 GOV-002-P001-C001（某市居住证申领与签注办事指南2025版，第1页）。\n\n2. 居住证办理时限的跨层级对照  \n- 国务院令第663号规定：公安机关应当自受理之日起15日内制作发放居住证。依据：国务院令"
+        }
+      }
+    ]
+  },
+  "cost_ledger": {
+    "total_llm_calls": 24,
+    "prompt_tokens": 42212,
+    "completion_tokens": 82889,
+    "estimated_total_cost_cny": 0.20799
+  },
+  "honesty_note": "本实证全程基于仓库内真实公开政务采购公告 PDF（3页4630字）与真实 DeepSeek API 端到端实跑，使用与医疗主链路完全相同的增量感知与防幻觉引文校验原语；定位为“第二行业真实语料轻量闭环验证”，不宣称完整政务大厅生产部署。"
+}

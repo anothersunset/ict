@@ -7,11 +7,10 @@
     （患者实体类隔离 + 公众边界词守卫 + PII 脱敏 + patient_safety_notice）、ES title 取 filename、
     分级保底 ≤4800 字符硬预算（引文压缩→配额缩减→循环兜底，绝不把 KB 砍光）、fga_receipt 去 UUID。
 运行（容器内，直连真实 Neo4j/ES；HTN_MCP_ACL_MODE=open 或 fga 均可，脚本自适应）：
-  docker run --rm --network nexent_network -v "D:\\htn-agent:/workspace" -w /workspace \\
+  docker run --rm --network nexent_network -v "$(pwd):/workspace" -w /workspace \\
     -e HTN_AGENT_ROOT=/workspace -e NEO4J_URI=bolt://htn-neo4j:7687 -e HTN_MCP_ACL_MODE=fga \\
-    -e HTN_ES_URL=http://nexent-elasticsearch:9200 \\
-    -e PYTHONPATH="/workspace:/home/appuser/.local/lib/python3.12/site-packages:/app/.venv/lib/python3.12/site-packages" \\
-    deployment-mcp:latest python -u evaluation/mcp_perf_fix_e2e.py
+    -e HTN_ES_URL=http://nexent-elasticsearch:9200 -e PYTHONPATH=/workspace \\
+    htn-agent-runtime:latest python -u evaluation/mcp_perf_fix_e2e.py
 全部用例只读。匿名/跨租户拒访断言仅在 ACL_MODE=fga 下生效（open 模式记 SKIP）。
 报告落盘 evaluation/mcp_perf_fix_e2e_report.json。
 """

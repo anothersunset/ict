@@ -3,11 +3,12 @@
 尾部段收尾 v2（resume 模式）：等 12 个 .resume 补齐 → 追加回 tail_X.bin → 合并进主文件 → 校验。
 运行： python finish_tail_v2.py
 """
+import os
 from pathlib import Path
 import sys
 import time
 
-DIR = Path(r"D:\htn-agent\experiment_ingest\models\chinese-clip")
+DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/models/chinese-clip"
 FINAL = DIR / "pytorch_model.bin"
 CL = 753177983
 HAVE = 399744173

@@ -30,13 +30,13 @@ import requests
 
 
 def resolve_root() -> Path:
-    env_r = os.environ.get("HTN_AGENT_ROOT")
+    env_r = os.environ.get("HTN_AGENT_ROOT", "").strip()
     if env_r and Path(env_r).exists():
-        return Path(env_r)
+        return Path(env_r).resolve()
     here = Path(__file__).resolve().parent.parent.parent
     if (here / "deployment").exists():
         return here
-    for cand in (Path("/mnt/d/htn-agent"), Path("D:/htn-agent"), Path("/app")):
+    for cand in (Path("/workspace"), Path("/app"), Path("/root/htn-agent")):
         if cand.exists():
             return cand
     return here

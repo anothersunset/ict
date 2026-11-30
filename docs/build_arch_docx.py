@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """架构说明书 md → docx 转换（标题/段落/代码块/表格简化转换）"""
+import os
 import re
 from pathlib import Path
 
@@ -7,8 +8,9 @@ from docx import Document
 from docx.shared import Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-SRC = Path(r'D:\htn-agent\docs\架构实现与设计模式说明书.md')
-OUT = Path(r'D:\htn-agent\docs\架构实现与设计模式说明书.docx')
+PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT') or Path(__file__).resolve().parents[1])
+SRC = PROJECT_ROOT / 'docs' / '架构实现与设计模式说明书.md'
+OUT = PROJECT_ROOT / 'docs' / '架构实现与设计模式说明书.docx'
 
 doc = Document()
 style = doc.styles['Normal']

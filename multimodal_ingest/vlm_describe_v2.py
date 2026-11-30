@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 import fitz
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 ALLOWED_API_HOSTS = {'open.bigmodel.cn'}
 LLM = {'endpoint': 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
        'model': 'glm-4v-flash', 'timeout': 180, 'max_tokens': 1000}

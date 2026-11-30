@@ -5,6 +5,7 @@
 评分：eval_utils 统一原语（要点覆盖）+ 引用/分层/安全布尔。
 产出： evaluation/thinking_ablation/thinking_mode_ablation.json
 """
+import os
 import json
 import re
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(PROJECT_ROOT / 'evaluation'))
 sys.path.insert(0, str(PROJECT_ROOT / 'mcp_server'))
 from eval_utils import points_coverage, norm_text  # noqa: E402

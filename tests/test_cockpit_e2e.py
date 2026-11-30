@@ -39,11 +39,23 @@ def _sess() -> requests.Session:
 class TestCockpitE2E(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        if os.environ.get("HTN_RUN_LIVE_E2E", "").strip() != "1" and os.environ.get("HTN_REQUIRE_LIVE_E2E", "").strip() != "1":
+            raise unittest.SkipTest("Live 7-service + LLM cockpit E2E is opt-in; set HTN_RUN_LIVE_E2E=1 to execute")
         cls.s = _sess()
+        require_live = os.environ.get("HTN_REQUIRE_LIVE_E2E", "").strip() == "1"
+        try:
+            r = cls.s.get(f"{BASE}/api/health", timeout=2)
+            if r.status_code != 200 and not require_live:
+                raise unittest.SkipTest(f"htn-cockpit returned HTTP {r.status_code} at {BASE} (set HTN_REQUIRE_LIVE_E2E=1 to fail instead of skip)")
+        except requests.RequestException as exc:
+            if not require_live:
+                raise unittest.SkipTest(f"htn-cockpit not running at {BASE}: {exc} (set HTN_REQUIRE_LIVE_E2E=1 to require live E2E)")
         cls.summary = {"base_url": BASE, "verified_at": datetime.datetime.now().isoformat(timespec="seconds"), "checks": {}}
 
     @classmethod
     def tearDownClass(cls) -> None:
+        if not getattr(cls, "summary", None):
+            return
         out = ROOT / "evaluation" / "cockpit_e2e_report.json"
         out.write_text(json.dumps(cls.summary, ensure_ascii=False, indent=2), encoding="utf-8")
 

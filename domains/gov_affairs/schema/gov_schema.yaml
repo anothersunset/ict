@@ -1,0 +1,46 @@
+schema_version: "0.2.0"
+domain: gov_affairs
+language: zh
+classes:
+  GovService:
+    props:
+      name: {type: string}
+      department: {type: string}
+  Applicant:
+    props:
+      name: {type: string}
+      condition: {type: string}
+  RequiredMaterial:
+    props:
+      name: {type: string}
+      original: {type: boolean}
+  HandlingProcess:
+    props:
+      name: {type: string}
+      time_limit: {type: string}
+      fee: {type: string}
+  LegalBasis:
+    props:
+      title: {type: string}
+      doc_no: {type: string}
+      issuer: {type: string}
+  InternalAuditPolicy:
+    props:
+      name: {type: string}
+      scope: {type: string}
+relations:
+  REQUIRES_MATERIAL:
+    domain: [GovService]
+    range: [RequiredMaterial]
+  HANDLED_BY:
+    domain: [GovService]
+    range: [HandlingProcess]
+  GOVERNED_BY:
+    domain: [GovService, HandlingProcess]
+    range: [LegalBasis]
+  APPLIES_TO_APPLICANT:
+    domain: [GovService]
+    range: [Applicant]
+  SUPPORTED_BY:
+    domain: [GovService, RequiredMaterial, HandlingProcess]
+    range: [LegalBasis, EvidenceFragment]

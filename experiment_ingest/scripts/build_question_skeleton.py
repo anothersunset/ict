@@ -5,11 +5,12 @@
 运行： python experiment_ingest/scripts/build_question_skeleton.py
 输出： experiment_ingest/question_set_v0.csv
 """
+import os
 from pathlib import Path
 import csv
 import sys
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 ING = ROOT / "experiment_ingest"
 
 TYPE_MAP = {"text_scan": "扫描文字类", "table": "表格信息类",

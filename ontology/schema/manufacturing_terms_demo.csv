@@ -1,0 +1,6 @@
+canonical_id,canonical_zh,canonical_en,class,aliases,unit,notes
+MFG-EQ-CNC,五轴数控加工中心,5-Axis CNC Machining Center,EquipmentAsset,五轴CNC;数控机床,,
+MFG-STEP-CAL,主轴热机校准,Spindle Warm-up Calibration,ProcessStep,主轴校准;开机预热,,
+MFG-PARAM-TORQ,紧固扭矩公差,Fastening Torque Tolerance,ProcessParameter,螺栓扭矩;装配扭矩,N·m,函数性冲突检测槽位
+MFG-LOCK-LOTO,上锁挂牌断电联锁,Lockout-Tagout Safety Interlock,SafetyInterlock,LOTO联锁;断电挂牌,,强合规安全红线
+MFG-STD-ECN,工程变更单,Engineering Change Notice,EngineeringStandard,ECN变更单;工艺变更通知,,双时序SUPERSEDES载体

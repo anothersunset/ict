@@ -5,13 +5,14 @@ PDF 按页拆分（知识库单文件 ≤20MB 限制）：把超限 PDF 拆成 �
 输出： experiment_ingest/split_volumes/<doc_id>_volN.pdf + page_map.json
 校验：各卷 ≤20MB、总页数=原页数、卷内页码=原页码（映射表核对）。
 """
+import os
 from pathlib import Path
 import json
 import sys
 
 import pymupdf
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 ING = ROOT / "experiment_ingest"
 OUT = ING / "split_volumes"
 MAX_MB = 18.0  # 留余量，实际限制 20

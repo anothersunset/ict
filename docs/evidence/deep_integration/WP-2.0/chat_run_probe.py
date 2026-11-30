@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
 """WP-2.2 最小实测：北向 chat/run 单条调用，验证 SSE 流与 final_answer 增量协议（v2.7.0 口径）。"""
 import json
+import os
 import time
 from collections import Counter
 from pathlib import Path
 
 import requests
 
-KEY = ''
-for line in Path('D:/htn-agent/deployment/.env').read_text(encoding='utf-8').splitlines():
-    if line.startswith('NEXENT_NB_API_KEY='):
-        KEY = line.split('=', 1)[1].strip().strip('"').strip('\r')
+PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT') or Path(__file__).resolve().parents[4])
+KEY = os.environ.get('NEXENT_NB_API_KEY', '').strip()
+if not KEY and (PROJECT_ROOT / 'deployment/.env').exists():
+    for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
+        if line.startswith('NEXENT_NB_API_KEY='):
+            KEY = line.split('=', 1)[1].strip().strip('"').strip('\r')
 
 s = requests.Session()
 s.trust_env = False  # 境内直连，不走代理

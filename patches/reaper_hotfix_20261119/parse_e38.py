@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """解析 38 号评估两个 fail 用例的导出数据，解码 unicode 转义，输出可读报告。"""
+import os
 import json
 from pathlib import Path
 
-BASE = Path(r"D:/htn-agent/experiment_ingest")
+BASE = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest"
 raw = (BASE / ".e38_raw.txt").read_text(encoding="utf-8")
 lines_out = []
 

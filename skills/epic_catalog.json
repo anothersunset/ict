@@ -1,7 +1,7 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-11-21T17:17:33",
+  "generated_at": "2026-11-30T23:56:03",
   "total_skills": 13,
   "medical_skills": 5,
   "generic_skills": 8,
@@ -63,9 +63,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "bp-record-review.zip",
-        "size_bytes": 11629,
+        "size_bytes": 11740,
         "skill_name": "bp-record-review",
-        "skill_md_lines": 45,
+        "skill_md_lines": 46,
         "n_files": 5,
         "bundled_scripts": [
           "bp-record-review/scripts/bp_record_analyzer.py"
@@ -86,7 +86,7 @@
         "multihop-graph",
         "epic-skill"
       ],
-      "description": "当问题涉及慢病概念、适用人群、随访管理行为、必查健康指标与转诊条件之间的结构关系时激活。通过白名单 MCP-FGA 工具（search_graph / get_evidence_refs）按调用者角色自动执行 Cypher 谓词下推隔离，绝不向患者泄漏机构保障条款（OrgRequirement）。",
+      "description": "当问题涉及慢病概念、适用人群、随访管理行为、必查健康指标与转诊条件之间的结构关系时激活。首选 retrieve_htn_evidence_bundle 一次并发取齐图谱关系、条件多跳、跨指南冲突与知识库原文四通道；补充精查用 search_graph / get_evidence_refs，按调用者角色自动执行 Cypher 谓词下推隔离，绝不向患者泄漏机构保障条款（OrgRequirement）。",
       "schema": {
         "query_template_id": {
           "type": "string",
@@ -126,9 +126,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "health-graph-retrieval.zip",
-        "size_bytes": 3621,
+        "size_bytes": 4100,
         "skill_name": "health-graph-retrieval",
-        "skill_md_lines": 44,
+        "skill_md_lines": 49,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -190,9 +190,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "guideline-evidence-search.zip",
-        "size_bytes": 12236,
+        "size_bytes": 12354,
         "skill_name": "guideline-evidence-search",
-        "skill_md_lines": 41,
+        "skill_md_lines": 42,
         "n_files": 5,
         "bundled_scripts": [
           "guideline-evidence-search/scripts/triage_and_clarify.py"
@@ -247,9 +247,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "evidence-consistency-check.zip",
-        "size_bytes": 10529,
+        "size_bytes": 10614,
         "skill_name": "evidence-consistency-check",
-        "skill_md_lines": 46,
+        "skill_md_lines": 47,
         "n_files": 5,
         "bundled_scripts": [
           "evidence-consistency-check/scripts/response_formatter.py"
@@ -314,9 +314,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "health-plan-draft.zip",
-        "size_bytes": 27511,
+        "size_bytes": 27587,
         "skill_name": "health-plan-draft",
-        "skill_md_lines": 52,
+        "skill_md_lines": 53,
         "n_files": 7,
         "bundled_scripts": [
           "health-plan-draft/scripts/triage_and_clarify.py",
@@ -371,9 +371,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-asset-ingestion.zip",
-        "size_bytes": 2758,
+        "size_bytes": 2884,
         "skill_name": "generic-asset-ingestion",
-        "skill_md_lines": 37,
+        "skill_md_lines": 38,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -424,9 +424,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-ontology-candidate-builder.zip",
-        "size_bytes": 2906,
+        "size_bytes": 3030,
         "skill_name": "generic-ontology-candidate-builder",
-        "skill_md_lines": 36,
+        "skill_md_lines": 37,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -477,9 +477,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-graph-multihop-retrieval.zip",
-        "size_bytes": 2890,
+        "size_bytes": 2996,
         "skill_name": "generic-graph-multihop-retrieval",
-        "skill_md_lines": 38,
+        "skill_md_lines": 39,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -533,9 +533,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-evidence-trace.zip",
-        "size_bytes": 18882,
+        "size_bytes": 18965,
         "skill_name": "generic-evidence-trace",
-        "skill_md_lines": 44,
+        "skill_md_lines": 45,
         "n_files": 6,
         "bundled_scripts": [
           "generic-evidence-trace/scripts/response_formatter.py",
@@ -589,9 +589,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-adaptive-multimodal-rag.zip",
-        "size_bytes": 3206,
+        "size_bytes": 3321,
         "skill_name": "generic-adaptive-multimodal-rag",
-        "skill_md_lines": 40,
+        "skill_md_lines": 41,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -642,9 +642,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-bitemporal-conflict-arbiter.zip",
-        "size_bytes": 3025,
+        "size_bytes": 3149,
         "skill_name": "generic-bitemporal-conflict-arbiter",
-        "skill_md_lines": 38,
+        "skill_md_lines": 39,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -695,9 +695,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-a2a-dual-signoff.zip",
-        "size_bytes": 3076,
+        "size_bytes": 3180,
         "skill_name": "generic-a2a-dual-signoff",
-        "skill_md_lines": 39,
+        "skill_md_lines": 40,
         "n_files": 4,
         "bundled_scripts": [],
         "issues": []
@@ -750,9 +750,9 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-workflow-eval-feedback.zip",
-        "size_bytes": 6756,
+        "size_bytes": 6877,
         "skill_name": "generic-workflow-eval-feedback",
-        "skill_md_lines": 43,
+        "skill_md_lines": 44,
         "n_files": 5,
         "bundled_scripts": [
           "generic-workflow-eval-feedback/scripts/feedback_collector.py"

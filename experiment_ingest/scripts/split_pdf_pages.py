@@ -5,13 +5,14 @@ DOC-001(98页)/DOC-009(73页)/DOC-010(27页) 拆成 ≤12 页/卷，页码映射
 运行： python experiment_ingest/scripts/split_pdf_pages.py
 输出： experiment_ingest/split_volumes/<doc_id>_vNN.pdf + page_map_pages.json
 """
+import os
 from pathlib import Path
 import json
 import sys
 
 import pymupdf
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 OUT = ROOT / "experiment_ingest" / "split_volumes"
 MAX_PAGES = 12
 

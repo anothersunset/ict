@@ -8,12 +8,13 @@
 本脚本：在同一 16 条去重集上按 v1 的 match_rule（name 归一相等或 canonical_name 命中）
 重算字面基线 → 与语义判定（7 对齐）做苹果对苹果对比，写回报告 v2_same_set 字段。
 """
+import os
 import json
 import re
 import datetime
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 
 def norm(s):
     return re.sub(r'[\s（）()【】\[\]·\-—_]', '', (s or '')).lower()

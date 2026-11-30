@@ -13,6 +13,7 @@ V2.0 修订要点（相对 V1.0）：
 基线数据出处：evaluation/*.json、graph/neo4j/load_report.json、
 ontology/review/review_queue.csv（均为仓库内实测文件）。
 """
+import os
 from pathlib import Path
 
 from docx import Document
@@ -43,7 +44,7 @@ def _row_keep_with_next(row):
         for para in cell.paragraphs:
             para.paragraph_format.keep_with_next = True
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 OUT = PROJECT_ROOT / 'docs/多租户与A2A慢性病健康管理系统开发实施方案_V2.0.docx'
 
 doc = Document()

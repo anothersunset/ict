@@ -21,6 +21,7 @@ v0 → v1 变更（2026-11-20）：
 
 运行： python experiment_ingest/scripts/e4_route.py
 """
+import os
 from pathlib import Path
 import csv
 import json
@@ -28,7 +29,7 @@ import re
 import sys
 from collections import Counter
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 ING = ROOT / "experiment_ingest"
 
 L_BY_TYPE = {"flowchart": 0.8, "table": 0.5, "text_scan": 0.2, "chart": 0.6, "infographic": 0.6}

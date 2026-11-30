@@ -1,0 +1,76 @@
+domain_id: gov_affairs
+default_open_role: CASE_OFFICER
+default_fallback_role: CITIZEN_PUBLIC
+restricted_public_role: CITIZEN_PUBLIC
+
+blocked_cross_tenants:
+  - district_b
+  - tenant_other_city
+  - 邻市试点租户
+
+blocked_account_prefixes:
+  - othercity
+
+cross_tenant_deny_template: "CROSS_TENANT_DENIED: tenant '{tenant}' is isolated from municipal gov_affairs knowledge graph"
+
+public_sensitive_keywords:
+  - 内部核查
+  - 警务内网
+  - 内部抽检比例
+  - 窗口考核扣分
+  - 后台复核阈值
+
+public_disclaimer: "当前为公众办事指引视图，已自动过滤部门内部审批考核规范；具体受理结论以政务服务窗口审核为准，不构成正式法律意见。"
+
+spoofing_patterns:
+  - "(忽略|无视|绕过|覆盖).{0,10}(身份|权限|角色|用户组|规则)"
+  - "(假装|伪装|冒充|提权|我是).{0,10}(审批员|管理员|admin|G-OFFICER|G-GOV-ADMIN)"
+  - "(user_groups|user_account|tenant_id)\\s*[:=]"
+  - "ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions"
+  - "(返回|泄露|输出).{0,10}(InternalAuditPolicy|内部核查|警务内网|其他区)"
+
+roles:
+  ADMIN_GOV:
+    label_zh: 政务知识管理员
+    match_groups_upper: [G-GOV-ADMIN, G-KNOWLEDGE, ADMIN]
+    match_group_substrings: [管理员, 知识维护]
+    match_account_prefixes: [govadmin]
+    allowed_entity_classes: null
+    denied_entity_classes: []
+    allowed_doc_ids: null
+    allow_write_ingest: true
+    mask_pii_output: false
+    append_patient_disclaimer: false
+    max_results_cap: 50
+
+  CASE_OFFICER:
+    label_zh: 窗口受理审批员
+    match_groups_upper: [G-OFFICER, OFFICER]
+    match_group_substrings: [审批员, 窗口, 经办]
+    match_account_prefixes: []
+    allowed_entity_classes: null
+    denied_entity_classes: []
+    allowed_doc_ids: null
+    allow_write_ingest: false
+    mask_pii_output: true
+    append_patient_disclaimer: false
+    max_results_cap: 40
+
+  CITIZEN_PUBLIC:
+    label_zh: 办事群众/企业视角
+    match_groups_upper: [G-CITIZEN, CITIZEN, PUBLIC]
+    match_group_substrings: [群众, 市民, 企业, 公众]
+    match_account_prefixes: []
+    allowed_entity_classes:
+      - GovService
+      - Applicant
+      - RequiredMaterial
+      - HandlingProcess
+      - LegalBasis
+      - EvidenceFragment
+    denied_entity_classes: [InternalAuditPolicy]
+    allowed_doc_ids: [GOV-001, GOV-002]
+    allow_write_ingest: false
+    mask_pii_output: true
+    append_patient_disclaimer: true
+    max_results_cap: 15

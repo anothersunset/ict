@@ -15,6 +15,7 @@ CRAG 式查询侧证据闸门（E4 查询侧第二道门，2026-11-20 实施）�
 运行： python evaluation/crag_gate_experiment.py
 产出： evaluation/crag_gate_results.json + crag_gate_log.jsonl
 """
+import os
 import json
 import re
 import sys
@@ -24,7 +25,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 DS_KEY = None
 for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
     if line.startswith('DEEPSEEK_API_KEY='):

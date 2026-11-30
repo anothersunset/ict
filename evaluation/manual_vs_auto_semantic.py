@@ -5,6 +5,7 @@ P0-2：人工 vs 半自动对照的语义对齐重算（LLM-as-judge）
 输出：evaluation/manual_vs_auto_report.json 更新（v2 增加语义口径），字面口径保留对比。
 诚实声明：judge 模型与抽取模型不同（deepseek-flash），判定 prompt 要求独立判断；单人 gold 偏差仍在。
 """
+import os
 import json
 import time
 import datetime
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 DS_KEY = None
 for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
     if line.startswith('DEEPSEEK_API_KEY='):

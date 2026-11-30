@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="610" viewBox="0 0 1440 610">
+<defs>
+    <filter id="sh-card" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <filter id="sh-soft" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.045"/>
+    </filter>
+    <filter id="sh-glow-emerald" x="-10%" y="-10%" width="120%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#059669" flood-opacity="0.14"/>
+    </filter>
+    <linearGradient id="tray-host" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF2F6"/>
+    </linearGradient>
+    <linearGradient id="tray-innov" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="60%" stop-color="#F2FDF9"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="tray-warm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F5F7FA"/>
+    </linearGradient>
+    <linearGradient id="bg-neutral" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F1F5F9"/></linearGradient><linearGradient id="hdr-neutral" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#475569"/></linearGradient><linearGradient id="bg-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F5F9FF"/><stop offset="100%" stop-color="#DBEAFE"/></linearGradient><linearGradient id="hdr-blue" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient><linearGradient id="bg-emerald" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F2FDF8"/><stop offset="100%" stop-color="#D1FAE5"/></linearGradient><linearGradient id="hdr-emerald" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0D9488"/></linearGradient><linearGradient id="bg-indigo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FAF8FF"/><stop offset="100%" stop-color="#EDE9FE"/></linearGradient><linearGradient id="hdr-indigo" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient><linearGradient id="bg-coral" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF5F6"/><stop offset="100%" stop-color="#FFE4E6"/></linearGradient><linearGradient id="hdr-coral" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#E11D48"/><stop offset="100%" stop-color="#BE123C"/></linearGradient>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/></marker><marker id="arr-muted" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94A3B8"/></marker><marker id="arr-blue" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/></marker><marker id="arr-emerald" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#059669"/></marker><marker id="arr-indigo" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/></marker><marker id="arr-coral" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#E11D48"/></marker>
+    
+            <linearGradient id="teaser-arrow" gradientUnits="userSpaceOnUse" x1="658" y1="305" x2="782" y2="305">
+              <stop offset="0%" stop-color="#64748B"/>
+              <stop offset="50%" stop-color="#2563EB"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            
+  </defs>
+<rect width="1440" height="610" fill="#FFFFFF"/>
+<rect x="24.0" y="20.0" width="630.0" height="570.0" rx="16.0" fill="url(#tray-host)" stroke="#CBD5E1" stroke-width="1.35"/>
+<text x="42.0" y="46.0" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#334155">传统方案在基层强合规场景的四大瓶颈</text>
+<g><rect x="557.0" y="30.0" width="83.0" height="22.0" rx="11.0" fill="#FFE4E6" fill-opacity="1.00"/><text x="598.5" y="44.6" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#9F1239">行业共性难题</text></g>
+<line x1="40.0" y1="58.0" x2="638.0" y2="58.0" stroke="#CBD5E1" stroke-width="0.9" stroke-opacity="0.75"/>
+<g filter="url(#sh-soft)"><rect x="44" y="76" width="590" height="106" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/><path d="M 44 88 Q 44 76 56 76 L 51 76 L 51 182 L 56 182 Q 44 182 44 170 Z" fill="#E11D48"/></g><circle cx="80" cy="129" r="19" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.1"/><g transform="translate(71.00,120.00) scale(0.7500)" fill="none" stroke="#E11D48" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></g><text x="112" y="116" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.4" font-weight="700" fill="#0F172A">异构扫描件与勾选表盲区</text><g><rect x="472.0" y="94.0" width="148.0" height="22.0" rx="11.0" fill="#FFF1F2" fill-opacity="1.00" stroke="#FDA4AF" stroke-width="1.0"/><text x="546.0" y="108.4" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#9F1239">常规表格问答得分仅 0.200</text></g><text x="112" y="150" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.2" fill="#475569">纯图片扫描指南与特殊私有勾选符号无法被常规文本管线解析</text>
+<g filter="url(#sh-soft)"><rect x="44" y="200" width="590" height="106" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/><path d="M 44 212 Q 44 200 56 200 L 51 200 L 51 306 L 56 306 Q 44 306 44 294 Z" fill="#E11D48"/></g><circle cx="80" cy="253" r="19" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.1"/><g transform="translate(71.00,244.00) scale(0.7500)" fill="none" stroke="#E11D48" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></g><text x="112" y="240" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.4" font-weight="700" fill="#0F172A">跨版本多源规范口径冲突</text><g><rect x="472.0" y="218.0" width="148.0" height="22.0" rx="11.0" fill="#FFF1F2" fill-opacity="1.00" stroke="#FDA4AF" stroke-width="1.0"/><text x="546.0" y="232.4" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#9F1239">易检索对条文却合成错结论</text></g><text x="112" y="274" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.2" fill="#475569">卫生国标、基层指南与年度通知并存，降压目标与纳管年龄存在差异</text>
+<g filter="url(#sh-soft)"><rect x="44" y="324" width="590" height="106" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/><path d="M 44 336 Q 44 324 56 324 L 51 324 L 51 430 L 56 430 Q 44 430 44 418 Z" fill="#E11D48"/></g><circle cx="80" cy="377" r="19" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.1"/><g transform="translate(71.00,368.00) scale(0.7500)" fill="none" stroke="#E11D48" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></g><text x="112" y="364" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.4" font-weight="700" fill="#0F172A">越权诊疗与角色权责混淆</text><g><rect x="472.0" y="342.0" width="148.0" height="22.0" rx="11.0" fill="#FFF1F2" fill-opacity="1.00" stroke="#FDA4AF" stroke-width="1.0"/><text x="546.0" y="356.4" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#9F1239">缺乏细粒度隔离与独立复核</text></g><text x="112" y="398" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.2" fill="#475569">通用模型易越权推荐处方药，且将“机构配备要求”误作患者个人建议</text>
+<g filter="url(#sh-soft)"><rect x="44" y="448" width="590" height="106" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/><path d="M 44 460 Q 44 448 56 448 L 51 448 L 51 554 L 56 554 Q 44 554 44 542 Z" fill="#E11D48"/></g><circle cx="80" cy="501" r="19" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.1"/><g transform="translate(71.00,492.00) scale(0.7500)" fill="none" stroke="#E11D48" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></g><text x="112" y="488" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.4" font-weight="700" fill="#0F172A">低资源下知识库维护昂贵</text><g><rect x="472.0" y="466.0" width="148.0" height="22.0" rx="11.0" fill="#FFF1F2" fill-opacity="1.00" stroke="#FDA4AF" stroke-width="1.0"/><text x="546.0" y="480.4" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#9F1239">算力与专家工时非线性膨胀</text></g><text x="112" y="522" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.2" fill="#475569">指南持续修订，全量重算及数千条碎片候选逐一人工审核难以持续</text>
+<line x1="658" y1="129" x2="778" y2="129" stroke="url(#teaser-arrow)" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arr-emerald)"/>
+<line x1="658" y1="253" x2="778" y2="253" stroke="url(#teaser-arrow)" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arr-emerald)"/>
+<line x1="658" y1="377" x2="778" y2="377" stroke="url(#teaser-arrow)" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arr-emerald)"/>
+<line x1="658" y1="501" x2="778" y2="501" stroke="url(#teaser-arrow)" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arr-emerald)"/>
+<g filter="url(#sh-card)"><rect x="668" y="266" width="104" height="78" rx="16" fill="url(#hdr-emerald)" stroke="#FFFFFF" stroke-width="2.0"/></g><g transform="translate(710.00,280.00) scale(0.8333)" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></g><text x="720" y="317" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#FFFFFF">本系统全</text><text x="720" y="333" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.6" font-weight="700" fill="#D1FAE5">链路破局 →</text>
+<rect x="786.0" y="20.0" width="630.0" height="570.0" rx="16.0" fill="url(#tray-innov)" stroke="#10B981" stroke-width="1.35"/>
+<text x="804.0" y="46.0" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#065F46">可进化决策智能体四大自研引擎与实测增益</text>
+<g><rect x="1243.7" y="30.0" width="158.3" height="22.0" rx="11.0" fill="#D1FAE5" fill-opacity="1.00"/><text x="1322.8" y="44.6" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#065F46">平台核心零侵入 · 外挂治理</text></g>
+<line x1="802.0" y1="58.0" x2="1400.0" y2="58.0" stroke="#10B981" stroke-width="0.9" stroke-opacity="0.75"/>
+<g filter="url(#sh-glow-emerald)">
+  <rect x="806.0" y="76.0" width="590.0" height="106.0" rx="12.0" fill="url(#bg-emerald)" stroke="#34D399" stroke-width="1.25"/>
+  <path d="M 806.0 88.0 Q 806.0 76.0 818.0 76.0 L 1384.0 76.0 Q 1396.0 76.0 1396.0 88.0 L 1396.0 112.0 L 806.0 112.0 Z" fill="url(#hdr-emerald)"/>
+</g>
+<g transform="translate(817.75,85.75) scale(0.6875)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></g>
+<text x="842.0" y="98.5" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.0" font-weight="700" fill="#FFFFFF">三级存储自适应多模态检索</text>
+<g><rect x="1173.3" y="84.0" width="212.7" height="20.0" rx="10.0" fill="#FFFFFF" fill-opacity="0.22"/><text x="1279.6" y="97.5" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#FFFFFF">表格得分 +0.790 · 热池降时 34%~42%</text></g>
+<text x="1101.0" y="151.2" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#1E293B">槽位缺失按需唤醒扫描页视觉细读，读后自动晋升高频热池免重复开销</text>
+<g filter="url(#sh-card)">
+  <rect x="806.0" y="200.0" width="590.0" height="106.0" rx="12.0" fill="url(#bg-indigo)" stroke="#A78BFA" stroke-width="1.25"/>
+  <path d="M 806.0 212.0 Q 806.0 200.0 818.0 200.0 L 1384.0 200.0 Q 1396.0 200.0 1396.0 212.0 L 1396.0 236.0 L 806.0 236.0 Z" fill="url(#hdr-indigo)"/>
+</g>
+<g transform="translate(817.75,209.75) scale(0.6875)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></g>
+<text x="842.0" y="222.5" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.0" font-weight="700" fill="#FFFFFF">双时序知识图谱与权威冲突仲裁</text>
+<g><rect x="1176.7" y="208.0" width="209.3" height="20.0" rx="10.0" fill="#FFFFFF" fill-opacity="0.22"/><text x="1281.4" y="221.5" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#FFFFFF">跨文档多跳准确率 96.7% · 仲裁 100%</text></g>
+<text x="1101.0" y="275.2" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#334155">联合建模权威等级与生效期，并列呈现版本分歧并给出最高权威依据</text>
+<g filter="url(#sh-card)">
+  <rect x="806.0" y="324.0" width="590.0" height="106.0" rx="12.0" fill="url(#bg-blue)" stroke="#60A5FA" stroke-width="1.25"/>
+  <path d="M 806.0 336.0 Q 806.0 324.0 818.0 324.0 L 1384.0 324.0 Q 1396.0 324.0 1396.0 336.0 L 1396.0 360.0 L 806.0 360.0 Z" fill="url(#hdr-blue)"/>
+</g>
+<g transform="translate(817.75,333.75) scale(0.6875)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g>
+<text x="842.0" y="346.5" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.0" font-weight="700" fill="#FFFFFF">五角色权限下推与独立双签质控</text>
+<g><rect x="1188.7" y="332.0" width="197.3" height="20.0" rx="10.0" fill="#FFFFFF" fill-opacity="0.22"/><text x="1287.4" y="345.5" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#FFFFFF">28 例红队越权 100% 拦截 · 零误杀</text></g>
+<text x="1101.0" y="399.2" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#334155">图谱查询层前置剥离越权条款，独立质控容器复核红线并签发数字印章</text>
+<g filter="url(#sh-glow-emerald)">
+  <rect x="806.0" y="448.0" width="590.0" height="106.0" rx="12.0" fill="url(#bg-emerald)" stroke="#34D399" stroke-width="1.25"/>
+  <path d="M 806.0 460.0 Q 806.0 448.0 818.0 448.0 L 1384.0 448.0 Q 1396.0 448.0 1396.0 460.0 L 1396.0 484.0 L 806.0 484.0 Z" fill="url(#hdr-emerald)"/>
+</g>
+<g transform="translate(817.75,457.75) scale(0.6875)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></g>
+<text x="842.0" y="470.5" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="13.0" font-weight="700" fill="#FFFFFF">块级增量抽取与高杠杆决策包漏斗</text>
+<g><rect x="1189.6" y="456.0" width="196.4" height="20.0" rx="10.0" fill="#FFFFFF" fill-opacity="0.22"/><text x="1287.8" y="469.5" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#FFFFFF">省算 86.19% · 人审量锐减 99.11%</text></g>
+<text x="1101.0" y="523.2" text-anchor="middle" font-family="Segoe UI, Noto Sans SC, Microsoft YaHei, Arial, sans-serif" font-size="11.0" font-weight="500" fill="#1E293B">双哈希跳过未变内容，三阶段防塌缩抽取并将碎片候选聚合成少量决策包</text>
+</svg>

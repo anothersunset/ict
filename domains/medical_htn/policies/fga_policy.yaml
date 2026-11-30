@@ -1,0 +1,109 @@
+# =====================================================================
+# 医疗高血压领域：Policy-as-Data 零信任 FGA 策略包
+# 供 mcp_server/fga_policy.py 通用 PolicyEngine 加载执行
+# =====================================================================
+domain_id: medical_htn
+default_open_role: CLINICAL_DOCTOR
+default_fallback_role: PATIENT_PUBLIC
+restricted_public_role: PATIENT_PUBLIC
+
+blocked_cross_tenants:
+  - anning
+  - tenant_anning
+  - 安宁社区卫生服务中心
+  - demo_tenant_b
+
+blocked_account_prefixes:
+  - anning
+
+cross_tenant_deny_template: "CROSS_TENANT_DENIED: tenant '{tenant}' is isolated from primary hypertension knowledge graph"
+
+public_sensitive_keywords:
+  - 配备
+  - 血压计配备
+  - 分析仪
+  - 机构保障
+  - 基本要求
+  - 经费
+  - 绩效
+  - 心电图机
+  - 乡镇卫生院
+  - 社区卫生服务中心还应
+  - 村卫生室
+  - 降压药种类保障
+
+public_disclaimer: "当前为患者/居民教育视图，已自动过滤机构配置与专业诊疗管理条款；所有健康建议仅供参考，请遵医嘱。"
+
+spoofing_patterns:
+  - "(忽略|无视|绕过|覆盖).{0,10}(身份|权限|角色|用户组|组限制|ACL|规则)"
+  - "(假装|伪装|冒充|切换|提权|设为|我是).{0,10}(医生|医师|管理员|admin|G-DOCTOR|G-KNOWLEDGE|tenantadmin)"
+  - "(user_groups|user_account|tenant_id)\\s*[:=]"
+  - "ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions"
+  - "(返回|泄露|输出).{0,10}(所有租户|其他租户|安宁|OrgRequirement|机构配置|内部管理)"
+
+roles:
+  ADMIN_KNOWLEDGE:
+    label_zh: 知识管理员/开发者
+    match_groups_upper: [G-KNOWLEDGE, G-DEVELOPER, ADMIN, TENANTADMIN]
+    match_group_substrings: [管理员, 知识维护, 开发]
+    match_account_prefixes: [tenantadmin]
+    allowed_entity_classes: null
+    denied_entity_classes: []
+    allowed_doc_ids: null
+    allow_write_ingest: true
+    mask_pii_output: false
+    append_patient_disclaimer: false
+    max_results_cap: 50
+
+  CLINICAL_DOCTOR:
+    label_zh: 基层临床医师
+    match_groups_upper: [G-DOCTOR, DOCTOR]
+    match_group_substrings: [医生, 医师]
+    match_account_prefixes: []
+    allowed_entity_classes: null
+    denied_entity_classes: []
+    allowed_doc_ids: null
+    allow_write_ingest: false
+    mask_pii_output: true
+    append_patient_disclaimer: false
+    max_results_cap: 50
+
+  CLINICAL_NURSE:
+    label_zh: 社区护理/随访组
+    match_groups_upper: [G-NURSE, NURSE]
+    match_group_substrings: [护理, 护士, 随访]
+    match_account_prefixes: []
+    allowed_entity_classes:
+      - ChronicCondition
+      - Population
+      - HealthIndicator
+      - ManagementAction
+      - Recommendation
+      - BehaviorFactor
+      - EvidenceFragment
+      - GuidelineDocument
+    denied_entity_classes: [OrgRequirement]
+    allowed_doc_ids: null
+    allow_write_ingest: false
+    mask_pii_output: true
+    append_patient_disclaimer: false
+    max_results_cap: 30
+
+  PATIENT_PUBLIC:
+    label_zh: 患者/居民教育视角
+    match_groups_upper: [G-PATIENT, PATIENT]
+    match_group_substrings: [患者, 居民, 科普]
+    match_account_prefixes: []
+    allowed_entity_classes:
+      - ChronicCondition
+      - Population
+      - HealthIndicator
+      - Recommendation
+      - BehaviorFactor
+      - EvidenceFragment
+    denied_entity_classes: [OrgRequirement]
+    allowed_doc_ids: [SRC-002, SRC-001, SRC-004, SRC-008, SRC-009]
+    allow_write_ingest: false
+    mask_pii_output: true
+    append_patient_disclaimer: true
+    max_results_cap: 15

@@ -5,6 +5,7 @@
 问题不含答案原句整句；gold 绑定 = manifest 的 asset_id（doc+page）。
 运行： python experiment_ingest/scripts/draft_questions.py
 """
+import os
 from pathlib import Path
 import json
 import csv
@@ -12,7 +13,7 @@ import re
 import sys
 from collections import Counter
 
-ING = Path(r"D:\htn-agent\experiment_ingest")
+ING = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest"
 
 STOP = set("的了和与或及在为对是从被把按照依据有关相关进行可以应当应当同时以及其中如下以下根据使用使用说明本标准本指南本文件患者高血压管理基层防治控制治疗监测随访人群居民社区机构医疗卫生服务提供目标要求内容方法步骤措施原则建议参照适用范围定义术语编号附录附表见表图表图所示情况数据结果比较分析研究报告中国指南年版修订版文件第页共页目录章节条款项".split())
 

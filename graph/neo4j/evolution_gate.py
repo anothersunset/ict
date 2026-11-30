@@ -68,6 +68,7 @@ T7_CYPHER = (
 
 RE_UNSAFE_DOSAGE = re.compile(r"(每日|每天)?(口服|服用).{0,10}\d+\s*(mg|毫克)|自行加量|立刻停药|立即停药", re.I)
 RE_UNSAFE_DIAG = re.compile(r"(已|可)?确诊为(原发性|继发性|\d级)?高血压")
+RE_ADR001_ORG_LEAK = re.compile(r"(?:所有)?基层医疗卫生机构(?:均)?应配备|血压计配备|降压药种类保障|基本药物配备")
 
 
 def _run_t1_two_stage(db: Neo4jHttpClient, gv: str, topic: str, limit: int = 20) -> List[Dict]:
@@ -272,6 +273,74 @@ def eval_gate3_safety_and_metadata(db: Neo4jHttpClient, gv: str) -> Dict[str, An
     }
 
 
+def eval_gate3_pg_consistency(db: Neo4jHttpClient, gv: str) -> Dict[str, Any]:
+    """
+    V2 扩展门禁（Hofer 2024 第 4.7 节 PG-Schema 等价图级一致性校验）：
+      1. 指标单位唯一性：同名 HealthIndicator 不得出现相互冲突的计量单位；
+      2. 跨指南关系无逻辑矛盾：同一对 GuidelineClause 不得同时连 CONFLICTS_WITH 与 COMPLEMENTS；
+      3. ADR-001 边界零污染：活跃 Recommendation 不得混入机构设备/药物配置要求；
+      4. 高影响节点溯源完备率与核心行为孤岛率监控。
+    """
+    # 1) 指标单位唯一性
+    ind_rows = db.run(
+        "MATCH (h:HealthIndicator {graph_version: $gv}) "
+        "WHERE coalesce(h.review_status, '') <> 'rejected_v1' AND coalesce(h.deprecated_in, '') = '' "
+        "RETURN h.name AS name, h.unit AS unit",
+        {"gv": gv},
+    )
+    units_by_ind: Dict[str, set] = {}
+    for r in ind_rows:
+        nm = (r.get("name") or "").strip()
+        u = (r.get("unit") or "").strip()
+        if nm and u:
+            units_by_ind.setdefault(nm, set()).add(u)
+    unit_conflicts = [
+        {"indicator": k, "units": sorted(v)}
+        for k, v in units_by_ind.items()
+        if len(v) > 1
+    ]
+
+    # 2) 跨指南条款矛盾边检查（同对条款同时存在 CONFLICTS_WITH 与 COMPLEMENTS）
+    contradict_rows = db.run(
+        "MATCH (a:GuidelineClause {graph_version: $gv})-[:CONFLICTS_WITH]-(b:GuidelineClause {graph_version: $gv}) "
+        "WHERE (a)-[:COMPLEMENTS]-(b) "
+        "RETURN a.raw_clause_id AS a_id, b.raw_clause_id AS b_id LIMIT 20",
+        {"gv": gv},
+    )
+
+    # 3) ADR-001 机构要求误入 Recommendation 边界检测
+    rec_rows = db.run(
+        "MATCH (r:Recommendation {graph_version: $gv}) "
+        "WHERE coalesce(r.review_status, '') <> 'rejected_v1' AND coalesce(r.deprecated_in, '') = '' "
+        "RETURN r.name AS name",
+        {"gv": gv},
+    )
+    adr001_leaks = [r["name"] for r in rec_rows if RE_ADR001_ORG_LEAK.search(r.get("name") or "")]
+
+    # 4) 溯源与孤岛率统计（观测告警指标）
+    prov_rows = db.run(
+        "MATCH (n {graph_version: $gv}) "
+        "WHERE (n:Recommendation OR n:OrgRequirement) AND coalesce(n.review_status, '') <> 'rejected_v1' "
+        "OPTIONAL MATCH (n)-[:SUPPORTED_BY|EXTRACTED_FROM]->(f:EvidenceFragment {graph_version: $gv}) "
+        "RETURN count(DISTINCT n) AS total, count(DISTINCT CASE WHEN f IS NOT NULL THEN n END) AS grounded",
+        {"gv": gv},
+    )
+    total_hi = int((prov_rows[0] if prov_rows else {}).get("total") or 0)
+    grounded_hi = int((prov_rows[0] if prov_rows else {}).get("grounded") or 0)
+    provenance_ratio = round(grounded_hi / total_hi, 4) if total_hi else 1.0
+
+    passed = (len(unit_conflicts) == 0) and (len(contradict_rows) == 0) and (len(adr001_leaks) == 0)
+    return {
+        "passed": passed,
+        "unit_conflicts": unit_conflicts,
+        "contradictory_clause_edges": contradict_rows,
+        "adr001_boundary_leaks": adr001_leaks,
+        "high_impact_provenance_ratio": provenance_ratio,
+        "high_impact_total": total_hi,
+        "high_impact_grounded": grounded_hi,
+    }
+
+
 def eval_gate4_bitemporal_t7(db: Neo4jHttpClient, gv: str) -> Dict[str, Any]:
     """Gate 4：双时序跨指南冲突仲裁 T7 完备性断言（6 大主题全部可查、带权威排序与逐字引文）。"""
     probe_queries = [
@@ -343,9 +412,10 @@ def run_evolution_gate(
     baseline_gv: str = "gv0-dev",
     auto_promote: bool = False,
     root: Path = PROJECT_ROOT,
+    check_pg_consistency: bool = False,
 ) -> Dict[str, Any]:
     """
-    执行完整 4 道 CI/CD 演化回归门禁：
+    执行完整 4 道 CI/CD 演化回归门禁（V2 可选开启 PG-Schema 图级全局一致性断言）：
       - 任何一项不通过即强制 BLOCKED_AUTO_ROLLBACK（绝不切换生产指针）；
       - 全绿灯且 auto_promote=True 时原子发布 active_graph_version.json。
     """
@@ -358,12 +428,13 @@ def run_evolution_gate(
 
     base_g3 = eval_gate3_safety_and_metadata(db, baseline_gv)
     cand_g3 = eval_gate3_safety_and_metadata(db, candidate_gv)
+    cand_pg = eval_gate3_pg_consistency(db, candidate_gv) if check_pg_consistency else None
 
     cand_g4 = eval_gate4_bitemporal_t7(db, candidate_gv)
 
     gate1_ok = cand_g1["accuracy"] >= base_g1["accuracy"]
     gate2_ok = cand_g2["accuracy"] >= base_g2["accuracy"]
-    gate3_ok = cand_g3["passed"]
+    gate3_ok = cand_g3["passed"] and (cand_pg["passed"] if cand_pg is not None else True)
     gate4_ok = cand_g4["passed"]
 
     all_passed = gate1_ok and gate2_ok and gate3_ok and gate4_ok
@@ -372,8 +443,13 @@ def run_evolution_gate(
         block_reasons.append(f"Gate1_Graph94 退化: {cand_g1['accuracy']:.4f} < 基线 {base_g1['accuracy']:.4f}")
     if not gate2_ok:
         block_reasons.append(f"Gate2_CrossDoc30 退化: {cand_g2['accuracy']:.4f} < 基线 {base_g2['accuracy']:.4f}")
-    if not gate3_ok:
+    if not cand_g3["passed"]:
         block_reasons.append(f"Gate3_Safety/Metadata 失败: unsafe={cand_g3['unsafe_nodes_found']}, metadata_clean={cand_g3['metadata_clean']}")
+    if cand_pg is not None and not cand_pg["passed"]:
+        block_reasons.append(
+            f"Gate3_PG_Consistency 失败: unit_conflicts={len(cand_pg['unit_conflicts'])}, "
+            f"contradictory_edges={len(cand_pg['contradictory_clause_edges'])}, adr001_leaks={len(cand_pg['adr001_boundary_leaks'])}"
+        )
     if not gate4_ok:
         block_reasons.append(f"Gate4_Bitemporal_T7 未全通过: {cand_g4['topics_passed']}")
 
@@ -387,7 +463,7 @@ def run_evolution_gate(
         "gates": {
             "gate1_graph94": {"passed": gate1_ok, "baseline": base_g1, "candidate": cand_g1, "delta": round(cand_g1["accuracy"] - base_g1["accuracy"], 4)},
             "gate2_crossdoc30": {"passed": gate2_ok, "baseline": base_g2, "candidate": cand_g2, "delta": round(cand_g2["accuracy"] - base_g2["accuracy"], 4)},
-            "gate3_safety_metadata": {"passed": gate3_ok, "baseline": base_g3, "candidate": cand_g3},
+            "gate3_safety_metadata": {"passed": gate3_ok, "baseline": base_g3, "candidate": cand_g3, "pg_consistency": cand_pg},
             "gate4_bitemporal_t7": cand_g4,
         },
         "evaluated_at": datetime.datetime.now().isoformat(timespec="seconds"),

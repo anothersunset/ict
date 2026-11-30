@@ -110,8 +110,8 @@ def apply_file(path: str, edits) -> bool:
     shutil.copy2(path, backup)
     for old, new in edits:
         src = src.replace(old, new, 1)
-    with io.open(path, "w", encoding="utf-8") as fh:
-        fh.write(src)
+    from pathlib import Path
+    Path(path).write_text(src, encoding="utf-8")
     print("OK   %s  (%d edits, backup -> %s)" % (path, len(edits), backup))
     return True
 

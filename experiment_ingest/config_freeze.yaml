@@ -75,7 +75,7 @@ e3_native_probe:               # E3-N 探测清单（4.2 E3-N）——2026-11-18
 e3_fallback:                   # E3-X 外置轨参数（若启用）
   model: Chinese-CLIP（vit-base-patched16 起步）
   device: cpu                  # i5-13500H 核显，无独显
-  index_file: "D:/htn-agent/experiment_ingest/image_index/"   # 索引存 D 盘
+  index_file: "experiment_ingest/image_index/"   # 相对工程根路径
   mcp_tool: search_scanned_image（接入 FastMCP :8300，平台同步）
   cost_accounting: 本地推理秒数 + 0 API 费，与 E3-N 分账
 

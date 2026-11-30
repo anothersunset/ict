@@ -4,6 +4,7 @@
 运行： python build_docx.py   （先读各 evaluation/report 数据填充，再生成 docx）
 输出： docs/慢性病健康管理可进化决策智能体_开发设计文档.docx
 """
+import os
 import json
 from pathlib import Path
 
@@ -11,7 +12,7 @@ from docx import Document
 from docx.shared import Pt, RGBColor, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 OUT = PROJECT_ROOT / 'docs/慢性病健康管理可进化决策智能体_开发设计文档_v1.3.docx'
 
 def load(path, default):

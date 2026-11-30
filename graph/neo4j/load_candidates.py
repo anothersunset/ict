@@ -21,7 +21,7 @@ from pathlib import Path
 import yaml
 from neo4j import GraphDatabase
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 PATHS = {
     'in': PROJECT_ROOT / 'ontology/extraction/validated_candidates.jsonl',
     'schema': PROJECT_ROOT / 'ontology/schema/ontology_schema.yaml',

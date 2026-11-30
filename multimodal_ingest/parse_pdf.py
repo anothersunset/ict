@@ -30,7 +30,7 @@ RE_APPENDIX = re.compile(r'附录\s*([A-J])$')                      # 附录A（
 RE_REFS = re.compile(r'^参考文献$')                                # 参考文献（竖排合并后）
 
 # 工程根（所有路径的唯一起点，白名单常量）
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 
 # 解析目标（多文档列表；换语料改这里。txt 型来源走 REFS 纯文本通道）
 DOCS = [

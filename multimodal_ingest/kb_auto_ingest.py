@@ -10,6 +10,7 @@
   4. --upload 时：平台 cookie 会话登录 → /api/file/upload → /api/file/process 触发向量化
 依赖：GLM_API_KEY（VLM）、平台账号（deployment/.env 的 PLATFORM_EMAIL/PLATFORM_PASSWORD，可选缺省 tenantadmin）
 """
+import os
 import json
 import sys
 import time
@@ -18,7 +19,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 

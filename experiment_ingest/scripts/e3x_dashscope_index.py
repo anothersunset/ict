@@ -6,6 +6,7 @@ E3-X 修复版（DashScope 路线）：整页扫描图/流程图页 → multimod
 运行： python experiment_ingest/scripts/e3x_dashscope_index.py
 输出： experiment_ingest/e3x_index/dash_index.npz + dash_meta.json；并自动跑 4 query 自测
 """
+import os
 from pathlib import Path
 import base64
 import io
@@ -19,7 +20,7 @@ import fitz
 import requests
 from PIL import Image
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 OUT = ROOT / "experiment_ingest" / "e3x_index"
 ADAPTER = "http://127.0.0.1:8321/v1/embeddings"  # 白名单：仅本机适配器
 DPI = 100

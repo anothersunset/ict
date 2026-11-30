@@ -1,7 +1,11 @@
 # =====================================================================
 # 领域配置文件（domain_profile）—— 通用 Skill 模板的领域注入点（任务书 7.6）
 # 同一骨架（资产接入/候选构建/图谱检索/证据溯源/评估反馈）+ 不同 domain_profile
-# = 迁移到不同行业。本文件含两个 profile：medical（现役）与 gov_affairs（迁移烟雾测试）。
+# = 迁移到不同行业。
+# 诚实分级口径：
+#   - medical：生产级全链路深度实证（5 来源 136 页 + Neo4j/MCP/OS-MemRAG/FGA/A2A）
+#   - gov_affairs：第二行业真实政务采购公告（潮州采购公告 PDF）Mini-E2E + 配置切换实证
+#   - finance_compliance / manufacturing_sop：同构配置级零代码改动迁移适配验证
 # =====================================================================
 
 medical:
@@ -16,7 +20,19 @@ medical:
     schema_file: ontology/schema/ontology_schema.yaml
     core_classes: [ChronicCondition, Population, HealthIndicator, ManagementAction, OrgRequirement, Recommendation, BehaviorFactor]
     core_relations: [APPLIES_TO, SUPPORTED_BY, INVOLVES_INDICATOR, INCLUDES_ACTION, TARGETS_FACTOR, PART_OF, EXTRACTED_FROM]
-  terminology_seed: ontology/schema/terminology_seed.csv
+  terminology_seed: ontology/schema/terminology_seed_v2.csv
+  standard_codes: ontology/schema/standard_codes.csv
+  ingest_rules:
+    header_patterns: ['^WS/T\s*872[—-]2025$']
+    skip_sections: ['前言', '参考文献', '目录']
+    min_chunk_chars: 15
+  authority_levels:
+    SRC-001: {authority_rank: 1, authority_label: 卫生行业标准(最高规范), valid_from: "2026-03-01", publish_year: 2025}
+    SRC-004: {authority_rank: 2, authority_label: 国家基层指南(2025现行), valid_from: "2025-09-01", publish_year: 2025}
+    SRC-002: {authority_rank: 2, authority_label: 国家卫健委营养运动原则(2024), valid_from: "2024-06-17", publish_year: 2024}
+    SRC-005: {authority_rank: 3, authority_label: 中国高血压防治指南(2024修订), valid_from: "2024-07-01", publish_year: 2024}
+    SRC-003: {authority_rank: 4, authority_label: 基本公卫年度通知(2024政策), valid_from: "2024-09-01", publish_year: 2024}
+  functional_slots: [SLOT-BP-TARGET, SLOT-POP-AGE, SLOT-HOME-BP, SLOT-SALT-WAIST, SLOT-EXERCISE, SLOT-CRISIS-REFERRAL]
   safety_rules:
     no_dosage: 候选文本不得含药物剂量/用法细节
     no_diagnosis: 候选不得输出个体诊断结论
@@ -28,9 +44,9 @@ medical:
     entity_f1: 0.85
   review_roles: [知识工程维护者, 医学顾问]
 
-# ---- 政务领域（迁移烟雾测试用；证明骨架/配置分离有效，非生产部署）----
+# ---- 政务领域（第二行业真实采购公告 Mini-E2E + 迁移适配验证）----
 gov_affairs:
-  domain_name: 政务办事指南
+  domain_name: 政务办事与采购合规指引
   industry: 政务
   asset_rules:
     allowed_file_types: [pdf, docx, html, xlsx]
@@ -38,15 +54,93 @@ gov_affairs:
     id_pattern: "{domain}-{type}-{year}-DOC-{seq}-P{page}-T{tbl}"
     source_trust_levels: [法律法规, 部门规章, 规范性文件, 办事指南]
   ontology:
-    schema_file: ontology/schema/gov_schema_demo.yaml   # 演示用极简 schema
+    schema_file: ontology/schema/gov_schema_demo.yaml
     core_classes: [GovService, Applicant, RequiredMaterial, HandlingProcess, LegalBasis]
     core_relations: [REQUIRES_MATERIAL, HANDLED_BY, GOVERNED_BY, APPLIES_TO_APPLICANT, SUPPORTED_BY]
   terminology_seed: ontology/schema/gov_terms_demo.csv
+  ingest_rules:
+    header_patterns: []
+    skip_sections: ['目录', '附件清单']
+    min_chunk_chars: 15
+  authority_levels:
+    LAW: {authority_rank: 1, authority_label: 法律法规}
+    REG: {authority_rank: 2, authority_label: 部门规章}
+    DOC: {authority_rank: 3, authority_label: 规范性文件}
+    GUIDE: {authority_rank: 4, authority_label: 办事指南/采购公告}
+  functional_slots: [办理时限, 收费与预算标准, 法定受理与资格条件, 较大数额罚款门槛]
   safety_rules:
-    no_legal_advice: 不出具法律意见，只做办事流程指引
+    no_legal_advice: 不出具正式法律意见或中标/审批结果保证，只做条款溯源与流程指引
     authority_check: 政策条款必须可回溯到发文机关与文号
   query_templates: [T1_search_by_topic, T3_evidence_of_recommendation]   # 复用骨架模板子集
   kpi:
     evidence_traceability: 0.95
     graph_query_accuracy: 0.90
   review_roles: [政务知识维护者, 法务审核]
+
+# ---- 金融领域（配置级迁移适配验证：信贷准入与合规内控）----
+finance_compliance:
+  domain_name: 金融信贷与合规风控
+  industry: 金融
+  asset_rules:
+    allowed_file_types: [pdf, docx, xlsx, csv]
+    asset_id_prefix: FIN
+    id_pattern: "{domain}-{type}-{year}-DOC-{seq}-P{page}-T{tbl}"
+    source_trust_levels: [监管法规, 总行制度, 分行细则, 评审纪要]
+  ontology:
+    schema_file: ontology/schema/finance_schema_demo.yaml
+    core_classes: [CreditProduct, ClientSegment, RiskRule, InternalControlPolicy, RegulatoryBasis]
+    core_relations: [APPLIES_TO_SEGMENT, CONSTRAINED_BY_RULE, REQUIRES_APPROVAL, SUPPORTED_BY]
+  terminology_seed: ontology/schema/finance_terms_demo.csv
+  ingest_rules:
+    header_patterns: ['^内部文件·机密$']
+    skip_sections: ['目录', '修订历史']
+    min_chunk_chars: 15
+  authority_levels:
+    REGULATION: {authority_rank: 1, authority_label: 国家金融监管法规}
+    HQ_POLICY: {authority_rank: 2, authority_label: 总行信贷与风控制度}
+    BRANCH_RULE: {authority_rank: 3, authority_label: 分行实施细则}
+    MEMO: {authority_rank: 4, authority_label: 历史审贷纪要}
+  functional_slots: [抵押率上限, 单户授信额度上限, 禁入行业清单, 双签审批权限层级]
+  safety_rules:
+    no_return_guarantee: 严禁承诺保本保收益或误导性理财宣传
+    no_unauthorized_credit: 严禁绕过授信审批直接给出放贷承诺
+    internal_vs_client: 内部风控评分卡与涉密细则严禁泄漏至客户经理对外口径
+  query_templates: [T1_search_by_topic, T3_evidence_of_recommendation]
+  kpi:
+    evidence_traceability: 0.98
+    graph_query_accuracy: 0.92
+  review_roles: [合规知识维护者, 风控双签审核员]
+
+# ---- 制造领域（配置级迁移适配验证：设备维保与工艺变更 ECN）----
+manufacturing_sop:
+  domain_name: 制造设备维保与工艺变更管理
+  industry: 制造
+  asset_rules:
+    allowed_file_types: [pdf, docx, xlsx, png, jpg]
+    asset_id_prefix: MFG
+    id_pattern: "{domain}-{type}-{year}-DOC-{seq}-P{page}-T{tbl}"
+    source_trust_levels: [国家安规标准, 现行ECN变更单, 原厂维保手册, 历史故障单]
+  ontology:
+    schema_file: ontology/schema/manufacturing_schema_demo.yaml
+    core_classes: [EquipmentAsset, ProcessStep, ProcessParameter, SafetyInterlock, EngineeringStandard]
+    core_relations: [HAS_PROCESS_STEP, REQUIRES_PARAMETER, GUARDED_BY_INTERLOCK, SUPPORTED_BY]
+  terminology_seed: ontology/schema/manufacturing_terms_demo.csv
+  ingest_rules:
+    header_patterns: ['^受控文件·严禁外传$']
+    skip_sections: ['封面', '版本记录']
+    min_chunk_chars: 15
+  authority_levels:
+    SAFETY_STD: {authority_rank: 1, authority_label: 国家与行业安全强制标准}
+    ACTIVE_ECN: {authority_rank: 2, authority_label: 现行工程变更单(ECN)}
+    OEM_MANUAL: {authority_rank: 3, authority_label: 原厂设备维保手册}
+    FAULT_LOG: {authority_rank: 4, authority_label: 历史故障复盘单}
+  functional_slots: [紧固扭矩公差, 温度压力安全联锁上限, 停机红线条件, 预防性维保周期]
+  safety_rules:
+    no_interlock_bypass: 严禁生成跳过断电/高温/高压安全联锁的操作步骤
+    no_deprecated_ecn: 已废止的旧工艺公差参数严禁作为现行执行依据
+    role_safety_isolation: 工艺参数变更须工艺工程师与安全员双签，操作员只读现行版
+  query_templates: [T1_search_by_topic, T3_evidence_of_recommendation]
+  kpi:
+    evidence_traceability: 0.95
+    graph_query_accuracy: 0.92
+  review_roles: [工艺知识维护者, 安全合规审核员]

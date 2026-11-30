@@ -1,0 +1,188 @@
+# =====================================================================
+# Domain Pack Manifest: 高血压健康管理（医疗现役行业包）
+# 遵循 core/domain_pack.py 自包含契约，引用 ontology/schema/ 单一真源
+# =====================================================================
+domain_id: medical_htn
+domain_name: 高血压健康管理
+industry: 医疗
+version: "2.0.0"
+
+# 单一真源 Schema 与术语词表
+schema_file: ontology/schema/ontology_schema.yaml
+terminology_seed: ontology/schema/terminology_seed_v2.csv
+standard_codes: ontology/schema/standard_codes.csv
+chunks_file: assets/parsed/chunks_all_551.jsonl
+default_graph_version: gv1-rc2
+
+# 领域计量单位（用于 extract_query_terms 数值+单位识别）
+measurement_units:
+  - mmHg
+  - kcal
+  - mg
+  - ml
+  - mL
+  - g
+  - cm
+  - 次
+  - 分钟
+  - 小时
+  - "%"
+
+# 补充高频领域检索词（与 terminology_seed_v2.csv 自动合并编译）
+extra_domain_keywords:
+  - 家庭血压
+  - 诊室血压
+  - 动态血压
+  - 双上臂
+  - 锁骨下动脉
+  - 有氧运动
+  - 抗阻训练
+  - 肉类
+  - 蔬菜
+  - 食物交换表
+  - 等量交换表
+  - 酒精
+  - 饮酒
+  - 酒类
+  - 啤酒
+  - 葡萄酒
+  - 红酒
+  - 白酒
+  - 调味料
+  - 调味品
+  - 盐含量
+  - 食盐
+  - 酱油
+  - 乳及其制品
+  - 食养
+  - 食谱
+  - 膳食
+  - CHH
+  - 心脏健康
+  - 流程图
+  - 肌无力
+  - 醛固酮受体拮抗剂
+  - 培哚普利
+  - 吲达帕胺
+  - 左心室流出道
+  - 压差
+  - 频率
+  - 频次
+  - 达标
+  - 血压目标
+  - 老年
+  - 筛查
+  - 首诊
+  - 复测
+  - 白大衣
+  - 隐蔽性
+  - 降压药
+  - 指标
+  - 血压计
+
+# 口语/同义词自动扩展（提升热池与检索召回稳定性）
+synonym_expand:
+  饮酒: 酒精
+  酒类: 酒精
+  红酒: 葡萄酒
+  限盐: 盐含量
+
+# 物理双副本影子映射（治双副本影子效应）
+doc_to_parse_source:
+  DOC-004: SRC-002
+  DOC-002: SRC-004
+  DOC-005S: SRC-004
+  DOC-003: SRC-007
+  DOC-003S: SRC-007
+  DOC-009: SRC-008
+  DOC-010: SRC-009
+  DOC-001: SRC-010
+  DOC-006: SRC-011
+
+# 来源元数据与权威层级（同时服务 MCP VLM_SOURCES 与双时序仲裁）
+sources:
+  SRC-001:
+    title: 基层医疗卫生机构高血压防治管理标准（WS/T 872—2025）
+    path: assets/raw/WS_T_872-2025_基层医疗卫生机构高血压防治管理标准.pdf
+    authority_rank: 1
+    authority_label: 卫生行业标准(最高规范)
+    valid_from: "2026-03-01"
+    publish_year: 2025
+  SRC-002:
+    title: 高血压营养和运动指导原则（2024年版）
+    path: assets/raw/高血压营养和运动指导原则_2024年版.pdf
+    n_pages: 14
+    scanned_hint: P1/P3-P13 为整页扫描图（食物交换表/运动建议/禁忌证等）
+    authority_rank: 2
+    authority_label: 国家卫健委营养运动原则(2024)
+    valid_from: "2024-06-17"
+    publish_year: 2024
+  SRC-003:
+    title: 关于做好2024年基本公共卫生服务工作的通知
+    authority_rank: 4
+    authority_label: 基本公卫年度通知(2024政策)
+    valid_from: "2024-09-01"
+    publish_year: 2024
+  SRC-004:
+    title: 国家基层高血压防治管理指南（2025版）
+    path: assets/raw/国家基层高血压防治管理指南_2025版.pdf
+    n_pages: 15
+    scanned_hint: 含表格与图页（P2/P8 为流程图）
+    authority_rank: 2
+    authority_label: 国家基层指南(2025现行)
+    valid_from: "2025-09-01"
+    publish_year: 2025
+  SRC-005:
+    title: 中国高血压防治指南（2024年修订版）
+    authority_rank: 3
+    authority_label: 中国高血压防治指南(2024修订)
+    valid_from: "2024-07-01"
+    publish_year: 2024
+  SRC-006:
+    title: 新民會報 1942.07.20（分布外扫描样本）
+    path: assets/raw/真实扫描件_新民会报1942_未见样本.pdf
+    n_pages: 10
+    scanned_hint: 10 页全部为真实历史报纸扫描，无文本层，分布外测试样本
+  SRC-007:
+    title: 基层医疗卫生机构高血压防治管理标准 WS/T 872（扫描版）
+    path: assets/raw/synthetic_scan/synthetic_scan_WS_T_872_扫描版.pdf
+    n_pages: 8
+    scanned_hint: 8 页全部为扫描图（P3-P5 术语与测量要求，P7 管理流程框图）
+  SRC-008:
+    title: 成人高血压食养指南（2023年版）
+    path: assets/raw/成人高血压食养指南_2023年版_卫健委发布.pdf
+    n_pages: 73
+    scanned_hint: P6 五角星食养原则信息图，P19-P33 各地区食谱示例
+  SRC-009:
+    title: 中国高血压患者教育指南（2014）
+    path: assets/raw/中国高血压患者教育指南_2014_中华医学会.pdf
+    n_pages: 27
+    scanned_hint: P10 含诊断思路流程图
+  SRC-010:
+    title: 中国高血压防治指南（2024年修订版）
+    path: assets/raw/中国高血压防治指南_2024年修订版.pdf
+    n_pages: 98
+    scanned_hint: P9/P11/P14 流行病学图表与干预策略矩阵，P29/P53/P68 流程图
+  SRC-011:
+    title: 界首市高血压服药研究（ChinaXiv）
+    path: assets/raw/真实样本_界首市高血压服药研究_ChinaXiv.pdf
+    n_pages: 8
+    scanned_hint: P6 基线特征统计表页
+
+# 图谱白名单查询模板编译参数（用于 MCP 通用模板编译）
+graph_template_config:
+  topic_search_classes: [ManagementAction, Recommendation, OrgRequirement]
+  safe_public_classes: [Recommendation]
+  root_entity_class: ChronicCondition
+  action_class: ManagementAction
+  action_rel: INCLUDES_ACTION
+  indicator_class: HealthIndicator
+  indicator_rel: INVOLVES_INDICATOR
+  evidence_target_class: Recommendation
+  population_class: Population
+  population_rel: APPLIES_TO
+
+kpi:
+  evidence_traceability: 0.95
+  graph_query_accuracy: 0.90
+  entity_f1: 0.65

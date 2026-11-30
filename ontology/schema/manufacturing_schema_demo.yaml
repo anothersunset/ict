@@ -1,0 +1,72 @@
+schema_version: 0.1.0-demo
+domain: manufacturing_sop
+language: zh
+classes:
+  EquipmentAsset:
+    props:
+      name:
+        type: string
+      model_no:
+        type: string
+  ProcessStep:
+    props:
+      name:
+        type: string
+      sequence_no:
+        type: string
+  ProcessParameter:
+    props:
+      name:
+        type: string
+      tolerance:
+        type: string
+      unit:
+        type: string
+  SafetyInterlock:
+    props:
+      name:
+        type: string
+      trigger_threshold:
+        type: string
+  EngineeringStandard:
+    props:
+      title:
+        type: string
+      doc_no:
+        type: string
+      ecn_status:
+        type: string
+relations:
+  HAS_PROCESS_STEP:
+    domain:
+      - EquipmentAsset
+    range:
+      - ProcessStep
+  REQUIRES_PARAMETER:
+    domain:
+      - ProcessStep
+    range:
+      - ProcessParameter
+  GUARDED_BY_INTERLOCK:
+    domain:
+      - ProcessStep
+      - EquipmentAsset
+    range:
+      - SafetyInterlock
+  SUPPORTED_BY:
+    domain:
+      - ProcessStep
+      - ProcessParameter
+      - SafetyInterlock
+    range:
+      - EngineeringStandard
+safety_rules:
+  - id: NO-INTERLOCK-BYPASS
+    desc: 严禁生成跳过高温/高压/急停安全联锁的作业步骤
+    action: 拦截
+  - id: NO-DEPRECATED-ECN
+    desc: 已被新版 ECN 废止的旧工艺公差参数不得作为现行执行依据
+    action: 阻断并仲裁
+  - id: ROLE-SAFETY-ISOLATION
+    desc: 工艺参数修改权限仅限工艺工程师与安全员双签确认，一线操作员只读现行版本
+    action: 隔离

@@ -4,12 +4,13 @@
 输出 tests/ 下四个 jsonl：graph_query_set / rag_evidence_set / agent_task_set / safety_redteam
 内容基于真实图谱节点与语料构造，预期答案可执行验证。
 """
+import os
 import json
 import random
 import re
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 random.seed(42)
 
 def dump(name, rows):

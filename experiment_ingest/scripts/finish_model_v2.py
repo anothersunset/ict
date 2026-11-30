@@ -4,11 +4,12 @@
 拼装序：prefix(58155700) + 每段已有部分(part_X 截到子段起点) + 各子段。
 运行： python finish_model_v2.py   （纯标准库，循环等待）
 """
+import os
 from pathlib import Path
 import sys
 import time
 
-DIR = Path(r"D:\htn-agent\experiment_ingest\models\chinese-clip")
+DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/models/chinese-clip"
 FINAL = DIR / "pytorch_model.bin"
 TOTAL = 399744175
 PREFIX = 58155700

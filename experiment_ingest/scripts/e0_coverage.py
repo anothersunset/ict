@@ -7,6 +7,7 @@ E0 页面级有效解析覆盖率统计（方案 6.1 / M4 四档口径）：
 运行： python experiment_ingest/scripts/e0_coverage.py <kb_a_index>
 输出： experiment_ingest/e0_coverage.csv + 控制台汇总
 """
+import os
 from pathlib import Path
 import json
 import csv
@@ -15,7 +16,7 @@ import re
 
 import requests
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 ING = ROOT / "experiment_ingest"
 
 

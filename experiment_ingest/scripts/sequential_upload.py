@@ -9,6 +9,7 @@
 清单： [{"file": 路径, "expect_min_chunks": 1}, ...]
 日志： experiment_ingest/sequential_upload.log（追加）
 """
+import os
 from pathlib import Path
 import json
 import sys
@@ -20,7 +21,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from platform_uploader import login, BASE, upload_and_process
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 LOG = ROOT / "experiment_ingest" / "sequential_upload.log"
 
 

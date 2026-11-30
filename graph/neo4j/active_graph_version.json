@@ -1,8 +1,8 @@
 {
   "active_version": "gv1-rc2",
   "previous_version": "gv0-dev",
-  "updated_at": "2026-11-20T13:55:52",
-  "last_reason": "phase_c_restore_verified_gv1_rc2",
+  "updated_at": "2026-11-30T14:39:37",
+  "last_reason": "cockpit_e2e_restore",
   "last_gate_signature": "rollback",
   "history": [
     {
@@ -45,6 +45,34 @@
       "from": "gv0-dev",
       "to": "gv1-rc2",
       "reason": "phase_c_restore_verified_gv1_rc2",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-21T05:39:11",
+      "from": "gv1-rc2",
+      "to": "gv0-dev",
+      "reason": "cockpit_e2e_drill",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-21T05:39:11",
+      "from": "gv0-dev",
+      "to": "gv1-rc2",
+      "reason": "cockpit_e2e_restore",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-30T14:39:37",
+      "from": "gv1-rc2",
+      "to": "gv0-dev",
+      "reason": "cockpit_e2e_drill",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-11-30T14:39:37",
+      "from": "gv0-dev",
+      "to": "gv1-rc2",
+      "reason": "cockpit_e2e_restore",
       "gate_signature": "rollback"
     }
   ]

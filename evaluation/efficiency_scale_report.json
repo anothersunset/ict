@@ -1,0 +1,181 @@
+{
+  "benchmark": "V2 半自动化本体构建三尺度与全周期效率-成本-质量同尺对照基准",
+  "generated_at": "2026-11-20T22:37:00",
+  "benchmark_runtime_s": 0.51,
+  "calibration": {
+    "manual_min_per_chunk_extract": 0.6,
+    "manual_min_per_chunk_provenance": 0.3,
+    "manual_min_per_doc_pair_conflict": 6.0,
+    "human_min_per_v1_item": 0.3333333333333333,
+    "human_min_per_v2_pack": 0.6666666666666666,
+    "human_min_per_audit_sample": 0.25
+  },
+  "live_rate_calibration": {
+    "kggen_v2_10chunk_s12_s": 76.16,
+    "kggen_v2_10chunk_s3_s": 20.39,
+    "kggen_v2_10chunk_total_s": 96.55,
+    "kggen_v2_sec_per_chunk": 9.65,
+    "kggen_v2_calls_per_chunk": 2.6,
+    "live_e2e_llm_calls": 58,
+    "live_e2e_cost_cny": 0.4107,
+    "cost_cny_per_llm_call": 0.00708
+  },
+  "review_ledger_migrated": 17,
+  "scale1_small_10chunks": {
+    "scope": "SRC-001 第 5/8 章（10 chunks）",
+    "manual": {
+      "human_min_raw_no_provenance": 6.0,
+      "human_min_equivalent": 9.0
+    },
+    "v1": {
+      "machine_min": 13.9,
+      "review_items": 82,
+      "human_min": 27.33,
+      "entity_semantic_f1": 0.4,
+      "relation_semantic_f1": 0.294
+    },
+    "v2": {
+      "machine_min": 1.61,
+      "decision_packs": 0,
+      "by_pack_type": {
+        "P1_CONFLICT_ARBITRATION": 0,
+        "P2_ONTOLOGY_PROPOSAL": 0,
+        "P3_ER_GRAY_ZONE": 0,
+        "P4_HIGH_IMPACT_BOUNDARY": 0
+      },
+      "audit_sample": 10,
+      "human_min": 2.5,
+      "api_cost_cny": 0.18,
+      "entity_semantic_f1": 0.678,
+      "relation_semantic_f1": 0.5
+    },
+    "speedup": {
+      "v2_vs_v1_machine": 8.63,
+      "v2_vs_manual_machine": 3.73,
+      "v2_vs_manual_human": 3.6,
+      "v2_vs_v1_human": 10.93
+    }
+  },
+  "scale2_incremental_new_doc": {
+    "scope": "4 文档基线 (362 块) → 增量接入第 5 份指南 SRC-004 (58 块)",
+    "manual": {
+      "human_min": 76.2,
+      "human_hours": 1.27
+    },
+    "v1": {
+      "chunks_processed": 420,
+      "machine_min": 67.55,
+      "review_items": 2573,
+      "human_min": 857.67,
+      "human_hours": 14.29,
+      "api_cost_cny": 7.73
+    },
+    "v2": {
+      "delta_chunks": 58,
+      "skipped_unchanged": 362,
+      "compute_saved_ratio": 0.8619,
+      "machine_min": 9.33,
+      "decision_packs": 19,
+      "by_pack_type": {
+        "P1_CONFLICT_ARBITRATION": 6,
+        "P2_ONTOLOGY_PROPOSAL": 0,
+        "P3_ER_GRAY_ZONE": 0,
+        "P4_HIGH_IMPACT_BOUNDARY": 13
+      },
+      "audit_sample": 11,
+      "human_min": 15.42,
+      "human_hours": 0.26,
+      "est_llm_calls": 170,
+      "api_cost_cny": 1.2
+    },
+    "speedup": {
+      "v2_vs_v1_machine": 7.24,
+      "v2_vs_manual_human": 4.94,
+      "v2_vs_v1_human": 55.62
+    }
+  },
+  "scale3_full_5docs_420chunks": {
+    "scope": "全量 5 份权威指南（136 页 / 420 有效块 / 2573 条真实候选）",
+    "manual": {
+      "human_min": 438.0,
+      "human_hours": 7.3
+    },
+    "v1": {
+      "machine_min": 43.2,
+      "review_items": 2573,
+      "human_min": 857.67,
+      "human_hours": 14.29
+    },
+    "v2": {
+      "machine_min": 67.55,
+      "real_post_stages_runtime_s": 0.23,
+      "stage_runtimes_s": {
+        "s3_evolve": 0.003,
+        "s4_er": 0.072,
+        "s4_conflict": 0.112,
+        "s5_packs": 0.033,
+        "s6_complete": 0.009
+      },
+      "er_input_entities": 1566,
+      "er_populated_clusters": 324,
+      "er_reduction_ratio": 0.7931,
+      "conflict_topics_discovered": 6,
+      "conflict_explicit_count": 2,
+      "decision_packs": 175,
+      "by_pack_type": {
+        "P1_CONFLICT_ARBITRATION": 6,
+        "P2_ONTOLOGY_PROPOSAL": 20,
+        "P3_ER_GRAY_ZONE": 5,
+        "P4_HIGH_IMPACT_BOUNDARY": 144
+      },
+      "audit_sample": 71,
+      "compression_ratio": 0.932,
+      "completion": {
+        "units_filled": 54,
+        "populations_linked_grounded": 1,
+        "populations_marked_unspecified": 30,
+        "orphans_linked_to_condition": 5,
+        "std_codes_enriched": 537
+      },
+      "human_min": 134.42,
+      "human_hours": 2.24,
+      "est_llm_calls": 1131,
+      "api_cost_cny": 8.01
+    },
+    "speedup": {
+      "v2_vs_manual_human": 3.26,
+      "v2_vs_v1_human": 6.38
+    }
+  },
+  "scale4_full_lifecycle": {
+    "scenario": "1 年全周期运维：5 文档首建 + 3 次新指南接入 + 2 次局部条款修订 + 1 次抽取器升级",
+    "local_revision_real_diff": {
+      "MODIFIED": 2,
+      "UNCHANGED": 418,
+      "compute_saved_ratio": 0.9952
+    },
+    "extractor_upgrade_inheritance_rate": 1.0,
+    "extractor_upgrade_inherited_records": "17/17",
+    "manual": {
+      "total_human_min": 726.6,
+      "total_human_hours": 12.11
+    },
+    "v1": {
+      "total_chunks_processed": 3636,
+      "total_human_min": 6003.69,
+      "total_human_hours": 100.06,
+      "total_api_cost_cny": 66.93
+    },
+    "v2": {
+      "total_chunks_processed": 598,
+      "total_human_min": 203.68,
+      "total_human_hours": 3.39,
+      "total_api_cost_cny": 12.91
+    },
+    "speedup": {
+      "v2_vs_manual_human": 3.57,
+      "v2_vs_v1_human": 29.48,
+      "v2_vs_v1_compute_saved_pct": 83.55
+    }
+  }
+}

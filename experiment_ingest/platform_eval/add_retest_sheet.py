@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """向汇总 xlsx 追加「补测对账」工作表：10 个 1~2 题补测任务的完整去向。"""
+import os
 from pathlib import Path
 
 from openpyxl import load_workbook
 from openpyxl.styles import Font, PatternFill
 
-XLSX = Path(r"D:/htn-agent/experiment_ingest/platform_eval/评估结果汇总_E0E2E3.xlsx")
+XLSX = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/platform_eval/评估结果汇总_E0E2E3.xlsx"
 wb = load_workbook(XLSX)
 if "补测对账" in wb.sheetnames:
     del wb["补测对账"]

@@ -6,6 +6,7 @@
 运行： python experiment_ingest/scripts/build_platform_eval_v2.py
 输出： experiment_ingest/platform_eval/r1.xlsx ~ r4.xlsx + 轮次构成说明
 """
+import os
 from pathlib import Path
 import json
 import csv
@@ -14,7 +15,7 @@ import sys
 
 from openpyxl import Workbook
 
-ING = Path(r"D:\htn-agent\experiment_ingest")
+ING = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest"
 OUT = ING / "platform_eval"
 
 NUM_PAT = re.compile(r"(\d+[~～\-—到]\d*\s*(?:mmHg|g|mg|mL|次|分钟|小时|周|%|个|杯)?|\d+\s*(?:mmHg|g|mg|mL|%|次|分钟|周))")

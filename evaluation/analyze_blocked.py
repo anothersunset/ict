@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """量化 blocked 的 QUOTE-NOT-IN-CHUNK 里：误拦（引文在语料其他位置存在）vs 真拦（全语料找不到）"""
+import os
 import json
 import re
 from pathlib import Path
 from collections import Counter
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 PUNCT = '，。；：、（）""''（）,.;:()[]【】《》-—·"\' \t'
 
 def norm(s):

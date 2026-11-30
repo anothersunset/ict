@@ -4,6 +4,7 @@ E3 评估串行队列 v2（v3 Judge 补丁部署后）：依次创建并等待 r
 一次只跑一个任务；每个任务完成即打印分数。超时 240 分钟。
 运行： python eval_serial_v2.py
 """
+import os
 import json
 import sys
 import time
@@ -14,7 +15,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from platform_uploader import login, BASE
 
-LOG = Path(r"D:\htn-agent\experiment_ingest\runs\eval_serial_v2.log")
+LOG = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/runs/eval_serial_v2.log"
 FIELD_MAPPINGS = {
     '1': {'query': 'case.inputs.query', 'actual': 'agent_output', 'expected': 'case.label.answer'},
     '2': {'query': 'case.inputs.query', 'actual': 'agent_output', 'expected': 'case.label.answer'},

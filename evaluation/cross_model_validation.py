@@ -5,6 +5,7 @@ GLM 侧 = 主链路 glm-4-plus 对 SRC-001 同批 chunk 的既有抽取产物（
 DeepSeek 侧 = deepseek-flash 对同批 chunk 现抽
 两模型一致的候选 = 高置信；仅单模型 = 分歧点（转人工复核）。
 """
+import os
 import json
 import re
 import time
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 CACHE = PROJECT_ROOT / 'evaluation/cross_model_raw_cache.json'
 
 DS_KEY = None

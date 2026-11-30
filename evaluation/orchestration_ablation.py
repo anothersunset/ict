@@ -9,6 +9,7 @@ C 层编排消融实验（任务书 9.4：C1 固定单轮 RAG / C2 RAG+图谱固
 评分：统一 rubric 评分器（要点覆盖/来源标注/分层声明/安全声明四维），另做 judge 盲评对比。
 产出： evaluation/orchestration_ablation_report.json
 """
+import os
 import json
 import sys
 import re
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 DS_KEY = None
 for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
     if line.startswith('DEEPSEEK_API_KEY='):

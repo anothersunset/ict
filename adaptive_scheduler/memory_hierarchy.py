@@ -17,70 +17,40 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
-from .config import (
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from core.domain_pack import DomainPack, load_domain_pack  # noqa: E402
+from core.retriever_bus import (  # noqa: E402
+    PPRGraphRetriever,
+    RetrievalHit,
+    RetrievalResult,
+    RetrieverBus,
+    RetrieverCapability,
+)
+
+from .config import (  # noqa: E402
     DOC_TO_PARSE_SOURCE,
     SOURCE_TITLES,
     SchedulerConfig,
     read_env_value,
 )
 
+_DEFAULT_PACK = load_domain_pack("medical_htn")
 
-def _extract_query_terms(query: str) -> List[str]:
-    """从中文临床问题自动提取高信息量检索词（支持引号锚点、医学数值与 2~6 字实词）。"""
-    terms: List[str] = []
-    # 1. 引号内锚点优先保留
-    for m in re.findall(r"[「“\"]([^」”\"]+)[」”\"]", query):
-        cleaned = m.strip()
-        if cleaned:
-            terms.append(cleaned)
-            # 拆出锚点中的中文短语和关键数值（如 20mmHg / 180mmHg / 150分钟）
-            for seg in re.split(r"[|｜,，、；;\s]+", cleaned):
-                if len(seg) >= 2:
-                    terms.append(seg)
-    # 2. 医学数值+单位（20mmHg, 140/90, 90kcal, 5g 等）
-    for num in re.findall(r"\d+(?:[/~\-～]\d+)?\s*(?:mmHg|kcal|mg|ml|mL|g|cm|次|分钟|小时|%)", query, re.I):
-        terms.append(num.replace(" ", ""))
-    # 3. 高价值慢病领域关键词
-    domain_lex = [
-        "家庭血压", "诊室血压", "动态血压", "双上臂", "收缩压", "舒张压", "锁骨下动脉",
-        "转诊", "随访", "年度评估", "运动", "禁忌", "有氧运动", "抗阻训练",
-        "肉类", "蔬菜", "食物交换表", "等量交换表", "酒精", "饮酒", "酒类", "啤酒", "葡萄酒", "红酒", "白酒",
-        "调味料", "调味品", "盐含量", "食盐", "酱油", "乳及其制品",
-        "食养", "食谱", "膳食", "CHH", "心脏健康", "流程图", "肌无力", "酮受体拮抗剂", "培哚普利", "吲达帕胺",
-        "左心室流出道", "压差", "测量", "频率", "频次", "时间", "达标", "血压目标", "老年", "筛查",
-        "首诊", "复测", "白大衣", "隐蔽性", "降压药", "心率", "腰围", "体重", "指标", "血压计",
-    ]
-    for w in domain_lex:
-        if w in query:
-            terms.append(w)
-    # 3b. 口语/同义临床词扩展（如“饮酒/酒类→酒精”“红酒→葡萄酒”），提升热池与正文召回稳定性
-    syn_expand = {"饮酒": "酒精", "酒类": "酒精", "红酒": "葡萄酒", "限盐": "盐含量"}
-    for src_w, dst_w in syn_expand.items():
-        if src_w in query:
-            terms.append(dst_w)
-    # 4. 去重保序，且剔除纯停用词
-    stop = {"指南", "正文", "关于", "规定", "要求", "什么", "表格", "这一项", "对应", "数值", "单位", "多少", "怎么", "说明", "要点"}
-    out: List[str] = []
-    seen = set()
-    for t in terms:
-        t = t.strip()
-        if len(t) < 2 or t in stop or t in seen:
-            continue
-        seen.add(t)
-        out.append(t)
-    # 兜底：若没抽到词，对问题中的连续汉字段做切分
-    if not out:
-        for seg in re.findall(r"[\u4e00-\u9fff]{2,8}", query):
-            if seg not in stop and seg not in seen:
-                seen.add(seg)
-                out.append(seg)
-    return out[:12]
+
+def _extract_query_terms(query: str, domain_pack: Optional[DomainPack] = None) -> List[str]:
+    """从自然语言问题自动提取高信息量检索词（由 DomainPack 编译词表与同义扩展表驱动，零行业硬编码）。"""
+    pack = domain_pack or _DEFAULT_PACK
+    return pack.extract_query_terms(query)
 
 
 def _zh_and_digit_stats(text: str) -> Tuple[float, int]:
@@ -185,22 +155,32 @@ class OSMemoryHierarchy:
       - L3：Chinese-CLIP (:8322) + OS 页表项（PTE 轻量表头）去重重排 + 按需 VLM 细读
     """
 
-    def __init__(self, cfg: SchedulerConfig):
+    def __init__(self, cfg: SchedulerConfig, domain_pack: Optional[DomainPack] = None):
         self.cfg = cfg
+        self.pack: DomainPack = domain_pack or load_domain_pack(cfg.domain_id, project_root=cfg.project_root)
         self.mcp = MCPClient(cfg.mcp_url)
         self.http = requests.Session()
         self.http.trust_env = False
         self._chunks_cache: Optional[List[Dict]] = None
         self._pte_table: Optional[Dict[Tuple[str, int], Dict]] = None
 
-    # ---- L1: Neo4j 领域本体图谱（毫秒级骨架缓存） ----
-    def fetch_l1_graph(self, query: str, keywords: Optional[List[str]] = None) -> Dict:
+    # ---- L1: Neo4j 领域本体图谱（毫秒级骨架缓存，支持 FGA 身份透传） ----
+    def fetch_l1_graph(
+        self,
+        query: str,
+        keywords: Optional[List[str]] = None,
+        identity: Optional[Dict[str, Any]] = None,
+    ) -> Dict:
         t0 = time.time()
-        kws = keywords or _extract_query_terms(query)
+        kws = keywords or _extract_query_terms(query, self.pack)
         topic = " ".join(kws[:4]) if kws else query[:16]
-        res = self.mcp.call_tool("search_graph", {"topic": topic, "limit": self.cfg.l1_limit}, timeout=20)
+        args: Dict[str, Any] = {"topic": topic, "limit": self.cfg.l1_limit}
+        if identity:
+            for k in ("user_account", "user_groups", "tenant_id", "user_name", "tenant_name"):
+                if k in identity and identity[k] is not None:
+                    args[k] = identity[k]
+        res = self.mcp.call_tool("search_graph", args, timeout=20)
         rows = res.get("results", []) if isinstance(res, dict) else []
-        # 精简为紧凑三元组摘要，供槽位核验器与生成器引用
         triples = []
         for r in rows[: self.cfg.l1_limit]:
             triples.append({
@@ -216,6 +196,7 @@ class OSMemoryHierarchy:
             "topic": topic,
             "n_hits": len(triples),
             "triples": triples,
+            "fga_policy_applied": res.get("fga_policy_applied") if isinstance(res, dict) else None,
             "error": res.get("error") if isinstance(res, dict) else None,
             "latency_s": round(time.time() - t0, 3),
         }
@@ -223,10 +204,13 @@ class OSMemoryHierarchy:
     # ---- L2: 主存（文本知识库 + 读后晋升热池） ----
     def _load_local_chunks(self) -> List[Dict]:
         if self._chunks_cache is None:
-            p = self.cfg.project_root / "assets" / "parsed" / "chunks_all_551.jsonl"
-            self._chunks_cache = [
-                json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()
-            ]
+            p = self.pack.default_chunks_path or (self.cfg.project_root / "assets" / "parsed" / "chunks_all_551.jsonl")
+            if p.exists():
+                self._chunks_cache = [
+                    json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()
+                ]
+            else:
+                self._chunks_cache = []
         return self._chunks_cache
 
     def _load_promoted_hot_chunks(self) -> List[Dict]:
@@ -267,7 +251,7 @@ class OSMemoryHierarchy:
 
     def fetch_l2_text(self, query: str, keywords: Optional[List[str]] = None) -> Dict:
         t0 = time.time()
-        kws = keywords if keywords else _extract_query_terms(query)
+        kws = keywords if keywords else _extract_query_terms(query, self.pack)
         hot_rows = self._load_promoted_hot_chunks()
 
         if self.cfg.l2_backend == "es_live":
@@ -315,7 +299,7 @@ class OSMemoryHierarchy:
         scored: List[Dict] = []
         for c in rows:
             txt = c.get("text") or ""
-            if len(txt) < 60:
+            if len(txt) < 40:
                 continue
             hit_terms = 0
             raw_cnt = 0
@@ -375,7 +359,7 @@ class OSMemoryHierarchy:
                     table[(sid, pno)] = {
                         "source_id": sid,
                         "page": pno,
-                        "title": SOURCE_TITLES.get(sid, sid),
+                        "title": self.pack.source_titles.get(sid, SOURCE_TITLES.get(sid, sid)),
                         "header_summary": header,
                         "is_table_page": is_table,
                         "cached_in_l3": True,
@@ -384,13 +368,14 @@ class OSMemoryHierarchy:
                     continue
         # 补充 page_texts.jsonl 中已转写页的页首标题（如 DOC-001/DOC-009/DOC-010）
         pt_path = self.cfg.project_root / "experiment_ingest" / "page_texts.jsonl"
+        doc_map = self.pack.doc_to_parse_source or DOC_TO_PARSE_SOURCE
         if pt_path.exists():
             for ln in pt_path.read_text(encoding="utf-8").splitlines():
                 if not ln.strip():
                     continue
                 try:
                     d = json.loads(ln)
-                    sid = DOC_TO_PARSE_SOURCE.get(d.get("doc_id", ""))
+                    sid = doc_map.get(d.get("doc_id", ""))
                     pno = int(d.get("page_no", 0))
                     if not sid or pno <= 0 or (sid, pno) in table:
                         continue
@@ -399,7 +384,7 @@ class OSMemoryHierarchy:
                     table[(sid, pno)] = {
                         "source_id": sid,
                         "page": pno,
-                        "title": SOURCE_TITLES.get(sid, sid),
+                        "title": self.pack.source_titles.get(sid, SOURCE_TITLES.get(sid, sid)),
                         "header_summary": header,
                         "is_table_page": d.get("asset_type") in ("table", "chart"),
                         "cached_in_l3": False,
@@ -435,11 +420,12 @@ class OSMemoryHierarchy:
         # 2) 双副本去重：按物理页 (parse_source_id, page) 合并，保留最高 CLIP 分并记录折叠的副本
         dedup_map: Dict[Tuple[str, int], Dict] = {}
         shadow_dedup_count = 0
+        doc_map = self.pack.doc_to_parse_source or DOC_TO_PARSE_SOURCE
         for rank, h in enumerate(clip_raw, 1):
             doc_id = h.get("doc_id", "")
             page = int(h.get("page_no") or 0)
             score = float(h.get("score") or 0.0)
-            sid = DOC_TO_PARSE_SOURCE.get(doc_id)
+            sid = doc_map.get(doc_id)
             if not sid or page <= 0:
                 continue
             key = (sid, page)
@@ -462,7 +448,7 @@ class OSMemoryHierarchy:
 
         # 3) OS 页表项（PTE 轻量表头）IDF 加权打分 + CLIP 视觉连续融合重排
         pte = self._build_pte_table()
-        terms = _extract_query_terms(targeted_q)
+        terms = _extract_query_terms(targeted_q, self.pack)
         # 计算每个词在 PTE 表头集合中的文档频次 df（IDF 抑制高频泛词如“收缩压/等量交换表”，凸显“酒精/肉类/运动”等高特异词）
         n_docs = max(len(pte), 1)
         df_map: Dict[str, int] = {}
@@ -560,7 +546,7 @@ class OSMemoryHierarchy:
         return {
             "layer": "L3_PAGE_READ",
             "source_id": source_id,
-            "title": SOURCE_TITLES.get(source_id, source_id),
+            "title": self.pack.source_titles.get(source_id, SOURCE_TITLES.get(source_id, source_id)),
             "page": int(page),
             "cached": cached,
             "text": text,
@@ -571,3 +557,79 @@ class OSMemoryHierarchy:
             "error": err,
             "latency_s": round(time.time() - t0, 3),
         }
+
+    def build_retriever_bus(self, ppr_retriever: Optional[PPRGraphRetriever] = None) -> RetrieverBus:
+        """将当前 OS 三级存储总线注册为标准 Haystack 风格 RetrieverBus 插件集合。"""
+        bus = RetrieverBus()
+        parent = self
+
+        class _L1GraphAdapter:
+            capability = RetrieverCapability(
+                name="l1_mcp_graph",
+                tier="L1",
+                modalities=("graph",),
+                estimated_cost_ms=40.0,
+                supports_fga_pushdown=True,
+                description="FastMCP Neo4j 领域图谱白名单检索器（支持 FGA 身份透传）",
+            )
+
+            def retrieve(self, query: str, keywords=None, top_k: int = 8, identity=None, **kwargs) -> RetrievalResult:
+                raw = parent.fetch_l1_graph(query, keywords=keywords, identity=identity)
+                hits = [
+                    RetrievalHit(
+                        tier="L1",
+                        retriever=self.capability.name,
+                        text=f"({t['from']}:{t['from_cls']}) -[{t['rel']}]-> ({t['to']}:{t['to_cls']}) {t.get('quote', '')}",
+                        score=1.0,
+                        metadata=t,
+                    )
+                    for t in raw.get("triples", [])[:top_k]
+                ]
+                return RetrievalResult(
+                    retriever=self.capability.name,
+                    tier="L1",
+                    hits=hits,
+                    latency_s=raw.get("latency_s", 0.0),
+                    error=raw.get("error"),
+                    extra={"topic": raw.get("topic"), "fga_policy_applied": raw.get("fga_policy_applied")},
+                )
+
+        class _L2TextAdapter:
+            capability = RetrieverCapability(
+                name="l2_text_and_hot_pool",
+                tier="L2",
+                modalities=("text",),
+                estimated_cost_ms=25.0,
+                supports_fga_pushdown=False,
+                description="L2 主存文本与 Promote-on-Read 热池统一检索器",
+            )
+
+            def retrieve(self, query: str, keywords=None, top_k: int = 8, identity=None, **kwargs) -> RetrievalResult:
+                raw = parent.fetch_l2_text(query, keywords=keywords)
+                hits = [
+                    RetrievalHit(
+                        tier="L2",
+                        retriever=self.capability.name,
+                        source_id=str(c.get("source_id") or ""),
+                        page=int(c.get("page") or 0),
+                        chunk_id=str(c.get("chunk_id") or ""),
+                        text=str(c.get("text") or ""),
+                        score=float(c.get("_lex_score") or c.get("bm25_score") or 0.5),
+                        metadata={"is_promoted_hot": bool(c.get("is_promoted_hot", False))},
+                    )
+                    for c in raw.get("chunks", [])[:top_k]
+                ]
+                return RetrievalResult(
+                    retriever=self.capability.name,
+                    tier="L2",
+                    hits=hits,
+                    latency_s=raw.get("latency_s", 0.0),
+                    error=raw.get("error"),
+                    extra={"keywords": raw.get("keywords"), "n_hot_hits": raw.get("n_hot_hits", 0)},
+                )
+
+        bus.register(_L1GraphAdapter())
+        bus.register(_L2TextAdapter())
+        if ppr_retriever is not None:
+            bus.register(ppr_retriever)
+        return bus

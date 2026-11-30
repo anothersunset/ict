@@ -1,0 +1,68 @@
+# =====================================================================
+# 低资源领域知识图谱本体半自动化构建 V2 声明式流水线配置
+# （对应 Hofer et al. 2024 需求 ③ 流水线与工具 + V2 升级方案第 4.1 节）
+# =====================================================================
+pipeline_version: "2.0"
+domain_profile: "medical"
+
+runtime:
+  lock_file: "ontology/state/.pipeline.lock"
+  runs_dir: "ontology/runs"
+  manifest: "ontology/state/metadata_manifest.json"
+  review_ledger: "ontology/review/review_ledger.jsonl"
+  cluster_store: "ontology/state/entity_clusters.json"
+  base_graph_version: "gv1-rc2"
+  target_graph_version: "gv2-rc1"
+
+llm_policy:
+  primary_provider: "deepseek"
+  primary_model: "deepseek-flash"
+  max_workers: 4
+  budget_guard:
+    max_llm_calls_per_run: 300
+    max_estimated_cost_cny: 15.0
+
+stages:
+  - id: s1_delta_ingest
+    desc: T1+T2 统一元数据仓与块级哈希变更检测
+    enabled: true
+  - id: s2_kggen_v2_extract
+    desc: T4 KG-Aware KGGen-v2 三阶段解耦抽取与 V1~V6 校验
+    enabled: true
+    params:
+      kg_aware_el: true
+      top_k_anchors: 15
+      enable_stage3_cluster: true
+  - id: s3_ontology_evolve
+    desc: T3 非对称本体与词表自生长提案
+    enabled: true
+    params:
+      min_oov_freq: 2
+      include_emergent: true
+      asymmetric_only: true
+  - id: s4_incremental_er_fusion
+    desc: T5 持久化跨文档增量 ER 与元数据驱动自动冲突融合
+    enabled: true
+    params:
+      gray_zone_low: 0.60
+      gray_zone_high: 0.92
+      n_depth_recluster: 1
+  - id: s5_decision_review_pack
+    desc: T7 语义指纹审核继承 + 真实 W4 跨模态评分 + 四类决策包人审导出
+    enabled: true
+    human_gate: true
+    params:
+      auto_pass_conf_threshold: 0.88
+      v1_baseline_queue_size: 2573
+  - id: s6_graph_apply_and_complete
+    desc: T6 规则引导循证补全 + Neo4j 增量版本写入（带生命周期区间与标准码）
+    enabled: true
+    params:
+      replace_clauses_with_auto: false
+  - id: s7_evolution_gate
+    desc: T7 扩展 CI/CD 四门禁（含 PG-Schema 图一致性）与原子发布/回滚
+    enabled: true
+    params:
+      baseline_gv: "gv0-dev"
+      check_pg_consistency: true
+      auto_promote_on_green: false

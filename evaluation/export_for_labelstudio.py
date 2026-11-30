@@ -4,6 +4,7 @@ review_queue.csv → Label Studio 导入（v3：PDF 断行清洗 + 分层排版�
 运行： python export_for_labelstudio.py
 输出： labelstudio_import.json + labelstudio_label_config.xml
 """
+import os
 import csv
 import json
 import re
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from neo4j import GraphDatabase
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 IN_CSV = PROJECT_ROOT / 'ontology/review/review_queue.csv'
 OUT_JSON = PROJECT_ROOT / 'labelstudio_import.json'
 CFG_XML = PROJECT_ROOT / 'labelstudio_label_config.xml'

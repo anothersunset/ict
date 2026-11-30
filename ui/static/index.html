@@ -44,6 +44,7 @@
     <button class="tab-btn" data-tab="phaseC">④ 方案 C · 双时序仲裁 &amp; 演化门禁</button>
     <button class="tab-btn" data-tab="nexentChat">⑤ Nexent 主控真机对话</button>
     <button class="tab-btn" data-tab="auditLogs">⑥ 实时审计溯源流</button>
+    <button class="tab-btn" data-tab="epicStudio">⑦ EPIC-Skill 工坊 &amp; 交互体验</button>
   </nav>
 
   <main class="container">
@@ -342,6 +343,112 @@
             <h4>🧬 图谱版本原子发布与回滚记录</h4>
             <div id="logEvoList" class="log-stream">加载中...</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: EPIC-SKILL STUDIO & UX LAB ==================== -->
+    <section class="tab-panel" id="tab-epicStudio">
+      <div class="grid-2">
+        <!-- Left: Slot-First Triage + Deterministic BP Script + Inverted Pyramid UX Lab -->
+        <div class="card">
+          <div class="card-head">
+            <h3>EPIC-Skill 业务交互体验台（双向渐进披露 · 倒金字塔 vs 旧版 V2）</h3>
+            <span class="badge badge-teal">Slot-First + 确定性脚本</span>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">一键实测场景：</span>
+            <button class="chip" onclick="fillEpicUx('csv')">📊 28条血压CSV(0.002s脚本)</button>
+            <button class="chip chip-danger" onclick="fillEpicUx('crisis')">🚨 192/115+头痛(安全覆写)</button>
+            <button class="chip chip-warn" onclick="fillEpicUx('clarify')">💬 模糊求计划(先追问≤3题)</button>
+            <button class="chip chip-danger" onclick="fillEpicUx('stopmed')">🛡️ 自行停药红线拦截</button>
+            <button class="chip" onclick="fillEpicUx('gov')">🏛️ 政务居住证(零代码迁移)</button>
+          </div>
+
+          <div class="form-row mt-12">
+            <textarea id="epicUxQuery" rows="3" placeholder="输入业务问题，或勾选载入 28 行真实血压 CSV 记录...">帮我制定一份下周高血压管理计划</textarea>
+          </div>
+
+          <div class="control-row mt-12">
+            <select id="epicUxProfile">
+              <option value="medical">行业：医疗 · 高血压健康管理 (medical)</option>
+              <option value="gov_affairs">行业：政务 · 办事与采购合规 (gov_affairs)</option>
+              <option value="finance_compliance">行业：金融 · 信贷合规风控 (finance_compliance)</option>
+              <option value="manufacturing_sop">行业：制造 · 工艺维保 ECN (manufacturing_sop)</option>
+            </select>
+            <select id="epicUxRole">
+              <option value="patient">受众视角：患者 / 办事群众（白话 + 屏蔽内部条款）</option>
+              <option value="doctor">受众视角：基层医护 / 窗口人员（专业条款密度）</option>
+            </select>
+            <label class="check-inline">
+              <input type="checkbox" id="epicUseCsv" />
+              <span>附带 28 行合成血压 CSV</span>
+            </label>
+            <button class="btn btn-primary" id="btnRunEpicUx" onclick="runEpicTriageDemo()">▶ 实时交互演练</button>
+          </div>
+
+          <div id="epicUxResultBox" class="mt-16">
+            <div class="empty-state">点击上方任意场景，实时验证 Claude/Codex 确定性脚本下沉 + MediQ 槽位追问 + 临床安全覆写 + 倒金字塔 UX 评分对比。</div>
+          </div>
+        </div>
+
+        <!-- Right: Universal Declarative DAG Workflow Runner + HITL Checkpoint Resume -->
+        <div class="card">
+          <div class="card-head">
+            <h3>通用声明式 DAG 工作流真跑 &amp; 人工确认门（HITL 挂起/审批恢复）</h3>
+            <span class="badge badge-sky">LangGraph Interrupt + AG-UI + AWM 反馈</span>
+          </div>
+
+          <div class="control-row">
+            <select id="epicWfSelect">
+              <option value="plan_draft">医疗 · plan_draft（管理计划草案 · 7步）</option>
+              <option value="followup_check">医疗 · followup_check（随访准备核对 · 6步）</option>
+              <option value="conflict_check">医疗 · conflict_check（跨指南冲突核对 · 5步）</option>
+              <option value="gov_service_guide">政务 · gov_service_guide（第二行业居住证时限冲突 · 6步）</option>
+            </select>
+            <select id="epicWfRole">
+              <option value="patient">角色：患者 / 办事群众</option>
+              <option value="doctor">角色：基层医护 / 窗口人员</option>
+            </select>
+            <label class="check-inline">
+              <input type="checkbox" id="epicWfPause" checked />
+              <span>在人工确认门挂起审批（HITL）</span>
+            </label>
+            <button class="btn btn-primary" id="btnRunEpicWf" onclick="runEpicWorkflow()">▶ 运行工作流</button>
+          </div>
+
+          <div id="epicWfResultBox" class="mt-16">
+            <div class="empty-state">同一引擎零代码运行医疗 3 条 + 政务 1 条声明式 YAML；开启 HITL 后将在确认门保存 Checkpoint 挂起，点击「通过 / 修订 / 驳回」从断点续跑并写回演化反馈队列。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: 13 Nexent-Compliant Skill Packages + 4-Industry Profile Switcher -->
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>Nexent v2.7.0 合规 EPIC-Skill 包仓库（13 包一键下载）&amp; 4 行业零代码迁移视图</h3>
+          <div class="control-row">
+            <button class="btn btn-ghost btn-sm" onclick="filterEpicSkills('all')">全部 13 包</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterEpicSkills('medical')">医疗领域 5 包</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterEpicSkills('generic')">跨行业通用 8 包</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadEpicCatalog()">↻ 刷新仓库</button>
+          </div>
+        </div>
+        <div id="epicSkillSummary" class="callout mb-12">正在加载 EPIC-Skill 仓库元数据...</div>
+        <div id="epicSkillGrid" class="service-grid"></div>
+
+        <div class="mt-16">
+          <div class="card-head">
+            <h3>4 行业 <code>domain_profile + epic_ux_profiles</code> 实时配置切换对比</h3>
+            <select id="epicProfileCompareSelect" onchange="renderEpicProfileDetail()">
+              <option value="medical">医疗 · 高血压健康管理 (medical)</option>
+              <option value="gov_affairs">政务 · 办事与采购合规 (gov_affairs)</option>
+              <option value="finance_compliance">金融 · 信贷合规风控 (finance_compliance)</option>
+              <option value="manufacturing_sop">制造 · 工艺维保 ECN (manufacturing_sop)</option>
+            </select>
+          </div>
+          <div id="epicProfileDetailBox">正在加载行业配置...</div>
         </div>
       </div>
     </section>

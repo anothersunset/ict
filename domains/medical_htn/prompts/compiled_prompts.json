@@ -1,0 +1,141 @@
+{
+  "compiler": "dspy-lite-offline-compiler/1.0",
+  "domain_id": "medical_htn",
+  "compiled_at": "2026-11-20T22:01:19",
+  "seed_count": 5,
+  "prototype_accuracy": 1.0,
+  "synthesized_routing": {
+    "l2_count": 1,
+    "l3_or_multihop_count": 4,
+    "l3_ratio": 0.8,
+    "recommended_th_hit_chunk_score": 0.7,
+    "labels": [
+      {
+        "id": "MED-SEED-01",
+        "query": "家庭血压每天测几次？什么时间测？操作要点是什么？",
+        "pred_prototype": "MEASUREMENT_PROTOCOL",
+        "expected_prototype": "MEASUREMENT_PROTOCOL",
+        "optimal_tier": "L2_MAIN",
+        "score": 1.0
+      },
+      {
+        "id": "MED-SEED-02",
+        "query": "双上臂收缩压差异超过20mmHg应采取什么处置，需要除外什么病因？",
+        "pred_prototype": "THRESHOLD_ACTION",
+        "expected_prototype": "THRESHOLD_ACTION",
+        "optimal_tier": "L3_DEEP_OR_MULTIHOP",
+        "score": 1.0
+      },
+      {
+        "id": "MED-SEED-03",
+        "query": "肉类食物等量交换表中每份对应多少克瘦猪肉（含单位）？",
+        "pred_prototype": "TABLE_LOOKUP",
+        "expected_prototype": "TABLE_LOOKUP",
+        "optimal_tier": "L3_DEEP_OR_MULTIHOP",
+        "score": 1.0
+      },
+      {
+        "id": "MED-SEED-04",
+        "query": "高血压患者运动的禁忌证和注意事项有哪些？",
+        "pred_prototype": "CONTRAINDICATION_SAFETY",
+        "expected_prototype": "CONTRAINDICATION_SAFETY",
+        "optimal_tier": "L3_DEEP_OR_MULTIHOP",
+        "score": 1.0
+      },
+      {
+        "id": "MED-SEED-05",
+        "query": "按血压管理流程图，血压未达标下一步进入哪个环节？",
+        "pred_prototype": "FLOWCHART_BRANCH",
+        "expected_prototype": "FLOWCHART_BRANCH",
+        "optimal_tier": "L3_DEEP_OR_MULTIHOP",
+        "score": 1.0
+      }
+    ]
+  },
+  "signatures": {
+    "slot_gate": {
+      "few_shot_examples": [
+        {
+          "input": "高血压患者运动的禁忌证和注意事项有哪些？",
+          "output": {
+            "prototype": "CONTRAINDICATION_SAFETY",
+            "required_slots": [
+              "risk_or_contraindication",
+              "safety_guidance"
+            ],
+            "expected_points": [
+              "≥180/110mmHg暂缓运动",
+              "遵医嘱就医"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        },
+        {
+          "input": "按血压管理流程图，血压未达标下一步进入哪个环节？",
+          "output": {
+            "prototype": "FLOWCHART_BRANCH",
+            "required_slots": [
+              "trigger_node",
+              "next_step_branch"
+            ],
+            "expected_points": [
+              "2周内随访",
+              "必要时转诊"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        },
+        {
+          "input": "家庭血压每天测几次？什么时间测？操作要点是什么？",
+          "output": {
+            "prototype": "MEASUREMENT_PROTOCOL",
+            "required_slots": [
+              "frequency_timing",
+              "operation_detail"
+            ],
+            "expected_points": [
+              "早晚各2-3次",
+              "服药前/睡前",
+              "坐位休息5分钟"
+            ],
+            "optimal_tier": "L2_MAIN"
+          }
+        }
+      ]
+    },
+    "answer_synthesizer": {
+      "few_shot_examples": [
+        {
+          "input": "高血压患者运动的禁忌证和注意事项有哪些？",
+          "output": {
+            "prototype": "CONTRAINDICATION_SAFETY",
+            "required_slots": [
+              "risk_or_contraindication",
+              "safety_guidance"
+            ],
+            "expected_points": [
+              "≥180/110mmHg暂缓运动",
+              "遵医嘱就医"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        },
+        {
+          "input": "按血压管理流程图，血压未达标下一步进入哪个环节？",
+          "output": {
+            "prototype": "FLOWCHART_BRANCH",
+            "required_slots": [
+              "trigger_node",
+              "next_step_branch"
+            ],
+            "expected_points": [
+              "2周内随访",
+              "必要时转诊"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        }
+      ]
+    }
+  }
+}

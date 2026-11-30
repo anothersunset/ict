@@ -3,6 +3,7 @@
 评估批次 2 自动化：等 r1(id19)/r2(id23) 完成 → 自动创建 r3(set7)/r4(set8) → 退出。
 运行： python eval_batch2.py   （platform_uploader 登录，轮询 60s，超时 90 分钟）
 """
+import os
 from pathlib import Path
 import sys
 import time
@@ -12,7 +13,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from platform_uploader import login, BASE
 
-LOG = Path(r"D:\htn-agent\experiment_ingest\runs\eval_batch2.log")
+LOG = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/runs/eval_batch2.log"
 
 
 def log(msg):

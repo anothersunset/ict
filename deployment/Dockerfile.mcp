@@ -1,8 +1,17 @@
-FROM graphrag-v3-api:latest
-WORKDIR /app
-COPY deployment/requirements_mcp.txt /app/requirements_mcp.txt
-RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r /app/requirements_mcp.txt
-COPY mcp_server/server.py /app/mcp_server/server.py
-ENV HTN_AGENT_ROOT=/app
-EXPOSE 8300
-CMD ["python", "mcp_server/server.py"]
+FROM python:3.12-slim
+
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HTN_AGENT_ROOT=/workspace \
+    PYTHONPATH=/workspace
+
+WORKDIR /workspace
+
+COPY deployment/requirements_mcp.txt /tmp/requirements_mcp.txt
+RUN pip install --no-cache-dir -i "${PIP_INDEX_URL}" -r /tmp/requirements_mcp.txt \
+    && rm -f /tmp/requirements_mcp.txt
+
+EXPOSE 8300 8309 8350 8400
+CMD ["python", "-u", "mcp_server/server.py"]

@@ -6,13 +6,14 @@ Gold 题目起草 v1（机器起草·事实锚定版，供人工复核升级为 
 运行： python experiment_ingest/scripts/draft_gold_questions.py
 输出： experiment_ingest/question_set_gold_draft.csv
 """
+import os
 from pathlib import Path
 import json
 import csv
 import re
 import sys
 
-ING = Path(r"D:\htn-agent\experiment_ingest")
+ING = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest"
 
 # 数值/单位模式（事实锚点首选）
 NUM_PAT = re.compile(r"(\d+[~～\-—到]\d*\s*(?:mmHg|g|mg|mL|次|分钟|小时|周|%|个|张|杯)?|\d+\s*(?:mmHg|g|mg|mL|%|次|分钟|周))")

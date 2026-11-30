@@ -8,13 +8,14 @@
 运行： python experiment_ingest/scripts/rasterize_pages.py
 输出： experiment_ingest/raster_volumes/<doc>_rN.pdf + raster_map.json
 """
+import os
 from pathlib import Path
 import json
 import sys
 
 import fitz
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 OUT = ROOT / "experiment_ingest" / "raster_volumes"
 MAX_PAGES = 4
 DPI = 110

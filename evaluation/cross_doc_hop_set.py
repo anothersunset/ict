@@ -3,12 +3,13 @@
 跨文档多跳评测集（任务书 9.2：≥30 条，2-4 跳/版本过滤/冲突检测/无路径）构造+runner
 基于 gv0-dev 图谱真实数据自动构造，预期答案可执行验证。
 """
+import os
 import json
 import sys
 import datetime
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(PROJECT_ROOT / 'mcp_server'))
 import server  # noqa: E402
 

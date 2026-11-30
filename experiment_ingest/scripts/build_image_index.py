@@ -5,6 +5,7 @@ E3-X 图像索引构建：E3 组目标页逐页渲染 → Chinese-CLIP 图像向
 运行： e3x_venv/Scripts/python.exe experiment_ingest/scripts/build_image_index.py
 输出： experiment_ingest/e3x_index/image_index.npz + meta.json
 """
+import os
 from pathlib import Path
 import io
 import json
@@ -17,7 +18,7 @@ import torch
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 OUT = ROOT / "experiment_ingest" / "e3x_index"
 DPI = 100
 # 模型本地目录（hf-mirror 手动下载，绕开 HF 客户端通道问题）

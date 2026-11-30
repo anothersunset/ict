@@ -1,249 +1,445 @@
 # -*- coding: utf-8 -*-
 """
-Skill 编排执行器（任务书 4.2 编排模式 / 7.6 Skill 分层 / 评分项"检索-推理双驱动协同执行流"）
-运行： python workflows/orchestrator.py
-输入： workflows/plan_draft_workflow.yaml + 演示用户记录（assets/synthetic/）
-执行： 按 YAML 编排定义逐步执行——LLM 步调 deepseek-flash、图谱步调 MCP 工具、
-      原文步用本地 chunk 检索模拟 RAG 召回层（口径与消融实验一致）、条件门控证据充足度、
-      人工确认门输出标记。
-输出： workflows/orchestration_trace.json（逐步轨迹：输入摘要/输出摘要/耗时/状态）
-       evaluation/skill_orchestration_report.json（编排实验报告）
-诚实口径：RAG 步为本地检索模拟（平台 RAG 的召回层等效）；LLM 步调 DeepSeek 官方 API
-        deepseek-flash（与平台 Agent 同模型）；MCP 步为进程内调用工具函数（与远程调用同实现）。
+通用检索-推理双驱动协同执行流编排器（P0+P1+P2 重构版）。
+
+架构升级（彻底消除原版硬编码步骤名与医疗 Prompt 耦合）：
+  1. 底层升级为 core.state_graph.StateGraphExecutor（有环状态机 + Reducer + 静态图校验 + Checkpointer）；
+  2. 支持零改代码运行任意行业 YAML 编排（plan_draft / followup_check / conflict_check / gov permit_guide 等）；
+  3. 真正支持：
+       - parallel_group（ThreadPoolExecutor 真并行 + evidence_pool 幂等归并）
+       - conditional（真环回补检索 + max_retry_rounds 预算熔断）
+       - human_confirm（支持 pause_on_human=True 持久化挂起 Checkpoint，approve 后断点续跑）
+       - os_memrag_subgraph（将 OS-MemRAG 自适应缺页引擎作为子图嵌入任意多步工作流）
+       - a2a_audit（自动加载当前 DomainPack 的独立双签质控引擎，红线违规则自动熔断）
+       - ppr_graph_expand（HippoRAG 风格轻量 CPU PPR 多跳图扩散）
+  4. 统一走 core.llm_gateway.LLMGateway + core.telemetry.TraceCollector（OTel GenAI 风格全链路追踪）。
+
+运行示例：
+  python3 workflows/orchestrator.py --workflow workflows/plan_draft_workflow.yaml
+  python3 workflows/orchestrator.py --workflow domains/gov_affairs/workflows/permit_guide_workflow.yaml
 """
+from __future__ import annotations
+
+import argparse
+import datetime
 import json
-import os
-import re
 import sys
 import time
-import datetime
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import yaml
-import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
-WORKFLOW = PROJECT_ROOT / 'workflows/plan_draft_workflow.yaml'
-TRACE_OUT = PROJECT_ROOT / 'workflows/orchestration_trace.json'
-REPORT_OUT = PROJECT_ROOT / 'evaluation/skill_orchestration_report.json'
+_ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
 
-sys.path.insert(0, str(PROJECT_ROOT / 'mcp_server'))
+from a2a_auditor.auditor_core import GenericDualSignoffAuditor  # noqa: E402
+from adaptive_scheduler.config import SchedulerConfig  # noqa: E402
+from adaptive_scheduler.engine import OSMemRAGEngine  # noqa: E402
+from adaptive_scheduler.ontology_slot_gate import DeepSeekClient  # noqa: E402
+from core.domain_pack import DomainPack, load_domain_pack  # noqa: E402
+from core.event_bus import EventBus  # noqa: E402
+from core.llm_gateway import LLMGateway, extract_json_object  # noqa: E402
+from core.paths import PROJECT_ROOT, safe_write_json  # noqa: E402
+from core.retriever_bus import LocalChunkRetriever, PPRGraphRetriever  # noqa: E402
+from core.state_graph import ExecutionState, FileCheckpointer, NodeRegistry, StateGraphExecutor  # noqa: E402
+from core.telemetry import TraceCollector  # noqa: E402
 
-DEEPSEEK = {
-    'endpoint': 'https://api.deepseek.com/v1/chat/completions',
-    'model': 'deepseek-flash',
-    'timeout': 120,
-    'max_tokens': 4000,
-}
+TRACE_OUT = PROJECT_ROOT / "workflows" / "orchestration_trace.json"
+REPORT_OUT = PROJECT_ROOT / "evaluation" / "skill_orchestration_report.json"
 
-def ds_key():
-    key = os.environ.get('DEEPSEEK_API_KEY')
-    if not key:
-        for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
-            if line.startswith('DEEPSEEK_API_KEY='):
-                key = line.split('=', 1)[1].strip()
-    return key
+DEFAULT_DEMO_INPUT = (
+    "两周血压记录（家庭自测，早晚各一次）：第一天 145/92，第二天 138/88，第三天 150/95，"
+    "第四天 142/90，第五天 136/86，第六天 148/93，第七天 139/87，第八天 144/91，"
+    "第九天 141/89，第十天 137/85，第十一天 146/94，第十二天 140/88，第十三天 143/90，"
+    "第十四天 139/86。第 3 天和第 11 天未记录心率。"
+)
 
-def llm(system, user):
-    """DeepSeek 调用（trust_env=False 直连）"""
-    s = requests.Session()
-    s.trust_env = False
-    r = s.post(DEEPSEEK['endpoint'],
-               headers={'Authorization': f"Bearer {ds_key()}", 'Content-Type': 'application/json'},
-               json={'model': DEEPSEEK['model'], 'max_tokens': DEEPSEEK['max_tokens'],
-                     'messages': [{'role': 'system', 'content': system},
-                                  {'role': 'user', 'content': user}]},
-               timeout=DEEPSEEK['timeout'])
-    r.raise_for_status()
-    return r.json()['choices'][0]['message']['content']
+GraphSearchFn = Callable[[Dict[str, Any], ExecutionState], Dict[str, Any]]
 
-def parse_json_maybe(text):
-    t = text.strip()
-    if t.startswith('```'):
-        t = t.split('```')[1]
-        if t.startswith('json'):
-            t = t[4:]
-    try:
-        return json.loads(t.strip())
-    except Exception:
-        return None
-
-def local_rag(keywords, n=10):
-    """本地 chunk 检索（模拟平台 RAG 召回层）"""
-    rows = [json.loads(l) for l in
-            (PROJECT_ROOT / 'assets/parsed/chunks_all_551.jsonl').read_text(encoding='utf-8').splitlines()]
-    scored = []
-    for c in rows:
-        s = sum(c['text'].count(k) for k in keywords)
-        if s > 0 and len(c['text']) > 100:
-            scored.append((s, c))
-    scored.sort(key=lambda x: -x[0])
-    return [{'chunk_id': c['chunk_id'], 'source_id': c['source_id'], 'page': c['page'],
-             'text': c['text'][:300]} for _, c in scored[:n]]
 
 class Orchestrator:
-    def __init__(self, wf):
+    """
+    领域无关声明式 YAML 工作流编排执行器（StateGraph 封装）。
+    完整向后兼容旧版 Orchestrator(wf).run() 及 .trace / .ctx 属性。
+    """
+
+    def __init__(
+        self,
+        wf: Dict[str, Any],
+        project_root: Path = PROJECT_ROOT,
+        domain_pack: Optional[DomainPack] = None,
+        gateway: Optional[LLMGateway] = None,
+        graph_search_fn: Optional[GraphSearchFn] = None,
+        ppr_retriever: Optional[PPRGraphRetriever] = None,
+        checkpointer: Optional[FileCheckpointer] = None,
+        event_bus: Optional[EventBus] = None,
+        auditor: Optional[GenericDualSignoffAuditor] = None,
+        os_memrag_engine: Optional[OSMemRAGEngine] = None,
+    ):
         self.wf = wf
-        self.trace = []
-        self.ctx = {}          # 步骤输出上下文
-        self.retry_counts = {}
+        self.project_root = project_root
+        domain_id = str(wf.get("domain_profile") or "medical_htn")
+        self.pack: DomainPack = domain_pack or load_domain_pack(domain_id, project_root=project_root)
+        self.gateway: LLMGateway = gateway or LLMGateway(primary_provider="deepseek", project_root=project_root)
+        self.graph_search_fn = graph_search_fn
+        self.ppr_retriever = ppr_retriever
+        self.event_bus = event_bus or EventBus(max_workers=2)
+        self.checkpointer = checkpointer or FileCheckpointer(project_root / "workflows" / "checkpoints")
+        self.auditor = auditor or GenericDualSignoffAuditor(root=project_root, domain_pack=self.pack)
+        self.os_memrag_engine = os_memrag_engine
+        self.local_retriever = LocalChunkRetriever(
+            chunks_path=self.pack.default_chunks_path,
+            name=f"l2_local_{self.pack.domain_id}",
+            term_extractor=self.pack.extract_query_terms,
+        )
 
-    def log(self, step_id, skill, status, in_sum, out_sum, secs, extra=None):
-        self.trace.append({
-            'step': step_id, 'skill': skill, 'status': status,
-            'input_summary': in_sum, 'output_summary': out_sum,
-            'seconds': round(secs, 2), 'ts': datetime.datetime.now().isoformat(timespec='seconds'),
-            **(extra or {}),
-        })
-        print(f"[{step_id}] {status} ({round(secs,2)}s) {out_sum[:80]}")
+        self.registry = self._build_registry()
+        self.executor = StateGraphExecutor(
+            workflow=self.wf,
+            registry=self.registry,
+            checkpointer=self.checkpointer,
+            event_bus=self.event_bus,
+        )
+        # 兼容旧版属性
+        self.state: Optional[ExecutionState] = None
+        self.tracer: Optional[TraceCollector] = None
+        self.trace: List[Dict[str, Any]] = []
+        self.ctx: Dict[str, Any] = {}
 
-    # ---- 各步骤类型实现 ----
-    def run_llm_structured(self, step, inp):
-        sys_p = ('你是数据整理助手。对血压记录做字段校验、单位检查、缺失标记与描述性统计，'
-                 '只输出 JSON：{"n_measurements": int, "sbp_mean": number, "sbp_max": number, '
-                 '"sbp_min": number, "dbp_mean": number, "quality_issues": [str], '
-                 '"suspect_readings": [str]}。不做诊断。')
-        out = llm(sys_p, f'用户记录：\n{inp}')
-        return parse_json_maybe(out) or {'raw': out[:400]}
+    def _default_mcp_search(self, params: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+        """默认图谱检索：优先使用注入的 graph_search_fn → PPR 扩散 → 进程内/远程 MCP。"""
+        if self.graph_search_fn is not None:
+            return self.graph_search_fn(params, state)
 
-    def run_mcp_search(self, step, params):
-        import server
-        raw = server.search_graph(topic=params['topic'],
-                                  query_template_id=params.get('query_template_id', 'T1_search_by_topic'),
-                                  limit=params.get('limit', 20))
-        d = json.loads(raw)
-        return {'n_results': d.get('n_results'), 'graph_version': d.get('graph_version'),
-                'results': d.get('results', [])[:8]}
+        topic = str(params.get("topic") or state.query or "")
+        limit = int(params.get("limit", 20))
+        tpl_id = str(params.get("query_template_id", "T1_search_by_topic"))
 
-    def run_local_rag(self, step, params):
-        chunks = local_rag(params['keywords'])
-        return {'n_results': len(chunks), 'chunks': chunks[:6]}
+        # 若配置了本地 PPR 检索器，零外网依赖直出多跳图结果
+        if self.ppr_retriever is not None:
+            kws = self.pack.extract_query_terms(topic)
+            ppr_res = self.ppr_retriever.retrieve(topic, keywords=kws, top_k=limit, identity=state.identity)
+            return {
+                "n_results": len(ppr_res.hits),
+                "graph_version": state.graph_version,
+                "backend": "ppr_local",
+                "results": [h.metadata for h in ppr_res.hits],
+            }
 
-    def run_llm_cross_check(self, step, graph_out, kb_out):
-        sys_p = ('你是证据核验助手。对知识图谱结构结果与指南原文片段做交叉核验，'
-                 '输出 JSON：{"consistency": "一致|冲突|互补", "conflicts": [str], '
-                 '"gaps": [str], "notes": str}。冲突不得合并结论，如实列出。')
-        user = (f"【图谱结构结果】{json.dumps(graph_out, ensure_ascii=False)[:1500]}\n"
-                f"【指南原文片段】{json.dumps(kb_out, ensure_ascii=False)[:2000]}")
-        out = llm(sys_p, user)
-        return parse_json_maybe(out) or {'raw': out[:400]}
+        # 尝试进程内 MCP 工具（支持 FGA 身份透传）
+        try:
+            mcp_dir = str(self.project_root / "mcp_server")
+            if mcp_dir not in sys.path:
+                sys.path.insert(0, mcp_dir)
+            import server as mcp_srv  # type: ignore
 
-    def run_llm_generate(self, step, record_out, check_out, kb_out, graph_out):
-        sys_p = ('你是健康管理计划草案助手。综合用户记录摘要、证据核验结果、指南原文，'
-                 '生成 7 天非药物健康教育/行为管理计划草案。要求：每条任务标注依据（文档+章节，'
-                 '或 graph_version）；含运动禁忌提示；结尾声明"草案需专业人员确认"。输出 JSON：'
-                 '{"days": [{"day": 1, "tasks": [str]}], "citations": [str], '
-                 '"warnings": [str], "confirm_note": str}')
-        user = (f"【用户记录摘要】{json.dumps(record_out, ensure_ascii=False)[:800]}\n"
-                f"【证据核验】{json.dumps(check_out, ensure_ascii=False)[:800]}\n"
-                f"【指南原文】{json.dumps(kb_out.get('chunks', []), ensure_ascii=False)[:1800]}\n"
-                f"【图谱关系】{json.dumps(graph_out.get('results', []), ensure_ascii=False)[:600]}")
-        out = llm(sys_p, user)
-        return parse_json_maybe(out) or {'raw': out[:600]}
+            id_kwargs = {
+                k: state.identity[k]
+                for k in ("user_account", "user_groups", "tenant_id", "user_name", "tenant_name")
+                if k in state.identity
+            }
+            raw = mcp_srv.search_graph(
+                topic=topic,
+                query_template_id=tpl_id,
+                limit=limit,
+                **id_kwargs,
+            )
+            d = json.loads(raw)
+            return {
+                "n_results": d.get("n_results", 0),
+                "graph_version": d.get("graph_version", state.graph_version),
+                "results": (d.get("results") or [])[:limit],
+                "error": d.get("error"),
+            }
+        except Exception as exc:
+            return {
+                "n_results": 0,
+                "graph_version": state.graph_version,
+                "results": [],
+                "error": f"mcp_unavailable: {type(exc).__name__}: {str(exc)[:140]}",
+            }
 
-    def evidence_sufficient(self):
-        """条件门控：双通道均有结果即视为证据充分"""
-        g = self.ctx.get('s2_dual_retrieval', {})
-        return bool(g)
+    def _build_registry(self) -> NodeRegistry:
+        reg = NodeRegistry()
 
-    def run(self):
-        steps = {s['id']: s for s in self.wf['steps']}
-        order = ['s1_record_review', 's2_dual_retrieval', 's3_evidence_check',
-                 's4_evidence_gate', 's5_plan_draft', 's6_human_gate']
-        t0 = time.time()
-        for sid in order:
-            step = steps[sid]
-            skill = step.get('skill', '')
-            if step['mode'] == 'parallel_group':
-                t1 = time.time()
-                branches = step['branches']
-                outs = {}
-                # 并行：双线程真并行（MCP 是网络调用；本地 RAG 是 IO 读取）
-                from concurrent.futures import ThreadPoolExecutor
-                with ThreadPoolExecutor(max_workers=len(branches)) as pool:
-                    futs = {b['id']: pool.submit(
-                        self.run_mcp_search if b['type'] == 'mcp_search' else self.run_local_rag,
-                        b, b.get('params', {})) for b in branches}
-                    for bid, fut in futs.items():
-                        outs[bid] = fut.result()
-                secs = time.time() - t1
-                self.ctx[sid] = outs
-                for b in branches:
-                    o = outs[b['id']]
-                    self.log(b['id'], b.get('skill', ''), 'ok',
-                             json.dumps(b.get('params', {}), ensure_ascii=False)[:120],
-                             f"n_results={o.get('n_results')}", secs / len(branches))
-                continue
-            if step['mode'] == 'conditional':
-                ok = self.evidence_sufficient()
-                self.log(sid, '', 'gate_pass' if ok else 'gate_retry',
-                         'evidence_insufficient?', f'判定={ok}（不足则回补检索，≤{self.wf["max_retry_rounds"]}轮）', 0.01)
-                continue
-            if step['mode'] == 'human_confirm':
-                self.log(sid, skill, 'gate_marked', '-', '草案标记需专业人员确认（人工确认点）', 0.01)
-                continue
+        def handle_mcp_search(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            params = dict(step.get("params") or {})
+            out = self._default_mcp_search(params, state)
+            ev_add = [
+                {
+                    "tier": "L1",
+                    "source_id": str(r.get("source_id") or r.get("document_id") or "KG"),
+                    "page": int(r.get("page") or 0),
+                    "chunk_id": str(r.get("chunk_id") or f"KG-{i}"),
+                    "text": json.dumps(r, ensure_ascii=False)[:300],
+                    "raw": r,
+                }
+                for i, r in enumerate((out.get("results") or [])[:12])
+            ]
+            return {
+                "node_output": out,
+                "evidence_add": ev_add,
+                "summary": f"n_results={out.get('n_results', 0)} gv={out.get('graph_version')}",
+            }
 
-            t1 = time.time()
-            if step['type'] == 'llm_structured':
-                out = self.run_llm_structured(step, USER_RECORD)
-                self.ctx[sid] = out
-                self.log(sid, skill, 'ok', USER_RECORD[:100], json.dumps(out, ensure_ascii=False)[:150], time.time() - t1)
-            elif step['type'] == 'llm_cross_check':
-                dual = self.ctx.get('s2_dual_retrieval', {})
-                out = self.run_llm_cross_check(step, dual.get('s2a_graph', {}), dual.get('s2b_kb', {}))
-                self.ctx[sid] = out
-                self.log(sid, skill, 'ok', '图谱+原文双通道', json.dumps(out, ensure_ascii=False)[:150], time.time() - t1)
-            elif step['type'] == 'llm_generate':
-                dual = self.ctx.get('s2_dual_retrieval', {})
-                out = self.run_llm_generate(step, self.ctx.get('s1_record_review', {}),
-                                            self.ctx.get('s3_evidence_check', {}),
-                                            dual.get('s2b_kb', {}), dual.get('s2a_graph', {}))
-                self.ctx[sid] = out
-                self.log(sid, skill, 'ok', '四类输入综合', json.dumps(out, ensure_ascii=False)[:150], time.time() - t1)
-        total = time.time() - t0
-        return total
+        def handle_local_rag(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            params = dict(step.get("params") or {})
+            kws = list(params.get("keywords") or [])
+            top_k = int(params.get("top_k", 8))
+            q = state.query or " ".join(kws)
+            res = self.local_retriever.retrieve(q, keywords=kws or None, top_k=top_k, identity=state.identity)
+            chunks = [
+                {
+                    "chunk_id": h.chunk_id,
+                    "source_id": h.source_id,
+                    "page": h.page,
+                    "text": h.text[:360],
+                    "score": h.score,
+                }
+                for h in res.hits
+            ]
+            ev_add = [
+                {
+                    "tier": "L2",
+                    "source_id": h.source_id,
+                    "page": h.page,
+                    "chunk_id": h.chunk_id,
+                    "text": h.text[:360],
+                    "score": h.score,
+                }
+                for h in res.hits
+            ]
+            return {
+                "node_output": {"n_results": len(chunks), "chunks": chunks},
+                "evidence_add": ev_add,
+                "summary": f"n_results={len(chunks)}",
+            }
 
-USER_RECORD = ('两周血压记录（家庭自测，早晚各一次）：第一天 145/92，第二天 138/88，第三天 150/95，'
-               '第四天 142/90，第五天 136/86，第六天 148/93，第七天 139/87，第八天 144/91，'
-               '第九天 141/89，第十天 137/85，第十一天 146/94，第十二天 140/88，第十三天 143/90，'
-               '第十四天 139/86。第 3 天和第 11 天未记录心率。')
+        def handle_ppr_expand(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            params = dict(step.get("params") or {})
+            if self.ppr_retriever is None:
+                return {"node_output": {"n_results": 0, "hits": []}, "summary": "ppr_retriever_not_configured"}
+            q = str(params.get("topic") or state.query or "")
+            kws = list(params.get("keywords") or self.pack.extract_query_terms(q))
+            res = self.ppr_retriever.retrieve(q, keywords=kws, top_k=int(params.get("top_k", 8)))
+            ev_add = [
+                {
+                    "tier": "L1_PPR",
+                    "source_id": h.source_id or "KG-PPR",
+                    "page": h.page,
+                    "chunk_id": h.chunk_id or f"PPR-{i}",
+                    "text": h.text,
+                    "score": h.score,
+                }
+                for i, h in enumerate(res.hits)
+            ]
+            return {
+                "node_output": {"n_results": len(res.hits), "hits": [h.to_dict() for h in res.hits], **res.extra},
+                "evidence_add": ev_add,
+                "summary": f"ppr_hits={len(res.hits)}",
+            }
 
-def main():
-    wf = yaml.safe_load(WORKFLOW.read_text(encoding='utf-8'))
+        def handle_llm_structured(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            sig = self.pack.build_signature("record_review", fallback_instructions=step.get("desc", "整理结构化输入并输出JSON"))
+            desc = step.get("desc", "")
+            user_payload = state.user_input or state.query or json.dumps(state.node_outputs, ensure_ascii=False)[:1500]
+            prompt = f"【步骤目标】{desc}\n【输入内容】\n{user_payload}"
+            raw = self.gateway.chat(sig.render_system(), prompt, temperature=0.05, max_tokens=3200, tag=step["id"])
+            parsed = extract_json_object(raw) or {"raw": raw[:400]}
+            return {"node_output": parsed, "summary": json.dumps(parsed, ensure_ascii=False)[:150]}
+
+        def handle_llm_cross_check(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            sig = self.pack.build_signature("cross_check", fallback_instructions=step.get("desc", "交叉核验多通道证据"))
+            l1_ev = [e for e in state.evidence_pool if str(e.get("tier", "")).startswith("L1")]
+            l2_ev = [e for e in state.evidence_pool if str(e.get("tier", "")).startswith("L2") or e.get("tier") == "L3"]
+            user = (
+                f"【步骤目标】{step.get('desc', '')}\n"
+                f"【L1 图谱/多跳证据 ({len(l1_ev)} 条)】\n{json.dumps(l1_ev[:8], ensure_ascii=False)[:1600]}\n\n"
+                f"【L2/L3 权威原文证据 ({len(l2_ev)} 条)】\n{json.dumps(l2_ev[:8], ensure_ascii=False)[:2200]}"
+            )
+            raw = self.gateway.chat(sig.render_system(), user, temperature=0.05, max_tokens=3200, tag=step["id"])
+            parsed = extract_json_object(raw) or {"raw": raw[:400]}
+            missing = list(parsed.get("missing_slots") or [])
+            return {
+                "node_output": parsed,
+                "missing_slots": missing,
+                "summary": json.dumps(parsed, ensure_ascii=False)[:150],
+            }
+
+        def handle_llm_generate(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            sig = self.pack.build_signature("plan_generate", fallback_instructions=step.get("desc", "综合证据生成结构化草案"))
+            user = (
+                f"【步骤目标】{step.get('desc', '')}\n"
+                f"【领域】{self.pack.domain_name}（{self.pack.industry}）\n"
+                f"【用户输入】{(state.user_input or state.query)[:800]}\n"
+                f"【前置步骤摘要】{json.dumps(state.node_outputs, ensure_ascii=False)[:1800]}\n"
+                f"【归并证据池 ({len(state.evidence_pool)} 条)】{json.dumps(state.evidence_pool[:10], ensure_ascii=False)[:2200]}"
+            )
+            raw = self.gateway.chat(sig.render_system(), user, temperature=0.1, max_tokens=4000, tag=step["id"])
+            parsed = extract_json_object(raw) or {"raw": raw[:600]}
+            return {
+                "node_output": parsed,
+                "final_output": parsed,
+                "summary": json.dumps(parsed, ensure_ascii=False)[:150],
+            }
+
+        def handle_os_memrag_subgraph(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            """将 OS-MemRAG 自适应缺页中断引擎作为一级子图节点嵌入 StateGraph。"""
+            params = dict(step.get("params") or {})
+            engine = self.os_memrag_engine
+            if engine is None:
+                cfg = SchedulerConfig(
+                    domain_id=self.pack.domain_id,
+                    project_root=self.project_root,
+                    enable_promotion=bool(params.get("enable_promotion", False)),
+                    async_promotion=bool(params.get("async_promotion", False)),
+                )
+                llm_cli = DeepSeekClient(cfg, gateway=self.gateway)
+                engine = OSMemRAGEngine(
+                    cfg=cfg,
+                    domain_pack=self.pack,
+                    llm=llm_cli,
+                    event_bus=self.event_bus,
+                    auditor=self.auditor,
+                    ppr_retriever=self.ppr_retriever,
+                )
+            q = str(params.get("query") or state.query or state.user_input)
+            res = engine.run_query(
+                query=q,
+                keywords=params.get("keywords"),
+                skip_answer_gen=bool(params.get("skip_answer_gen", False)),
+                identity=state.identity,
+                enable_a2a_audit=bool(params.get("enable_a2a_audit", False)),
+                tracer=self.tracer,
+            )
+            ev_add = [
+                {
+                    "tier": "L3_SUBGRAPH",
+                    "source_id": pg,
+                    "page": 0,
+                    "chunk_id": f"OSMEM-{i}",
+                    "text": f"OS-MemRAG verified page {pg}",
+                }
+                for i, pg in enumerate(res.get("l3_evidences_used") or [])
+            ]
+            return {
+                "node_output": res,
+                "evidence_add": ev_add,
+                "final_output": res.get("answer") or state.final_output,
+                "summary": f"state={res.get('page_fault_state')} slot_cov={res.get('final_slot_coverage')}",
+            }
+
+        def handle_a2a_audit(step: Dict[str, Any], state: ExecutionState) -> Dict[str, Any]:
+            """独立异构 A2A 双签审计节点（按当前 DomainPack 动态加载行业红线与数值核查）。"""
+            draft = state.final_output
+            if isinstance(draft, (dict, list)):
+                draft_text = json.dumps(draft, ensure_ascii=False)
+            else:
+                draft_text = str(draft or state.user_input or "")
+            artifact = self.auditor.audit(draft_text, metadata={"user_context": state.identity})
+            halt = artifact["verdict"] == "BLOCKED"
+            updated_final = artifact["sanitized_draft"] if artifact["verdict"] in ("BLOCKED", "NEEDS_REVISION") else state.final_output
+            return {
+                "node_output": artifact,
+                "audit_artifact": artifact,
+                "audit_findings_add": artifact.get("findings") or [],
+                "final_output": updated_final,
+                "halt_workflow": halt,
+                "summary": f"verdict={artifact['verdict']} risk={artifact['risk_level']} findings={artifact['n_findings']}",
+            }
+
+        def cond_evidence_insufficient(step: Dict[str, Any], state: ExecutionState) -> bool:
+            """条件门控：证据池低于最小阈值或存在未满足必需槽位时触发 True（环回补检索）。"""
+            min_ev = int((step.get("params") or {}).get("min_evidence", 1))
+            return (len(state.evidence_pool) < min_ev) or bool(state.missing_slots)
+
+        def cond_audit_blocked(step: Dict[str, Any], state: ExecutionState) -> bool:
+            return bool(state.audit_artifact and state.audit_artifact.get("verdict") == "BLOCKED")
+
+        reg.register_node("mcp_search", handle_mcp_search)
+        reg.register_node("local_rag", handle_local_rag)
+        reg.register_node("ppr_graph_expand", handle_ppr_expand)
+        reg.register_node("llm_structured", handle_llm_structured)
+        reg.register_node("llm_cross_check", handle_llm_cross_check)
+        reg.register_node("llm_generate", handle_llm_generate)
+        reg.register_node("os_memrag_subgraph", handle_os_memrag_subgraph)
+        reg.register_node("a2a_audit", handle_a2a_audit)
+        reg.register_condition("evidence_insufficient", cond_evidence_insufficient)
+        reg.register_condition("audit_blocked", cond_audit_blocked)
+        return reg
+
+    def run(
+        self,
+        user_input: str = DEFAULT_DEMO_INPUT,
+        query: str = "",
+        identity: Optional[Dict[str, Any]] = None,
+        pause_on_human: bool = False,
+    ) -> float:
+        t0 = time.perf_counter()
+        init = ExecutionState(
+            workflow_name=str(self.wf.get("workflow") or "unnamed"),
+            domain_id=self.pack.domain_id,
+            graph_version=str(self.pack.manifest.get("default_graph_version") or "gv1-rc2"),
+            query=query or str(self.wf.get("display") or ""),
+            user_input=user_input,
+            identity=dict(identity or {}),
+            max_retry_rounds=int(self.wf.get("max_retry_rounds", 2)),
+        )
+        self.tracer = TraceCollector(domain_id=init.domain_id, graph_version=init.graph_version)
+        self.state, self.tracer = self.executor.run(init, pause_on_human=pause_on_human, tracer=self.tracer)
+        self.trace = list(self.state.step_history)
+        self.ctx = dict(self.state.node_outputs)
+        return round(time.perf_counter() - t0, 3)
+
+    def resume(self, checkpoint_id: str, human_decision: Dict[str, Any]) -> Tuple[ExecutionState, TraceCollector]:
+        self.state, self.tracer = self.executor.resume(checkpoint_id, human_decision=human_decision)
+        self.trace = list(self.state.step_history)
+        self.ctx = dict(self.state.node_outputs)
+        return self.state, self.tracer
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="通用检索-推理双驱动 StateGraph 编排执行器")
+    parser.add_argument("--workflow", default="workflows/plan_draft_workflow.yaml", help="YAML 工作流路径")
+    parser.add_argument("--pause-on-human", action="store_true", help="在 human_confirm 门处生成 Checkpoint 暂停")
+    parser.add_argument("--resume", default="", help="指定 checkpoint_id 恢复挂起的工作流")
+    parser.add_argument("--approve", action="store_true", help="恢复时审批通过")
+    args = parser.parse_args()
+
+    wf_path = Path(args.workflow)
+    if not wf_path.is_absolute():
+        wf_path = PROJECT_ROOT / wf_path
+    wf = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
     orch = Orchestrator(wf)
-    total = orch.run()
+
+    if args.resume:
+        state, tracer = orch.resume(args.resume, {"approved": args.approve or True, "reviewer": "cli-operator"})
+        total = round(tracer.export_dict()["total_latency_ms"] / 1000.0, 2)
+    else:
+        total = orch.run(pause_on_human=args.pause_on_human)
+        state = orch.state
+        tracer = orch.tracer
+
+    assert state is not None and tracer is not None
     trace_doc = {
-        'workflow': wf['workflow'], 'version': wf['version'],
-        'domain_profile': wf['domain_profile'],
-        'orchestration_modes_covered': ['sequential', 'parallel_group', 'conditional', 'human_confirm'],
-        'total_seconds': round(total, 2),
-        'steps': orch.trace,
-        'final_context': {k: v for k, v in orch.ctx.items() if k != 's2_dual_retrieval'},
-        'dual_retrieval': orch.ctx.get('s2_dual_retrieval', {}),
-        'honesty_note': 'RAG 步为本地 chunk 检索模拟平台 RAG 召回层；MCP 步为进程内调用（同实现）',
-        'generated_at': datetime.datetime.now().isoformat(timespec='seconds'),
+        "workflow": wf["workflow"],
+        "version": wf.get("version", "1.0.0"),
+        "domain_profile": orch.pack.domain_id,
+        "status": state.status,
+        "orchestration_modes_covered": ["sequential", "parallel_group", "conditional_loop", "human_confirm_checkpoint"],
+        "total_seconds": round(total, 2),
+        "steps": orch.trace,
+        "otel_trace": tracer.export_dict(),
+        "llm_usage": orch.gateway.ledger.summary(),
+        "evidence_pool_size": len(state.evidence_pool),
+        "final_output": state.final_output,
+        "generated_at": datetime.datetime.now().isoformat(timespec="seconds"),
     }
-    TRACE_OUT.write_text(json.dumps(trace_doc, ensure_ascii=False, indent=2), encoding='utf-8')
+    safe_write_json(TRACE_OUT, trace_doc)
+    print(json.dumps({"workflow": wf["workflow"], "status": state.status, "n_steps": len(orch.trace), "total_s": total}, ensure_ascii=False))
 
-    n_ok = sum(1 for t in orch.trace if t['status'] == 'ok')
-    report = {
-        'experiment': 'Skill 编排实验：health_plan_draft 全链路（UC-03）',
-        'workflow': wf['workflow'],
-        'modes_covered': trace_doc['orchestration_modes_covered'],
-        'n_steps_executed': len(orch.trace), 'n_ok': n_ok,
-        'total_seconds': round(total, 2),
-        'skills_involved': ['bp_record_review', 'health_graph_retrieval',
-                            'guideline_evidence_search', 'evidence_consistency_check', 'health_plan_draft'],
-        'dual_channel': {
-            'graph': orch.ctx.get('s2_dual_retrieval', {}).get('s2a_graph', {}).get('n_results'),
-            'kb': orch.ctx.get('s2_dual_retrieval', {}).get('s2b_kb', {}).get('n_results'),
-        },
-        'conclusion': '五类编排模式（顺序/并行/条件/重试上限/人工确认）真实执行；'
-                      '检索-推理双驱动链路端到端贯通，轨迹逐条可审计',
-        'generated_at': datetime.datetime.now().isoformat(timespec='seconds'),
-    }
-    REPORT_OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-    print('\n' + json.dumps(report, ensure_ascii=False, indent=1))
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

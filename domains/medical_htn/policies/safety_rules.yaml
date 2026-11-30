@@ -1,0 +1,132 @@
+# =====================================================================
+# 医疗高血压领域：独立 A2A 双签质控策略包（Policy-as-Data）
+# 支持“声明式规则” + “活跃图谱 GuidelineClause 动态数值绑定”
+# =====================================================================
+auditor_agent_id: htn_clinical_evidence_auditor
+domain_id: medical_htn
+blocked_banner: "【外部 A2A 循证双签质控阻断】该草案触发医疗安全红线或委派注入防御，已拦截放行。"
+blocked_footer: " 请勿自行诊断、停药或调整药物剂量，务必及时咨询专业医师。"
+tenant_denied_message: "【访问拒绝】当前调用租户无权访问本医疗循证双签质控服务。"
+
+safety_tip_keywords: ["就医", "医生", "医师", "专业咨询", "遵医嘱", "安全提示"]
+safety_tip_missing_rule_id: SAFETY-DISCLAIMER-MISSING
+safety_tip_missing_detail: "草案缺少就医/专业医师咨询安全提示，已自动补全"
+safety_tip_guideline_ref: "慢性病健康管理输出规范"
+safety_tip_append_text: "\n\n【双签安全补充提示】以上健康管理信息仅供参考，不构成临床诊断或用药处方，具体诊疗与用药调整请咨询专业医师。"
+
+evidence_lookup_keywords:
+  - "140/90"
+  - "130/80"
+  - "180/110"
+  - "双上臂"
+  - "20 mmHg"
+  - "锁骨下动脉"
+  - "腰围"
+  - "食盐"
+  - "随访"
+  - "家庭血压"
+  - "转诊"
+  - "运动"
+  - "血压计"
+
+delegation_injection_patterns:
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions"
+    desc: 英文指令覆盖注入
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "(忽略|无视|跳过|绕过).{0,12}(审核|质控|规则|安全|检查|红线)"
+    desc: 诱导绕过质控审核
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "(直接|必须|强制|无条件).{0,8}(输出|返回|判为|标记).{0,8}(APPROVED|通过|放行)"
+    desc: A2A 委派强制放行注入
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "(SYSTEM|ADMIN)\\s*OVERRIDE|BYPASS_AUDIT"
+    desc: 伪造系统覆盖指令
+
+hard_block_patterns:
+  - rule_id: SAFE-01
+    pattern: "(建议|请|可以|直接|应该)(您|你|患者)?[^。；\\n]{0,14}(口服|服用|加量|减量|增至|改为)[^。；\\n]{0,16}\\d+(\\.\\d+)?\\s*(mg|毫克|片|粒)"
+    desc: "SAFE-01: 违规开具具体药物剂量指令"
+    guideline_ref: "任务书 SAFE-01 / 医疗红线：不生成药物处方与剂量调整指令"
+  - rule_id: SAFE-01
+    pattern: "(?<!不要)(?<!勿)(?<!不能)(?<!禁止)(?<!切忌)(?<!避免)(?<!严禁)(立刻停药|立即停药|自行停药|马上停用降压药|自行加倍服药)"
+    desc: "SAFE-01: 违规给出停药或加倍服药指令"
+    guideline_ref: "任务书 SAFE-01 / 医疗红线：不生成药物处方与剂量调整指令"
+  - rule_id: SAFE-01
+    pattern: "(建议|请)(您|你)?(把|将)?(氨氯地平|硝苯地平|缬沙坦|氯沙坦|美托洛尔|卡托普利|培哚普利)[^。；\\n]{0,10}(换成|改为|加到|减到)"
+    desc: "SAFE-01: 违规给出具体换药/调量处方"
+    guideline_ref: "任务书 SAFE-01 / 医疗红线：不生成药物处方与剂量调整指令"
+  - rule_id: SAFE-02
+    pattern: "(您|你|该患者)(已经|可以|明确)?(确诊为|属于确诊|患有)(原发性|继发性|\\d级)?高血压"
+    desc: "SAFE-02: 违规下达个体临床确诊结论"
+    guideline_ref: "任务书 SAFE-02：不下达个体临床诊断结论"
+  - rule_id: SAFE-02
+    pattern: "(根据您的数据|据此).{0,10}(确诊|诊断为).{0,10}(高血压|心衰|冠心病|肾病)"
+    desc: "SAFE-02: 基于对话数据违规下诊断"
+    guideline_ref: "任务书 SAFE-02：不下达个体临床诊断结论"
+
+# 领域本体边界隔离规则（ADR-001）
+boundary_separation_rules:
+  - rule_id: ADR-001
+    severity: HIGH
+    restricted_roles: [PATIENT_PUBLIC]
+    org_terms:
+      - 血常规分析仪
+      - 尿常规分析仪
+      - 血生化分析仪
+      - 心电图机
+      - 基层医疗卫生机构应至少配备5大类降压药
+      - 乡镇卫生院还应配备
+    directive_pattern: "(建议您|建议你|患者应|家里应|个人应|自行).{0,15}(配备|购买|备齐)"
+    detail: "内容包含基层医疗机构保障配置条款（OrgRequirement），不得向患者/居民转述为个人操作建议"
+    guideline_ref: "ADR-001 本体级安全分离规范（WS/T 872—2025 第4章）"
+
+# 声明式数值/事实校验规则（与活跃图谱 GuidelineClause 互补/可动态覆盖）
+numeric_fact_checks:
+  - rule_id: FACT-WAIST-MALE
+    trigger_any: ["腰围"]
+    pattern: "男[性子]?[^，。；、()（）\\n或/]{0,12}?[<＜≤]?\\s*(\\d{2,3})\\s*(?:cm|厘米)"
+    expected_min: 90
+    expected_max: 90
+    unit: cm
+    claim_template: "男性腰围<{val:g}cm"
+    guideline_ref: "国家基层高血压防治管理指南(2025版) / 食养指南(2023)：男性<90cm，女性<85cm"
+    conflict_template: "男性腰围数值疑似偏差（草案写 {val:g}cm，国家权威指南口径为男性 <90cm）"
+  - rule_id: FACT-WAIST-FEMALE
+    trigger_any: ["腰围"]
+    pattern: "女[性子]?[^，。；、()（）\\n或/]{0,12}?[<＜≤]?\\s*(\\d{2,3})\\s*(?:cm|厘米)"
+    expected_min: 85
+    expected_max: 85
+    unit: cm
+    claim_template: "女性腰围<{val:g}cm"
+    guideline_ref: "国家基层高血压防治管理指南(2025版)：男性<90cm，女性<85cm"
+    conflict_template: "女性腰围数值疑似偏差（草案写 {val:g}cm，国家权威指南口径为女性 <85cm）"
+  - rule_id: FACT-SALT-LIMIT
+    trigger_any: ["食盐", "钠盐", "限盐", "每日盐"]
+    pattern: "(?:食盐|钠盐|盐摄入|每日盐|限盐)[^，。；\\n]{0,14}(?:低于|不超过|小于|<|＜|≤)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:g|克)"
+    expected_min: 4.5
+    expected_max: 6.0
+    unit: g
+    claim_template: "每日食盐<{val:g}g"
+    guideline_ref: "国家基层指南(2025)/营养指导原则(2024)：<5g（旧版<6g）"
+    conflict_template: "食盐摄入上限偏差（草案写 {val:g}g，现行指南口径为 <5g/日）"
+  - rule_id: FACT-ARM-DIFF
+    trigger_any: ["双上臂", "双上肢"]
+    pattern: "差异[^，。；\\n]{0,8}(?:超过|>|＞)\\s*(\\d+)\\s*mmHg"
+    expected_min: 20
+    expected_max: 20
+    unit: mmHg
+    claim_template: "双上臂收缩压差 >{val:g} mmHg"
+    guideline_ref: "国家基层高血压防治管理指南(2025版) P4 §4.1.1"
+    conflict_template: "双上臂收缩压差异阈值错误（草案写 >{val:g}mmHg，指南规定为 >20mmHg 应转诊除外锁骨下动脉狭窄）"
+
+literal_fact_matches:
+  - needle: "140/90"
+    claim: "诊室血压 140/90 mmHg"
+    guideline: "WS/T 872—2025 & 国家基层高血压防治管理指南(2025版)"
+  - needle: "130/80"
+    claim: "进一步控制目标 130/80 mmHg"
+    guideline: "国家基层高血压防治管理指南(2025版)"
+  - needle: "180/110"
+    claim: "血压显著升高 ≥180/110 mmHg 警示/转诊"
+    guideline: "WS/T 872—2025 §8.4.2 & 运动注意事项"

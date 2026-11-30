@@ -9,6 +9,7 @@
   5. 判分 fail 但属真实表现的用例（如 E3 r1 双上臂/血压升高出处歧义）不视为污染，保留。
 输出：最终矩阵（拼装后+原跑对照）、逐题台账、补测台账 → xlsx + markdown。
 """
+import os
 import json
 import re
 from pathlib import Path
@@ -17,7 +18,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
-BASE = Path(r"D:/htn-agent/experiment_ingest/platform_eval")
+BASE = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/platform_eval"
 
 # ---- 组与主跑/补测配置（依据 coverage_report 核对结果） ----
 GROUP_NAME = {20: "E0 原生基线", 21: "E2 转写入库", 24: "E3 多模态"}

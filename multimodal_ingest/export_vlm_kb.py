@@ -7,12 +7,13 @@
 说明：文档按页组织，每段保留"来源页码"标注（检索命中后可溯源到扫描页）。
       上传 Nexent 知识库后，RAG 通道即可覆盖扫描页知识（与图谱通道对称）。
 """
+import os
 from pathlib import Path
 
 from docx import Document
 from docx.shared import Pt, RGBColor
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 OUT = PROJECT_ROOT / 'assets/synthetic/扫描页VLM转写文本_知识库补充.docx'
 
 def main():

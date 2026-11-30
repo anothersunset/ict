@@ -5,13 +5,14 @@ CLIP 验证：ChineseCLIPModel 加载 + 语义区分度测试（下载完成后�
 运行： e3x_venv/Scripts/python.exe experiment_ingest/scripts/verify_clip.py
 输出： experiment_ingest/runs/clip_verify.json + 控制台结论
 """
+import os
 from pathlib import Path
 import sys
 import json
 import hashlib
 
-DIR = Path(r"D:\htn-agent\experiment_ingest\models\chinese-clip")
-RUNS_DIR = Path(r"D:\htn-agent\experiment_ingest\runs")
+DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/models/chinese-clip"
+RUNS_DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/runs"
 
 
 def main():

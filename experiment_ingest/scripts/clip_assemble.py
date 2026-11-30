@@ -3,12 +3,13 @@
 CLIP 拼装：4 段按序合并为 pytorch_model.bin + 总长校验。
 运行： e3x_venv/Scripts/python.exe experiment_ingest/scripts/clip_assemble.py
 """
+import os
 from pathlib import Path
 import sys
 import json
 import hashlib
 
-DIR = Path(r"D:\htn-agent\experiment_ingest\models\chinese-clip")
+DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/models/chinese-clip"
 TOTAL = 753177983
 FINAL_PATH = DIR / "pytorch_model.bin"
 PART_FILES = {

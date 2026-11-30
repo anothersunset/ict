@@ -59,13 +59,13 @@ RE_PUNCT = re.compile(r"[\s，。；：、（）“”\"'‘’()\[\]【】《�
 
 
 def resolve_root() -> Path:
-    env_r = os.environ.get("HTN_AGENT_ROOT")
+    env_r = os.environ.get("HTN_AGENT_ROOT", "").strip()
     if env_r and Path(env_r).exists():
-        return Path(env_r)
+        return Path(env_r).resolve()
     here = Path(__file__).resolve().parent.parent.parent
     if (here / "deployment").exists():
         return here
-    for cand in (Path("/mnt/d/htn-agent"), Path("D:/htn-agent"), Path("/app")):
+    for cand in (Path("/workspace"), Path("/app"), Path("/root/htn-agent")):
         if cand.exists():
             return cand
     return here
@@ -198,7 +198,7 @@ STAGE2_SYSTEM = """你是顶级临床医学知识图谱工程师，执行 KGGen-
 
 
 class DeepSeekExtractorClient:
-    """带思考模型截断自愈与 SSRF 边界校验的 DeepSeek HTTP 客户端。"""
+    """带思考模型截断自愈、Token 成本计量与 SSRF 边界校验的 DeepSeek HTTP 客户端。"""
 
     def __init__(self, root: Path = PROJECT_ROOT, model: str = "deepseek-flash"):
         self.key = read_ds_key(root)
@@ -207,6 +207,8 @@ class DeepSeekExtractorClient:
         self.session = requests.Session()
         self.session.trust_env = False
         self.total_calls = 0
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
 
     def chat_json(self, system: str, user: str, max_tokens: int = 4096, temperature: float = 0.1) -> Dict[str, Any]:
         if not self.key:
@@ -232,7 +234,11 @@ class DeepSeekExtractorClient:
                     allow_redirects=False,
                 )
                 r.raise_for_status()
-                choice = r.json()["choices"][0]
+                body = r.json()
+                usage = body.get("usage") or {}
+                self.prompt_tokens += int(usage.get("prompt_tokens") or 0)
+                self.completion_tokens += int(usage.get("completion_tokens") or 0)
+                choice = body["choices"][0]
                 content = (choice.get("message") or {}).get("content") or ""
                 if not content.strip() and choice.get("finish_reason") == "length":
                     cur_max = min(cur_max * 2, 16384)
@@ -246,20 +252,150 @@ class DeepSeekExtractorClient:
         raise RuntimeError(f"DeepSeek JSON call failed after 3 attempts: {last_err}")
 
 
-def _build_stage1_prompt(chunk: Dict[str, Any], schema: Dict[str, Any], terms_desc: str) -> str:
+def load_active_kg_anchors(
+    root: Path = PROJECT_ROOT,
+    graph_version: Optional[str] = None,
+    use_neo4j: bool = True,
+) -> List[Dict[str, str]]:
+    """
+    加载当前活跃知识图谱的已审定实体锚点（供 V2 KG-Aware EL 抽取反哺使用）：
+      1. 优先读取 Neo4j 活跃版本中的非 rejected 领域实体；
+      2. 叠加持久化聚类表 entity_clusters.json 与 terminology_seed_v2.csv；
+      3. 无 Neo4j 连通时自动优雅退化至本地词表 + 聚类表，绝不阻塞离线运行。
+    """
+    anchors: Dict[Tuple[str, str], Dict[str, str]] = {}
+
+    # 1) 本地分级术语表
+    seed_p = root / "ontology" / "schema" / "terminology_seed_v2.csv"
+    if seed_p.exists():
+        for r in csv.DictReader(seed_p.read_text(encoding="utf-8-sig").splitlines()):
+            cls = (r.get("class") or "").strip()
+            nm = (r.get("canonical_zh") or "").strip()
+            if cls in EXTRACT_CLASSES and nm:
+                anchors[(cls, norm_ws(nm))] = {
+                    "cls": cls,
+                    "name": nm,
+                    "source": "terminology_v2",
+                    "aliases": (r.get("aliases") or "").strip(),
+                }
+
+    # 2) 本地持久化聚类表
+    clu_p = root / "ontology" / "state" / "entity_clusters.json"
+    if clu_p.exists():
+        try:
+            clu_data = json.loads(clu_p.read_text(encoding="utf-8"))
+            for c in (clu_data.get("clusters") or []):
+                cls = (c.get("cls") or "").strip()
+                nm = (c.get("canonical_name") or "").strip()
+                if cls in EXTRACT_CLASSES and nm:
+                    anchors.setdefault((cls, norm_ws(nm)), {
+                        "cls": cls,
+                        "name": nm,
+                        "source": "cluster_store",
+                        "aliases": ";".join(c.get("aliases") or []),
+                    })
+        except Exception:
+            pass
+
+    # 3) 活跃 Neo4j 图谱（安全只读，失败自动退化）
+    if use_neo4j:
+        try:
+            ptr_p = root / "graph" / "neo4j" / "active_graph_version.json"
+            gv = graph_version
+            if not gv and ptr_p.exists():
+                gv = (json.loads(ptr_p.read_text(encoding="utf-8")).get("active_version") or "gv1-rc2")
+            gv = gv or "gv1-rc2"
+            from graph.neo4j.bitemporal_evolution import Neo4jHttpClient
+            db = Neo4jHttpClient(root)
+            rows = db.run(
+                "MATCH (n) WHERE n.graph_version = $gv "
+                "AND coalesce(n.review_status, '') <> 'rejected_v1' "
+                "AND any(lb IN labels(n) WHERE lb IN $cls_list) "
+                "RETURN labels(n)[0] AS cls, n.name AS name LIMIT 400",
+                {"gv": gv, "cls_list": EXTRACT_CLASSES},
+            )
+            for r in rows:
+                cls = (r.get("cls") or "").strip()
+                nm = (r.get("name") or "").strip()
+                if cls in EXTRACT_CLASSES and nm and 2 <= len(nm) <= 28:
+                    anchors.setdefault((cls, norm_ws(nm)), {
+                        "cls": cls,
+                        "name": nm,
+                        "source": f"neo4j:{gv}",
+                        "aliases": "",
+                    })
+        except Exception:
+            pass
+
+    return list(anchors.values())
+
+
+def retrieve_chunk_anchors(
+    chunk_text: str,
+    anchors: List[Dict[str, str]],
+    top_k: int = 15,
+) -> List[Dict[str, str]]:
+    """按精确子串命中 + 2-gram 重叠快速为当前 chunk 召回 Top-K 相关既有图谱锚点。"""
+    t_norm = norm_ws(chunk_text)
+    if not t_norm or not anchors:
+        return []
+    t_bi = {t_norm[i:i + 2] for i in range(len(t_norm) - 1)} if len(t_norm) >= 2 else set()
+    scored: List[Tuple[float, int, Dict[str, str]]] = []
+    for a in anchors:
+        nm = norm_ws(a.get("name") or "")
+        if len(nm) < 2:
+            continue
+        score = 0.0
+        if nm in t_norm:
+            score += 3.0 + min(len(nm), 10) * 0.1
+        aliases = [norm_ws(x) for x in (a.get("aliases") or "").split(";") if len(norm_ws(x)) >= 2]
+        if any(al in t_norm for al in aliases):
+            score += 2.5
+        a_bi = {nm[i:i + 2] for i in range(len(nm) - 1)}
+        if a_bi and t_bi:
+            score += 1.5 * (len(a_bi & t_bi) / len(a_bi))
+        if score >= 0.8:
+            # 词表/聚类锚点略优先于杂项实体
+            prio = 0 if a.get("source") in ("terminology_v2", "cluster_store") else 1
+            scored.append((-score, prio, a))
+    scored.sort(key=lambda x: (x[0], x[1], x[2]["name"]))
+    return [x[2] for x in scored[:top_k]]
+
+
+def _build_stage1_prompt(
+    chunk: Dict[str, Any],
+    schema: Dict[str, Any],
+    terms_desc: str,
+    kg_anchors: Optional[List[Dict[str, str]]] = None,
+) -> str:
     cls_lines = [
         f"- {c}（{schema['classes'][c]['label']}）: {schema['classes'][c].get('notes') or ', '.join(schema['classes'][c]['props'].keys())}"
         for c in EXTRACT_CLASSES
     ]
+    anchor_block = ""
+    if kg_anchors:
+        a_lines = [f"- {a['name']} ({a['cls']})" for a in kg_anchors]
+        anchor_block = (
+            "【当前活跃图谱相关已有锚点（KG-Aware EL 协同：若原文概念与以下锚点完全等价则优先复用其精确名；"
+            "若属新细分概念或未覆盖概念请保留原文精确名并设 is_emergent=true）】\n"
+            + "\n".join(a_lines)
+            + "\n\n"
+        )
+    ctx_extra = ""
+    if chunk.get("section_path"):
+        ctx_extra += f", section_path={chunk['section_path']}"
+    prev_line = f"【前文上下文摘要（仅用于消解“上述患者/该项检查”类指代，不可从此摘引文）】\n{chunk['prev_context']}\n\n" if chunk.get("prev_context") else ""
     return (
         "【本体 7 大类别白名单】\n" + "\n".join(cls_lines) + "\n\n"
         "【分级防塌缩术语参考表（仅限精确同义词归一，绝不可将子概念塌缩成父概念）】\n" + terms_desc + "\n\n"
+        + anchor_block
         + STAGE1_FEW_SHOT + "\n\n"
-        f"【待抽取原文片段】（chunk_id={chunk['chunk_id']}, page={chunk['page']}, section={chunk.get('section_no','')} {chunk.get('section_title','')}）\n"
-        f"{chunk['text']}\n\n"
-        "【输出 JSON 格式】\n"
-        '{"entities": [{"cls": "类别名", "name": "实体精确名", "props": {}, "quote": "原文逐字片段", "confidence": 0.9}]}\n'
-        '若该片段仅为标题或无实质临床内容，输出 {"entities": []}。'
+        + prev_line
+        + f"【待抽取原文片段】（chunk_id={chunk['chunk_id']}, page={chunk['page']}, section={chunk.get('section_no','')} {chunk.get('section_title','')}{ctx_extra}）\n"
+        + f"{chunk['text']}\n\n"
+        + "【输出 JSON 格式】\n"
+        + '{"entities": [{"cls": "类别名", "name": "实体精确名", "props": {}, "quote": "原文逐字片段", "confidence": 0.9, "is_emergent": false}]}\n'
+        + '若该片段仅为标题或无实质临床内容，输出 {"entities": []}。'
     )
 
 
@@ -466,12 +602,22 @@ def extract_chunks_kggen_v2(
     root: Path = PROJECT_ROOT,
     max_workers: int = 4,
     model: str = "deepseek-flash",
+    kg_aware_el: bool = False,
+    top_k_anchors: int = 15,
+    anchors_override: Optional[List[Dict[str, str]]] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """对给定 chunk 列表执行完整 KGGen-v2 三阶段抽取与校验。"""
+    """对给定 chunk 列表执行完整 KGGen-v2 三阶段抽取与校验（可选开启 V2 KG-Aware EL 锚点反哺）。"""
+    from ontology.common import content_fingerprint, soft_semantic_key
+
     t0 = time.time()
     schema = yaml.safe_load((root / "ontology" / "schema" / "ontology_schema.yaml").read_text(encoding="utf-8"))
     exact_terms, terms_desc = load_terms_v2(root)
     client = DeepSeekExtractorClient(root=root, model=model)
+
+    anchors_pool: List[Dict[str, str]] = []
+    if kg_aware_el:
+        anchors_pool = list(anchors_override) if anchors_override is not None else load_active_kg_anchors(root)
+    anchor_keys = {(a["cls"], norm_ws(a["name"])) for a in anchors_pool}
 
     # 跳过纯标题碎片（<15字符）
     valid_chunks = [c for c in chunks if len((c.get("text") or "").strip()) >= 15]
@@ -480,7 +626,8 @@ def extract_chunks_kggen_v2(
 
     def process_one(ch: Dict[str, Any]) -> Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Optional[str]]:
         try:
-            s1_prompt = _build_stage1_prompt(ch, schema, terms_desc)
+            ch_anchors = retrieve_chunk_anchors(ch.get("text", ""), anchors_pool, top_k=top_k_anchors) if kg_aware_el else None
+            s1_prompt = _build_stage1_prompt(ch, schema, terms_desc, kg_anchors=ch_anchors)
             s1_data = client.chat_json(STAGE1_SYSTEM, s1_prompt, max_tokens=4096)
             ents = s1_data.get("entities") or []
             rels: List[Dict[str, Any]] = []
@@ -503,25 +650,36 @@ def extract_chunks_kggen_v2(
             if err:
                 errors.append({"chunk_id": cid, "error": err})
                 continue
+            mod = ch.get("modality") or ("table" if "TBL" in cid else ("vlm_scan" if ("VLM" in cid or "SCAN" in cid) else "text"))
             for e in ents:
                 e_seq += 1
-                raw_cands.append({
+                nm_str = str(e.get("name") or "").strip()
+                cls_str = str(e.get("cls") or "").strip()
+                in_known = (norm_ws(nm_str) in exact_terms) or ((cls_str, norm_ws(nm_str)) in anchor_keys)
+                rec = {
                     "candidate_id": f"KGG2-E{e_seq:04d}",
                     "kind": "entity",
-                    "cls": e.get("cls", ""),
-                    "name": e.get("name", ""),
+                    "cls": cls_str,
+                    "name": nm_str,
                     "props": e.get("props") or {},
                     "quote": e.get("quote", ""),
                     "chunk_id": cid,
                     "page": ch["page"],
                     "section_no": ch.get("section_no", ""),
+                    "section_path": ch.get("section_path", ""),
                     "source_id": ch.get("source_id", ""),
+                    "modality": mod,
                     "confidence": float(e.get("confidence") or 0.8),
-                    "model": f"{model}:kggen_v2",
-                })
+                    "is_emergent": bool(e.get("is_emergent")) or (not in_known and cls_str != "Recommendation"),
+                    "kg_anchor_matched": in_known,
+                    "model": f"{model}:kggen_v2{'_el' if kg_aware_el else ''}",
+                }
+                rec["content_fingerprint"] = content_fingerprint(rec)
+                rec["soft_semantic_key"] = soft_semantic_key(rec)
+                raw_cands.append(rec)
             for rel in rels:
                 r_seq += 1
-                raw_cands.append({
+                rec_r = {
                     "candidate_id": f"KGG2-R{r_seq:04d}",
                     "kind": "relation",
                     "rel_type": rel.get("type", ""),
@@ -533,19 +691,36 @@ def extract_chunks_kggen_v2(
                     "page": ch["page"],
                     "section_no": ch.get("section_no", ""),
                     "source_id": ch.get("source_id", ""),
+                    "modality": mod,
                     "confidence": float(rel.get("confidence") or 0.8),
-                    "model": f"{model}:kggen_v2",
-                })
+                    "model": f"{model}:kggen_v2{'_el' if kg_aware_el else ''}",
+                }
+                rec_r["content_fingerprint"] = content_fingerprint(rec_r)
+                rec_r["soft_semantic_key"] = soft_semantic_key(rec_r)
+                raw_cands.append(rec_r)
 
     dedup_pass, details = validate_and_dedup_v2(raw_cands, chunks_by_id, schema, exact_terms, corpus_text=corpus_text)
+    for row in dedup_pass:
+        row["content_fingerprint"] = content_fingerprint(row)
+        row["soft_semantic_key"] = soft_semantic_key(row)
+    emergent_oov = [
+        r for r in dedup_pass
+        if r.get("kind") == "entity" and not r.get("canonical_id") and r.get("cls") != "Recommendation"
+    ]
     meta = {
-        "pipeline": "KGGen-v2 (3-Stage Decoupled + Hierarchical Anti-Collapse Terminology)",
+        "pipeline": f"KGGen-v2 (3-Stage Decoupled + {'KG-Aware EL + ' if kg_aware_el else ''}Hierarchical Anti-Collapse Terminology)",
         "model": model,
+        "kg_aware_el": kg_aware_el,
+        "n_anchors_pool": len(anchors_pool),
         "chunks_input": len(chunks),
         "chunks_processed": len(valid_chunks),
         "llm_calls": client.total_calls,
+        "prompt_tokens": client.prompt_tokens,
+        "completion_tokens": client.completion_tokens,
         "errors": errors,
         "runtime_s": round(time.time() - t0, 2),
+        "n_emergent_oov": len(emergent_oov),
+        "emergent_oov": emergent_oov,
         "validation_summary": details["summary"],
         "all_validated": details["all_validated"],
     }
@@ -865,5 +1040,7 @@ def consolidate_kggen_stage3(
     stats["n_batches"] = len(batches)
     stats["runtime_s"] = round(time.time() - t0, 2)
     stats["llm_calls"] = client.total_calls
+    stats["prompt_tokens"] = client.prompt_tokens
+    stats["completion_tokens"] = client.completion_tokens
     stats["cluster_plan"] = merged_plan
     return consolidated, stats

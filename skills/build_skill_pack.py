@@ -6,10 +6,11 @@ Skill 包生成器（任务书 7.2 五个领域 Skill + 7.6 五个通用模板�
 设计：每个 Skill 包 = SKILL.md（用途/触发/步骤/限制/示例/超时重试/版本）+ input_schema.json。
       领域 Skill 绑定本工程工具；通用模板不写死医疗术语，通过 domain_profile.yaml 注入领域配置。
 """
+import os
 import json
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 SKILLS = {
     # ============ 领域 Skill（医疗·高血压首期）============
     'medical': [

@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 import requests
 import yaml
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 ALLOWED_API_HOSTS = {'open.bigmodel.cn'}
 LLM = {
     'endpoint': 'https://open.bigmodel.cn/api/paas/v4/chat/completions',

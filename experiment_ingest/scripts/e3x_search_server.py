@@ -6,6 +6,7 @@ E3-X 跨模态检索服务（CLIP 本地版）：中文 query → ChineseCLIP �
 端点：POST /search {query, top_k} → {results:[{doc_id,page_no,score}]}；GET /health
 监听 127.0.0.1:8322（端口即单实例锁）。启动： e3x_venv/Scripts/python.exe e3x_search_server.py
 """
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import sys
@@ -16,7 +17,7 @@ from transformers import ChineseCLIPModel, ChineseCLIPProcessor, BertTokenizer
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 INDEX = ROOT / "experiment_ingest" / "e3x_index"
 MODEL_DIR = ROOT / "experiment_ingest" / "models" / "chinese-clip"
 LISTEN = ("127.0.0.1", 8322)

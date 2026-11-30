@@ -8,12 +8,13 @@ WP-1.1 前置：把自建评测集转换为平台评估模块可导入的 xlsx�
 运行： python evaluation/build_platform_xlsx.py
 输出： evaluation/platform_eval_agent30.xlsx + 校验行
 """
+import os
 import json
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 
-ROOT = Path('D:/htn-agent')
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 SRC = ROOT / 'tests/agent_task_set.jsonl'
 OUT = ROOT / 'evaluation/platform_eval_agent30.xlsx'
 

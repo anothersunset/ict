@@ -3,10 +3,11 @@
 
 幂等：若已存在 5.7 标题则跳过。
 """
+import os
 import sys
 from pathlib import Path
 
-BOOK = Path(r"D:/htn-agent/docs/experiment/多模态入库实验方案_V1.1.md")
+BOOK = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "docs/experiment/多模态入库实验方案_V1.1.md"
 ANCHOR = "# 6. 评价指标与计算口径"
 TITLE = "## 5.7 落地实施版：E4 路由器 v1.0（2026-11-20 实施记录）"
 

@@ -6,12 +6,13 @@
   - 长文档关键词计数无长度归一（学术长 chunk 压过短准条款）
   - 实体对齐未用术语表 canonical（"血压监测" vs "血压测量" 判为不同）
 """
+import os
 import csv
 import math
 import re
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 
 # 全角→半角 + 常见标点/空白归一
 _TRANS = str.maketrans({'～': '~', '（': '(', '）': ')', '，': ',', '。': '.', '；': ';',

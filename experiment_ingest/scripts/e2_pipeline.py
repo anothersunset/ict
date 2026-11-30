@@ -22,7 +22,7 @@ import fitz
 import requests
 from urllib.parse import urlparse
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 ING = ROOT / "experiment_ingest"
 CACHE = ING / "e2_cache"
 OUT_SYN = ING / "e2_docx"

@@ -1,18 +1,36 @@
-# MCP 服务容器化（AT-06 缓解措施：故障自愈 restart: unless-stopped）
-# 启动： docker compose -f docker-compose-mcp.yml up -d --build
+# MCP 服务容器化（AT-06 缓解措施：故障自愈 restart: unless-stopped，端口 8300 对接 Nexent htn-graph）
+# 启动：docker compose --env-file deployment/.env -f deployment/docker-compose-mcp.yml up -d --build
+name: deployment
 services:
   mcp:
+    image: ${HTN_RUNTIME_IMAGE:-htn-agent-runtime:latest}
     build:
       context: ..
       dockerfile: deployment/Dockerfile.mcp
     container_name: htn-mcp
-    restart: unless-stopped          # 崩溃/宿主机重启后自动拉起（AT-06 缓解）
+    restart: unless-stopped
+    working_dir: /workspace
+    command: ["python", "-u", "mcp_server/server.py"]
     environment:
-      - HTN_AGENT_ROOT=/app
-      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
-      - NEO4J_URI=bolt://htn-neo4j:7687   # 容器网络内直连 Neo4j（同 nexent_network）
+      - HTN_AGENT_ROOT=/workspace
+      - PYTHONPATH=/workspace
+      - NEO4J_URI=bolt://htn-neo4j:7687
+      - HTN_MCP_ACL_MODE=open
+      - HTN_MCP_PORT=8300
+      - HTN_MCP_AUDIT_LOG=/workspace/mcp_server/fga_audit_log.jsonl
+      - HTN_CLIP_URL=${HTN_CLIP_URL:-http://host.docker.internal:8322/search}
+      - HTN_ES_URL=${HTN_ES_URL:-http://nexent-elasticsearch:9200}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${HTN_HOST_MOUNT:-..}:/workspace
     ports:
-      - "8300:8300"
+      - "${HTN_BIND_IP:-127.0.0.1}:8300:8300"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8300),2); s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     networks:
       - nexent_network
 

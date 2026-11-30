@@ -5,11 +5,12 @@ KB-B 旧代 chunk 清理（delete_by_query，不自动运行）：
 用法（人工确认后执行）：
   python experiment_ingest/scripts/kb_cleanup.py 30-7df8... --apply   # 加 --apply 才真删，缺省仅预览计数
 """
+import os
 from pathlib import Path
 import sys
 import requests
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 
 
 def auth():

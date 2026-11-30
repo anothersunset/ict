@@ -9,7 +9,7 @@ import sys
 import time
 import os
 
-DIR = Path(r"D:\htn-agent\experiment_ingest\models\chinese-clip")
+DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/models/chinese-clip"
 FINAL = DIR / "pytorch_model.bin"
 TOTAL = 399744175
 # 段边界（与启动时一致：CUR=58155700, 每 85397118）

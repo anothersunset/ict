@@ -1,0 +1,134 @@
+{
+  "compiler": "dspy-lite-offline-compiler/1.0",
+  "domain_id": "gov_affairs",
+  "compiled_at": "2026-11-20T22:01:19",
+  "seed_count": 4,
+  "prototype_accuracy": 1.0,
+  "synthesized_routing": {
+    "l2_count": 2,
+    "l3_or_multihop_count": 2,
+    "l3_ratio": 0.5,
+    "recommended_th_hit_chunk_score": 0.7,
+    "labels": [
+      {
+        "id": "GOV-SEED-01",
+        "query": "申领居住证需要准备哪些材料，租赁合同要原件吗？",
+        "pred_prototype": "MATERIAL_CHECKLIST",
+        "expected_prototype": "MATERIAL_CHECKLIST",
+        "optimal_tier": "L2_MAIN",
+        "score": 1.0
+      },
+      {
+        "id": "GOV-SEED-02",
+        "query": "首次办理居住证的办理时限是几个工作日，要收工本费吗？",
+        "pred_prototype": "TIME_FEE_THRESHOLD",
+        "expected_prototype": "TIME_FEE_THRESHOLD",
+        "optimal_tier": "L2_MAIN",
+        "score": 1.0
+      },
+      {
+        "id": "GOV-SEED-03",
+        "query": "居住证办理的上位法依据和文号是什么？",
+        "pred_prototype": "LEGAL_BASIS",
+        "expected_prototype": "LEGAL_BASIS",
+        "optimal_tier": "L3_DEEP_OR_MULTIHOP",
+        "score": 1.0
+      },
+      {
+        "id": "GOV-SEED-04",
+        "query": "居住登记满半年后，下一步去哪个窗口办理流程？",
+        "pred_prototype": "PROCESS_BRANCH",
+        "expected_prototype": "PROCESS_BRANCH",
+        "optimal_tier": "L3_DEEP_OR_MULTIHOP",
+        "score": 1.0
+      }
+    ]
+  },
+  "signatures": {
+    "slot_gate": {
+      "few_shot_examples": [
+        {
+          "input": "居住证办理的上位法依据和文号是什么？",
+          "output": {
+            "prototype": "LEGAL_BASIS",
+            "required_slots": [
+              "legal_title_and_docno",
+              "statutory_rule"
+            ],
+            "expected_points": [
+              "居住证暂行条例",
+              "国务院令第663号"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        },
+        {
+          "input": "申领居住证需要准备哪些材料，租赁合同要原件吗？",
+          "output": {
+            "prototype": "MATERIAL_CHECKLIST",
+            "required_slots": [
+              "target_service",
+              "required_materials"
+            ],
+            "expected_points": [
+              "居民身份证",
+              "房屋租赁合同",
+              "本人相片"
+            ],
+            "optimal_tier": "L2_MAIN"
+          }
+        },
+        {
+          "input": "居住登记满半年后，下一步去哪个窗口办理流程？",
+          "output": {
+            "prototype": "PROCESS_BRANCH",
+            "required_slots": [
+              "trigger_condition",
+              "next_handling_step"
+            ],
+            "expected_points": [
+              "居住地公安派出所",
+              "社区服务机构"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        }
+      ]
+    },
+    "answer_synthesizer": {
+      "few_shot_examples": [
+        {
+          "input": "居住证办理的上位法依据和文号是什么？",
+          "output": {
+            "prototype": "LEGAL_BASIS",
+            "required_slots": [
+              "legal_title_and_docno",
+              "statutory_rule"
+            ],
+            "expected_points": [
+              "居住证暂行条例",
+              "国务院令第663号"
+            ],
+            "optimal_tier": "L3_DEEP_OR_MULTIHOP"
+          }
+        },
+        {
+          "input": "申领居住证需要准备哪些材料，租赁合同要原件吗？",
+          "output": {
+            "prototype": "MATERIAL_CHECKLIST",
+            "required_slots": [
+              "target_service",
+              "required_materials"
+            ],
+            "expected_points": [
+              "居民身份证",
+              "房屋租赁合同",
+              "本人相片"
+            ],
+            "optimal_tier": "L2_MAIN"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -9,12 +9,13 @@ A2 半自动组：glm-4-plus 抽取 → 校验器 → 审核队列（现有管�
 诚实声明：建模人员与评测者为同一人（单人团队），gold 存在自评偏差；报告如实标注，
          不以精确 F1 为结论，只作量级与耗时对照。
 """
+import os
 import json
 import datetime
 import re
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 SCOPE_SECTIONS = ('5', '8')  # 第5章/第8章
 
 # ---- A1 人工建模产物（建模人员通读原文后手工整理；建模净工时按开发日志时间戳推算约 6 分钟）----

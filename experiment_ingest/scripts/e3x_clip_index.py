@@ -4,6 +4,7 @@ E3-X CLIP 版索引：E3 组目标页逐页渲染 → ChineseCLIP 图向量 → 
 + 自测 4 query 跨模态召回（与 DashScope 版同题对比）。
 运行： e3x_venv/Scripts/python.exe experiment_ingest/scripts/e3x_clip_index.py
 """
+import os
 from pathlib import Path
 import io
 import json
@@ -15,7 +16,7 @@ import warnings
 from PIL import Image
 
 warnings.filterwarnings("ignore")
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 OUT = ROOT / "experiment_ingest" / "e3x_index"
 MODEL_DIR = ROOT / "experiment_ingest" / "models" / "chinese-clip"
 DPI = 100

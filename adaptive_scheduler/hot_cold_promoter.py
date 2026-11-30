@@ -28,9 +28,10 @@ def _now_iso() -> str:
 class HotColdPromoter:
     """管理 L3→L2 读后晋升热池与 E4 v2 运行时路由反馈表。"""
 
-    def __init__(self, cfg: SchedulerConfig):
+    def __init__(self, cfg: SchedulerConfig, source_titles: Optional[Dict[str, str]] = None):
         self.cfg = cfg
         self.cfg.ensure_dirs()
+        self.source_titles: Dict[str, str] = dict(source_titles or SOURCE_TITLES)
         self.hot_store_path: Path = cfg.state_dir / "hot_promoted_store.jsonl"
         self.e4_v2_path: Path = cfg.state_dir / "e4_v2_runtime_routes.json"
         self.feedback_log_path: Path = cfg.state_dir / "routing_feedback_log.jsonl"
@@ -83,7 +84,7 @@ class HotColdPromoter:
         sid = page_read["source_id"]
         page = int(page_read["page"])
         page_key = f"{sid}_P{page:03d}"
-        title = SOURCE_TITLES.get(sid, sid)
+        title = page_read.get("title") or self.source_titles.get(sid, sid)
 
         # 更新 E4 v2 运行时状态表
         e4_state = self._load_e4_v2()

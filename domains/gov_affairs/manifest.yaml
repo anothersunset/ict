@@ -1,0 +1,77 @@
+# =====================================================================
+# Domain Pack Manifest: 政务办事指南（跨行业热插拔示范包）
+# 证明：核心执行流/门控/FGA/A2A/PPR 零改动即可切入全新行业
+# =====================================================================
+domain_id: gov_affairs
+domain_name: 政务办事指南
+industry: 政务
+version: "2.0.0"
+
+schema_file: schema/gov_schema.yaml
+terminology_seed: ontology/schema/gov_terms_demo.csv
+chunks_file: corpus/gov_chunks.jsonl
+default_graph_version: gov-v1
+
+measurement_units:
+  - 工作日
+  - 日
+  - 天
+  - 个月
+  - 年
+  - 元
+  - 份
+  - "%"
+
+extra_domain_keywords:
+  - 居住证
+  - 居住登记
+  - 租赁合同
+  - 身份证
+  - 办理时限
+  - 收费标准
+  - 免费
+  - 受理条件
+  - 签注
+  - 派出所
+  - 暂行条例
+  - 补办
+  - 工本费
+  - 内部核查
+
+synonym_expand:
+  租房合同: 租赁合同
+  办居住证: 居住证办理
+  多久办好: 办理时限
+  收多少钱: 收费标准
+
+doc_to_parse_source: {}
+
+sources:
+  GOV-001:
+    title: 居住证暂行条例（国务院令第663号）
+    authority_rank: 1
+    authority_label: 行政法规(最高效力)
+    valid_from: "2016-01-01"
+    publish_year: 2015
+  GOV-002:
+    title: 某市居住证申领与签注办事指南（2025版）
+    authority_rank: 2
+    authority_label: 市级政务办事指南(现行)
+    valid_from: "2025-01-01"
+    publish_year: 2025
+
+graph_template_config:
+  topic_search_classes: [GovService, RequiredMaterial, HandlingProcess, InternalAuditPolicy]
+  safe_public_classes: [GovService, RequiredMaterial, HandlingProcess]
+  root_entity_class: GovService
+  action_class: HandlingProcess
+  action_rel: HANDLED_BY
+  indicator_class: RequiredMaterial
+  indicator_rel: REQUIRES_MATERIAL
+  evidence_target_class: LegalBasis
+  population_class: Applicant
+  population_rel: APPLIES_TO_APPLICANT
+
+kpi:
+  evidence_traceability: 0.95
+  graph_query_accuracy: 0.90

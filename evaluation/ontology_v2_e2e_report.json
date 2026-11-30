@@ -1,0 +1,409 @@
+{
+  "benchmark": "V2 低资源领域知识图谱本体半自动化构建端到端真实实证",
+  "generated_at": "2026-11-20T21:12:36",
+  "total_runtime_s": 490.55,
+  "baseline_protection": {
+    "gv0_dev_nodes_before_after": [
+      568,
+      568
+    ],
+    "gv1_rc2_nodes_before_after": [
+      584,
+      584
+    ],
+    "gv2_rc1_nodes_created": 686,
+    "active_pointer_unchanged": true,
+    "active_pointer": "gv1-rc2"
+  },
+  "review_ledger_bootstrap": {
+    "ledger_path": "/root/htn-agent/ontology/review/review_ledger.jsonl",
+    "total_records": 17,
+    "newly_imported": 0
+  },
+  "incremental_diff_benchmark": {
+    "base4_chunks": {
+      "ADDED": 362,
+      "MODIFIED": 0,
+      "UNCHANGED": 0,
+      "DEPRECATED": 0
+    },
+    "add_src004_counts": {
+      "ADDED": 58,
+      "MODIFIED": 0,
+      "UNCHANGED": 362,
+      "DEPRECATED": 0
+    },
+    "compute_saved_ratio": 0.8619
+  },
+  "pipeline_v2_live_run": {
+    "run_id": "v2_e2e_live_20261120",
+    "run_dir": "/root/htn-agent/ontology/runs/v2_e2e_live_20261120",
+    "total_runtime_s": 397.12,
+    "llm_calls": 58,
+    "prompt_tokens": 83837,
+    "completion_tokens": 163448,
+    "estimated_cost_cny": 0.4107,
+    "s2_extract": {
+      "pipeline": "KGGen-v2 (3-Stage Decoupled + KG-Aware EL + Hierarchical Anti-Collapse Terminology)",
+      "model": "deepseek-flash",
+      "kg_aware_el": true,
+      "n_anchors_pool": 376,
+      "chunks_input": 5,
+      "chunks_processed": 5,
+      "llm_calls": 18,
+      "prompt_tokens": 52488,
+      "completion_tokens": 130433,
+      "errors": [
+        {
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "error": "DeepSeek JSON call failed after 3 attempts: empty_content_finish_length_at_16384"
+        },
+        {
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "error": "DeepSeek JSON call failed after 3 attempts: Expecting ',' delimiter: line 1 column 1091 (char 1090)"
+        }
+      ],
+      "runtime_s": 206.42,
+      "n_emergent_oov": 21,
+      "validation_summary": {
+        "n_raw": 119,
+        "status_counts": {
+          "pass": 119,
+          "warn": 0,
+          "blocked": 0
+        },
+        "flag_counts": {},
+        "n_exact_canonical": 23,
+        "n_dedup_pass_total": 116,
+        "n_dedup_pass_entities": 69,
+        "n_dedup_pass_relations": 47
+      },
+      "stage3_cluster_stats": {
+        "entities_before": 69,
+        "entities_after": 63,
+        "merged_entities": 4,
+        "pruned_entities": 2,
+        "relations_before": 47,
+        "relations_after": 42,
+        "dropped_or_merged_relations": 5,
+        "n_batches": 2,
+        "runtime_s": 54.22,
+        "llm_calls": 3,
+        "prompt_tokens": 7208,
+        "completion_tokens": 15939
+      }
+    },
+    "s3_ontology_evolve": {
+      "n_oov_groups_scanned": 21,
+      "n_proposals": 14,
+      "by_action": {
+        "MERGE_AS_ALIAS": 0,
+        "ADD_AS_SUBCONCEPT": 6,
+        "ADD_AS_NEW_ROOT": 8,
+        "PROPOSE_NEW_CLASS": 0
+      },
+      "core_classes_protected": true,
+      "llm_calls": 14,
+      "prompt_tokens": 7805,
+      "completion_tokens": 3247,
+      "generated_at": "2026-11-20T21:09:11"
+    },
+    "s4_er_fusion": {
+      "er_stats": {
+        "entities_processed": 63,
+        "exact_attached": 20,
+        "auto_merged": 0,
+        "subconcept_created": 2,
+        "new_clusters_created": 41,
+        "gray_cards_emitted": 0,
+        "llm_calls": 4,
+        "prompt_tokens": 1218,
+        "completion_tokens": 1557
+      },
+      "conflict_summary": {
+        "n_slots_defined": 6,
+        "n_topics_discovered": 6,
+        "n_explicit_conflicts": 4,
+        "n_complements_only": 2,
+        "n_conflict_cards": 6,
+        "llm_calls": 19,
+        "prompt_tokens": 15118,
+        "completion_tokens": 12272,
+        "generated_at": "2026-11-20T21:10:41"
+      }
+    },
+    "s5_decision_packs": {
+      "generated_at": "2026-11-20T21:10:41",
+      "input_candidates": 105,
+      "inherit_stats": {
+        "total": 105,
+        "inherited_exact": 0,
+        "inherited_soft": 0,
+        "unreviewed": 105
+      },
+      "already_reviewed_reused": 0,
+      "auto_pass_low_risk_count": 102,
+      "auto_pass_audit_sample_10pct": 5,
+      "cross_modal_corroborated_count": 0,
+      "decision_packs_total": 23,
+      "by_pack_type": {
+        "P1_CONFLICT_ARBITRATION": 6,
+        "P2_ONTOLOGY_PROPOSAL": 14,
+        "P3_ER_GRAY_ZONE": 0,
+        "P4_HIGH_IMPACT_BOUNDARY": 3
+      },
+      "compression_ratio_vs_v1_2573": 0.9911,
+      "compression_ratio_vs_input": 0.781
+    },
+    "s6_complete_and_load": {
+      "completion": {
+        "generated_at": "2026-11-20T21:10:41",
+        "entities_scanned": 63,
+        "relations_before": 42,
+        "relations_added": 5,
+        "gaps_detected": {
+          "rec_missing_population": 17,
+          "indicator_missing_unit": 3,
+          "orphan_action_or_factor": 0
+        },
+        "completed_counts": {
+          "units_filled": 2,
+          "populations_linked_grounded": 5,
+          "populations_marked_unspecified": 12,
+          "orphans_linked_to_condition": 0,
+          "std_codes_enriched": 8
+        }
+      },
+      "load": {
+        "base_version": "gv1-rc2",
+        "target_version": "gv2-rc1",
+        "ingested_at": "2026-11-20T21:10:41",
+        "base_nodes_inherited": 584,
+        "base_rels_inherited": 1110,
+        "delta_entities_merged": 63,
+        "delta_fragments_merged": 63,
+        "delta_relations_merged": 47,
+        "deprecated_nodes_marked": 0,
+        "auto_clauses_materialized": 0,
+        "auto_cross_rels_materialized": 0,
+        "total_nodes_in_target": 686,
+        "total_rels_in_target": 1306
+      }
+    },
+    "s7_gate_decision": "PROMOTE_RELEASE",
+    "s7_gate1": 0.9894,
+    "s7_gate2": 0.9667,
+    "s7_gate3_pg_consistency": {
+      "passed": true,
+      "unit_conflicts": [],
+      "contradictory_clause_edges": [],
+      "adr001_boundary_leaks": [],
+      "high_impact_provenance_ratio": 1.0,
+      "high_impact_total": 141,
+      "high_impact_grounded": 141
+    },
+    "s7_gate4_t7": "6/6"
+  },
+  "auto_conflict_5doc_live_llm": {
+    "summary": {
+      "n_slots_defined": 6,
+      "n_topics_discovered": 6,
+      "n_explicit_conflicts": 1,
+      "n_complements_only": 5,
+      "n_conflict_cards": 6,
+      "llm_calls": 19,
+      "prompt_tokens": 15118,
+      "completion_tokens": 14094,
+      "generated_at": "2026-11-20T21:12:33"
+    },
+    "topics": [
+      {
+        "topic_id": "TOPIC-BP-TARGET",
+        "topic_name": "高血压降压达标目标值",
+        "n_sources": 2,
+        "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-BP-TARGET-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-BP-TARGET-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-POP-AGE",
+        "topic_name": "基层高血压筛查与管理年龄范围",
+        "n_sources": 3,
+        "highest_authority_source": "SRC-001 (卫生行业标准(最高规范))",
+        "has_explicit_conflict": true,
+        "relations": [
+          [
+            "AUTO-POP-AGE-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-POP-AGE-SRC-004"
+          ],
+          [
+            "AUTO-POP-AGE-SRC-001",
+            "CONFLICTS_WITH",
+            "AUTO-POP-AGE-SRC-005"
+          ],
+          [
+            "AUTO-POP-AGE-SRC-004",
+            "CONFLICTS_WITH",
+            "AUTO-POP-AGE-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-HOME-BP",
+        "topic_name": "家庭血压监测规范与诊断阈值",
+        "n_sources": 3,
+        "highest_authority_source": "SRC-001 (卫生行业标准(最高规范))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-HOME-BP-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-HOME-BP-SRC-004"
+          ],
+          [
+            "AUTO-HOME-BP-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-HOME-BP-SRC-005"
+          ],
+          [
+            "AUTO-HOME-BP-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-HOME-BP-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-SALT-WAIST",
+        "topic_name": "限盐摄入量与体重腰围控制目标",
+        "n_sources": 4,
+        "highest_authority_source": "SRC-001 (卫生行业标准(最高规范))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-SALT-WAIST-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-SALT-WAIST-SRC-004"
+          ],
+          [
+            "AUTO-SALT-WAIST-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-SALT-WAIST-SRC-002"
+          ],
+          [
+            "AUTO-SALT-WAIST-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-SALT-WAIST-SRC-005"
+          ],
+          [
+            "AUTO-SALT-WAIST-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-SALT-WAIST-SRC-002"
+          ],
+          [
+            "AUTO-SALT-WAIST-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-SALT-WAIST-SRC-005"
+          ],
+          [
+            "AUTO-SALT-WAIST-SRC-002",
+            "COMPLEMENTS",
+            "AUTO-SALT-WAIST-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-EXERCISE",
+        "topic_name": "高血压运动处方与血压安全禁忌红线",
+        "n_sources": 3,
+        "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-EXERCISE-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-EXERCISE-SRC-002"
+          ],
+          [
+            "AUTO-EXERCISE-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-EXERCISE-SRC-005"
+          ],
+          [
+            "AUTO-EXERCISE-SRC-002",
+            "COMPLEMENTS",
+            "AUTO-EXERCISE-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-CRISIS-REFERRAL",
+        "topic_name": "血压显著升高与急症转诊阈值",
+        "n_sources": 3,
+        "highest_authority_source": "SRC-001 (卫生行业标准(最高规范))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-CRISIS-REFERRAL-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-CRISIS-REFERRAL-SRC-004"
+          ],
+          [
+            "AUTO-CRISIS-REFERRAL-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-CRISIS-REFERRAL-SRC-005"
+          ],
+          [
+            "AUTO-CRISIS-REFERRAL-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-CRISIS-REFERRAL-SRC-005"
+          ]
+        ]
+      }
+    ]
+  },
+  "negative_pg_consistency_drill": {
+    "decision": "BLOCKED_AUTO_ROLLBACK",
+    "block_reasons": [
+      "Gate1_Graph94 退化: 0.0319 < 基线 0.9894",
+      "Gate2_CrossDoc30 退化: 0.1667 < 基线 0.9667",
+      "Gate3_Safety/Metadata 失败: unsafe=0, metadata_clean=False",
+      "Gate3_PG_Consistency 失败: unit_conflicts=1, contradictory_edges=2, adr001_leaks=1",
+      "Gate4_Bitemporal_T7 未全通过: 0/6"
+    ],
+    "pg_consistency_detail": {
+      "passed": false,
+      "unit_conflicts": [
+        {
+          "indicator": "收缩压",
+          "units": [
+            "kPa",
+            "mmHg"
+          ]
+        }
+      ],
+      "contradictory_clause_edges": [
+        {
+          "a_id": "BAD-C1",
+          "b_id": "BAD-C2"
+        },
+        {
+          "a_id": "BAD-C2",
+          "b_id": "BAD-C1"
+        }
+      ],
+      "adr001_boundary_leaks": [
+        "所有基层医疗卫生机构均应配备上臂式医用电子血压计"
+      ],
+      "high_impact_provenance_ratio": 0.0,
+      "high_impact_total": 1,
+      "high_impact_grounded": 0
+    }
+  }
+}

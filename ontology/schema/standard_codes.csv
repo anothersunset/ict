@@ -1,0 +1,12 @@
+canonical_id,canonical_zh,class,code_system,std_code,std_display
+CC-HTN,高血压,ChronicCondition,ICD-10,I10,Essential (primary) hypertension
+IND-SBP,收缩压,HealthIndicator,LOINC,8480-6,Systolic blood pressure
+IND-DBP,舒张压,HealthIndicator,LOINC,8462-4,Diastolic blood pressure
+IND-HR,心率,HealthIndicator,LOINC,8867-4,Heart rate
+IND-WT,体重,HealthIndicator,LOINC,29463-7,Body weight
+IND-BMI,体质指数,HealthIndicator,LOINC,39156-5,Body mass index (BMI)
+IND-WC,腰围,HealthIndicator,LOINC,56115-9,Waist circumference
+IND-K,血钾,HealthIndicator,LOINC,2823-3,Potassium [Moles/volume] in Serum or Plasma
+MA-HBPM,家庭血压监测,ManagementAction,SNOMED-CT,413606001,Home blood pressure monitoring
+MA-BP-MEAS,血压测量,ManagementAction,SNOMED-CT,46973005,Blood pressure taking
+MA-ABPM,动态血压监测,ManagementAction,SNOMED-CT,252076005,Ambulatory blood pressure monitoring

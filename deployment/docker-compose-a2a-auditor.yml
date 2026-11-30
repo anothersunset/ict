@@ -1,24 +1,32 @@
 # 独立异构 A2A 1.0 循证双签质控服务（方案 B）
-# 零重框架依赖、复用本机已有 python:3.11-slim 镜像，直连 nexent_network，零改动 Nexent 原有 compose！
-# 启动：docker compose -f deployment/docker-compose-a2a-auditor.yml up -d
+# 启动：docker compose --env-file deployment/.env -f deployment/docker-compose-a2a-auditor.yml up -d --build
 # Nexent 平台外部 A2A URL 发现地址：http://htn-a2a-auditor:8350/.well-known/agent-card.json
-name: htn-a2a-auditor
+name: deployment
 services:
   a2a-auditor:
-    image: python:3.11-slim
+    image: ${HTN_RUNTIME_IMAGE:-htn-agent-runtime:latest}
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.mcp
     container_name: htn-a2a-auditor
     restart: unless-stopped
-    working_dir: /app
-    command: ["python3", "-u", "-m", "a2a_auditor.server"]
+    working_dir: /workspace
+    command: ["python", "-u", "-m", "a2a_auditor.server"]
     environment:
-      - HTN_AGENT_ROOT=/app
+      - HTN_AGENT_ROOT=/workspace
+      - PYTHONPATH=/workspace
       - A2A_AUDITOR_HOST=0.0.0.0
       - A2A_AUDITOR_PORT=8350
       - A2A_PUBLIC_URL=http://htn-a2a-auditor:8350
     volumes:
-      - ..:/app
+      - ${HTN_HOST_MOUNT:-..}:/workspace
     ports:
-      - "8350:8350"
+      - "${HTN_BIND_IP:-127.0.0.1}:8350:8350"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8350/health', timeout=5); assert r.status==200"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     networks:
       - nexent_network
 

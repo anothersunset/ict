@@ -1,0 +1,58 @@
+workflow: permit_guide_draft
+display: 政务居住证办事准备清单编排链
+version: 1.0.0
+domain_profile: gov_affairs
+max_retry_rounds: 2
+
+steps:
+  - id: g1_applicant_review
+    skill: applicant_info_review
+    mode: sequential
+    type: llm_structured
+    desc: 整理申请人已有材料与居住登记时长
+
+  - id: g2_dual_retrieval
+    mode: parallel_group
+    branches:
+      - id: g2a_graph
+        skill: gov_graph_retrieval
+        type: mcp_search
+        params:
+          topic: "居住证办理 租赁合同"
+          query_template_id: T1_search_by_topic
+          limit: 10
+      - id: g2b_kb
+        skill: gov_policy_search
+        type: local_rag
+        params:
+          keywords: ["居住证", "租赁合同", "15日", "免收证件工本费"]
+
+  - id: g3_policy_check
+    skill: policy_consistency_check
+    mode: sequential
+    type: llm_cross_check
+    depends: [g2_dual_retrieval]
+    desc: 国家条例与市级便民指南交叉核验
+
+  - id: g4_evidence_gate
+    mode: conditional
+    condition: evidence_insufficient
+    on_true: g2_dual_retrieval
+    on_false: g5_guide_draft
+
+  - id: g5_guide_draft
+    skill: permit_guide_generate
+    mode: sequential
+    type: llm_generate
+    depends: [g1_applicant_review, g3_policy_check]
+    desc: 生成材料准备清单与办理步骤
+
+  - id: g6_a2a_audit
+    skill: gov_compliance_audit
+    mode: sequential
+    type: a2a_audit
+    desc: 政务独立 A2A 合规双签（拦截法律意见越界、核验15日时限、脱敏PII）
+
+  - id: g7_human_gate
+    mode: human_confirm
+    desc: 办事清单需经窗口工作人员复核后生效

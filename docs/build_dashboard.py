@@ -3,12 +3,13 @@
 本体半自动化构建管控台（单文件 HTML 仪表盘）
 运行： python build_dashboard.py   （读取工程最新产物，生成 docs/构建管控台.html）
 """
+import os
 import csv
 import json
 from collections import Counter
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 OUT = PROJECT_ROOT / 'docs/构建管控台.html'
 
 def load_json(rel, default=None):

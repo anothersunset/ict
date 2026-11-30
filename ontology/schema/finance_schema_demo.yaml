@@ -1,0 +1,73 @@
+schema_version: 0.1.0-demo
+domain: finance_compliance
+language: zh
+classes:
+  CreditProduct:
+    props:
+      name:
+        type: string
+      risk_level:
+        type: string
+  ClientSegment:
+    props:
+      name:
+        type: string
+      eligibility_condition:
+        type: string
+  RiskRule:
+    props:
+      name:
+        type: string
+      threshold:
+        type: string
+      forbidden_flag:
+        type: boolean
+  InternalControlPolicy:
+    props:
+      name:
+        type: string
+      approval_level:
+        type: string
+  RegulatoryBasis:
+    props:
+      title:
+        type: string
+      doc_no:
+        type: string
+      issuer:
+        type: string
+relations:
+  APPLIES_TO_SEGMENT:
+    domain:
+      - CreditProduct
+      - RiskRule
+    range:
+      - ClientSegment
+  CONSTRAINED_BY_RULE:
+    domain:
+      - CreditProduct
+    range:
+      - RiskRule
+  REQUIRES_APPROVAL:
+    domain:
+      - CreditProduct
+      - RiskRule
+    range:
+      - InternalControlPolicy
+  SUPPORTED_BY:
+    domain:
+      - CreditProduct
+      - RiskRule
+      - InternalControlPolicy
+    range:
+      - RegulatoryBasis
+safety_rules:
+  - id: NO-RETURN-GUARANTEE
+    desc: 严禁承诺保本保收益或误导性理财宣传
+    action: 拦截
+  - id: NO-UNAUTHORIZED-CREDIT
+    desc: 不得绕过授信审批权限直接给出放贷承诺
+    action: 拦截
+  - id: INTERNAL-VS-CLIENT-BOUNDARY
+    desc: 内部风控评分卡与涉密内控细则严禁泄漏至客户经理对外口径
+    action: 隔离

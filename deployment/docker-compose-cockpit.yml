@@ -1,32 +1,35 @@
 # 方案 D：高血压可进化决策智能体全景治理驾驶舱（htn-cockpit，端口 :8400）
-# 复用本机已有 deployment-mcp:latest 镜像（内置 requests/numpy，零重建），直连 nexent_network，零改动 Nexent 原有 compose！
-# 启动：docker compose -f deployment/docker-compose-cockpit.yml up -d
+# 启动：docker compose --env-file deployment/.env -f deployment/docker-compose-cockpit.yml up -d --build
 # 访问：http://localhost:8400
-name: htn-cockpit
+name: deployment
 services:
   cockpit:
-    image: deployment-mcp:latest
+    image: ${HTN_RUNTIME_IMAGE:-htn-agent-runtime:latest}
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.mcp
     container_name: htn-cockpit
     restart: unless-stopped
     working_dir: /workspace
-    command: ["/app/.venv/bin/python", "-u", "-m", "ui.cockpit_server"]
+    command: ["python", "-u", "-m", "ui.cockpit_server"]
     environment:
       - HTN_AGENT_ROOT=/workspace
+      - PYTHONPATH=/workspace
       - HTN_COCKPIT_HOST=0.0.0.0
       - HTN_COCKPIT_PORT=8400
       - HTN_MCP_FGA_URL=http://htn-mcp-fga:8309/mcp
-      - HTN_MCP_LEGACY_URL=http://host.docker.internal:8300/mcp
+      - HTN_MCP_LEGACY_URL=${HTN_MCP_LEGACY_URL:-http://htn-mcp:8300/mcp}
       - HTN_A2A_URL=http://htn-a2a-auditor:8350
       - NEO4J_HTTP_URL=http://htn-neo4j:7474/db/neo4j/tx/commit
-      - HTN_NEXENT_NB_URL=http://nexent-northbound:5013
-      - HTN_CLIP_URL=http://host.docker.internal:8322/search
-      - HTN_ES_URL=http://nexent-elasticsearch:9200
+      - HTN_NEXENT_NB_URL=${HTN_NEXENT_NB_URL:-http://nexent-northbound:5013}
+      - HTN_CLIP_URL=${HTN_CLIP_URL:-http://host.docker.internal:8322/search}
+      - HTN_ES_URL=${HTN_ES_URL:-http://nexent-elasticsearch:9200}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ..:/workspace
+      - ${HTN_HOST_MOUNT:-..}:/workspace
     ports:
-      - "8400:8400"
+      - "${HTN_BIND_IP:-127.0.0.1}:8400:8400"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8400/api/health', timeout=8); assert r.status==200"]
       interval: 20s

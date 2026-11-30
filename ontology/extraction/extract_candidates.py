@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 import requests
 import yaml
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT') or Path(__file__).resolve().parents[2])
 PATHS = {
     'chunks': PROJECT_ROOT / 'assets/parsed/chunks.jsonl',
     'schema': PROJECT_ROOT / 'ontology/schema/ontology_schema.yaml',
@@ -126,7 +126,7 @@ _RETRY_MODE = False
 def _get_ds_key():
     key = os.environ.get('DEEPSEEK_API_KEY')
     if not key:
-        env_file = Path('D:/htn-agent/deployment/.env')
+        env_file = PROJECT_ROOT / 'deployment/.env'
         if env_file.exists():
             for line in env_file.read_text(encoding='utf-8').splitlines():
                 if line.startswith('DEEPSEEK_API_KEY='):

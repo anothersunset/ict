@@ -41,3 +41,22 @@ _tmp_*
 Thumbs.db
 desktop.ini
 ~$*
+*:WPSSyncID*
+
+# === 运行态可变日志与状态文件（避免多人协作合并冲突） ===
+mcp_server/audit_log.jsonl
+mcp_server/fga_audit_log.jsonl
+a2a_auditor/a2a_audit_log.jsonl
+a2a_auditor/tasks_state.json
+adaptive_scheduler/state/routing_feedback_log.jsonl
+workflows/feedback_queue.jsonl
+workflows/checkpoints/
+ontology/runs/
+deployment/keepalive.log
+
+# === 备份、调试库快照与离线打包产物 ===
+docs/figures_v20_backup/
+docs/.svg_fontconfig/
+docs/evidence/debug_logs/
+docs/慢性病健康管理可进化决策智能体_开发设计文档_V2.0.docx
+dist_bundles/

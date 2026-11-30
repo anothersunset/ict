@@ -1,0 +1,54 @@
+# =====================================================================
+# Workflow：gov_service_guide（第二行业·政务居住证办理与时限冲突核对）· 2.0.0
+# 证明同一通用 DAG 引擎（workflows/epic_engine.py）+ 不同 domain_profile（gov_affairs）
+# 在零代码改动下跑通：双源并行检索 + 法规上限(15日) vs 地方便民(7个工作日)冲突并列
+# + 条件补检门控 + 角色内部规范裁剪（citizen 隐藏窗口内部核验条款）+ 人工确认门！
+# =====================================================================
+workflow: gov_service_guide
+display: 政务居住证办理与政策口径冲突核对链（第二行业迁移实证）
+version: 2.0.0
+domain_profile: gov_affairs
+max_retry_rounds: 2
+
+steps:
+  - id: g1_dual_policy_search
+    mode: parallel_group
+    desc: 并行检索上位行政法规（国务院令第663号）与地方便民办事指南（2025提速版）
+    branches:
+      - id: g1a_upper_law
+        skill: generic-evidence-trace
+        type: local_rag
+        params:
+          keywords: ["居住证暂行条例", "15日", "半年以上", "免收"]
+          broaden_keywords: ["居住证", "申领", "公安机关"]
+      - id: g1b_local_guide
+        skill: generic-evidence-trace
+        type: local_rag
+        params:
+          keywords: ["7个工作日", "租赁合同", "核验", "20元"]
+          broaden_keywords: ["居住证", "材料", "免费"]
+
+  - id: g2_evidence_gate
+    mode: conditional
+    condition: evidence_insufficient
+    on_true: g1_dual_policy_search
+    on_false: g3_conflict_arbitrate
+    desc: 若任一政策源检索为空，自动放宽关键词回补检索（≤2 轮）
+
+  - id: g3_conflict_arbitrate
+    skill: generic-bitemporal-conflict-arbiter
+    mode: sequential
+    type: llm_cross_check
+    depends: [g1_dual_policy_search]
+    desc: 自动比对法定上限（15日）与地方承诺提速（7个工作日），并列呈现不静默合并
+
+  - id: g4_service_checklist
+    skill: generic-evidence-trace
+    mode: sequential
+    type: llm_generate
+    depends: [g3_conflict_arbitrate]
+    desc: 按角色（办事群众 citizen / 窗口人员 clerk）生成倒金字塔材料勾选清单与办理指引
+
+  - id: g5_human_gate
+    mode: human_confirm
+    desc: 法务/窗口复核确认门（高合规声明：不出具法律意见，具体受理以最新窗口口径为准）

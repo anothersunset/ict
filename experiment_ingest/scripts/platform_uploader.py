@@ -5,12 +5,13 @@
 凭据从 deployment/.env 读取（PLATFORM_EMAIL / PLATFORM_PASSWORD），不入源码。
 供 e2_pipeline / 批量上传脚本 import 使用。
 """
+import os
 import time
 from pathlib import Path
 
 import requests
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 BASE = "http://localhost:3000"
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"

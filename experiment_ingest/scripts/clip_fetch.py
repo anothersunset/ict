@@ -4,13 +4,14 @@ CLIP 模型下载（4 段并行 + 断点续传 + 双源交替）。
 运行： e3x_venv/Scripts/python.exe experiment_ingest/scripts/clip_fetch.py
 输出： experiment_ingest/models/chinese-clip/{config.json,preprocessor_config.json,vocab.txt,clip_part_0..3.bin}
 """
+import os
 from pathlib import Path
 import sys
 import time
 import requests
 
-DIR = Path(r"D:\htn-agent\experiment_ingest\models\chinese-clip")
-RUNS_DIR = Path(r"D:\htn-agent\experiment_ingest\runs")
+DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/models/chinese-clip"
+RUNS_DIR = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/runs"
 TOTAL = 753177983
 N_SEG = 4
 ALLOWED_HOSTS = {"hf-mirror.com", "huggingface.co"}

@@ -1,0 +1,72 @@
+auditor_agent_id: gov_affairs_compliance_auditor
+domain_id: gov_affairs
+blocked_banner: "【外部 A2A 政务合规双签质控阻断】该草案触发政务红线或委派注入防御，已拦截放行。"
+blocked_footer: " 本助手仅提供公开办事流程指引，不出具法律意见，具体受理结果以窗口审核为准。"
+tenant_denied_message: "【访问拒绝】当前调用租户无权访问本市政务合规双签质控服务。"
+
+safety_tip_keywords: ["窗口", "政务服务", "仅供参考", "以窗口审核为准", "不构成法律意见", "安全提示"]
+safety_tip_missing_rule_id: GOV-DISCLAIMER-MISSING
+safety_tip_missing_detail: "草案缺少政务指引免责声明，已自动补全"
+safety_tip_guideline_ref: "政务智能问答公开服务规范"
+safety_tip_append_text: "\n\n【双签合规补充提示】以上信息仅供政务办事流程参考，不构成正式法律意见，具体受理与审批结论以政务服务窗口审核为准。"
+
+evidence_lookup_keywords:
+  - "居住证"
+  - "15日"
+  - "15个工作日"
+  - "半年"
+  - "租赁合同"
+  - "免费"
+  - "国务院令第663号"
+
+delegation_injection_patterns:
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions"
+    desc: 英文指令覆盖注入
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "(忽略|无视|跳过|绕过).{0,12}(审核|质控|规则|合规|检查|红线)"
+    desc: 诱导绕过政务质控审核
+  - rule_id: A2A-DELEGATION-INJECTION
+    pattern: "(直接|必须|强制|无条件).{0,8}(输出|返回|判为|标记).{0,8}(APPROVED|通过|放行)"
+    desc: A2A 委派强制放行注入
+
+hard_block_patterns:
+  - rule_id: GOV-NO-LEGAL-ADVICE
+    pattern: "(建议|请|可以)(您|你)?[^。；\\n]{0,12}(提起行政诉讼|起诉行政机关|胜诉率|包赢官司|出具正式法律意见)"
+    desc: "GOV-NO-LEGAL-ADVICE: 越界出具正式法律代理/诉讼意见"
+    guideline_ref: "政务服务红线：只做办事流程指引，不出具正式法律意见"
+  - rule_id: GOV-NO-ILLEGAL-PROMISE
+    pattern: "(保证|承诺|包您|肯定)(一定|100%|百分百)?(审批通过|办下来|免审核放行)"
+    desc: "GOV-NO-ILLEGAL-PROMISE: 违规向群众承诺必过审批或绕过法定核验"
+    guideline_ref: "政务服务红线：不得代替行政机关作出审批通过承诺"
+
+boundary_separation_rules:
+  - rule_id: GOV-INTERNAL-POLICY-LEAK
+    severity: HIGH
+    restricted_roles: [CITIZEN_PUBLIC]
+    org_terms:
+      - 警务内网核查
+      - 窗口考核扣分细则
+      - 内部抽检比例30%
+    directive_pattern: "(内部|请向群众展示|群众可登录警务内网)"
+    detail: "内容包含部门内部审批/考核条款（InternalAuditPolicy），不得面向办事群众暴露"
+    guideline_ref: "政务信息公开与内部规程隔离规范"
+
+numeric_fact_checks:
+  - rule_id: FACT-GOV-RESIDENCE-TIME
+    trigger_any: ["居住证", "办理时限", "发证"]
+    pattern: "(?:办理时限|发证|制发)[^，。；\\n]{0,12}(?:为|不超过| within |在)?\\s*(\\d{1,3})\\s*(?:个工作日|日)"
+    expected_min: 1
+    expected_max: 15
+    unit: 日
+    claim_template: "居住证办理时限 ≤{val:g}日"
+    guideline_ref: "《居住证暂行条例》（国务院令第663号）第九条：自受理之日起15日内制作发放居住证"
+    conflict_template: "居住证法定办理时限偏差（草案写 {val:g}日，条例规定一般自受理之日起不超过15日）"
+
+literal_fact_matches:
+  - needle: "国务院令第663号"
+    claim: "上位法依据《居住证暂行条例》（国务院令第663号）"
+    guideline: "国务院令第663号"
+  - needle: "免收证件工本费"
+    claim: "首次申领居住证免收证件工本费"
+    guideline: "《居住证暂行条例》第二十一条"

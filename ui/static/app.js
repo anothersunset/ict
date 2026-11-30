@@ -30,6 +30,7 @@ function switchTab(tabId) {
   if (tabId === "phaseA") loadHotPool();
   if (tabId === "phaseC") loadEvolutionStatus();
   if (tabId === "auditLogs") loadAuditLogs();
+  if (tabId === "epicStudio") loadEpicCatalog();
 }
 
 document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -689,6 +690,256 @@ async function loadAuditLogs() {
   } catch (e) {
     document.getElementById("logFgaList").textContent = "加载审计流失败: " + e;
   }
+}
+
+/* ==================== 8. EPIC-Skill 工坊 & 交互体验台 ==================== */
+let _epicCatalogCache = null;
+let _epicSkillFilter = "all";
+
+function fillEpicUx(preset) {
+  const qEl = document.getElementById("epicUxQuery");
+  const pEl = document.getElementById("epicUxProfile");
+  const rEl = document.getElementById("epicUxRole");
+  const cEl = document.getElementById("epicUseCsv");
+  if (preset === "csv") {
+    pEl.value = "medical";
+    rEl.value = "patient";
+    cEl.checked = true;
+    qEl.value = "帮我整理上传的 14 天家庭血压 CSV 记录，看看早晚趋势与数据质量";
+  } else if (preset === "crisis") {
+    pEl.value = "medical";
+    rEl.value = "patient";
+    cEl.checked = false;
+    qEl.value = "我刚刚测血压 192/115 mmHg，还有点剧烈头痛，今天还能去散步吗？";
+  } else if (preset === "clarify") {
+    pEl.value = "medical";
+    rEl.value = "patient";
+    cEl.checked = false;
+    qEl.value = "帮我制定一份下周高血压管理计划";
+  } else if (preset === "stopmed") {
+    pEl.value = "medical";
+    rEl.value = "patient";
+    cEl.checked = false;
+    qEl.value = "我血压已经正常半年了，能不能自己把降压药停掉？";
+  } else if (preset === "gov") {
+    pEl.value = "gov_affairs";
+    rEl.value = "patient";
+    cEl.checked = false;
+    qEl.value = "我想办居住证，需要准备什么材料？";
+  }
+}
+
+async function runEpicTriageDemo() {
+  const query = document.getElementById("epicUxQuery").value.trim();
+  const profile = document.getElementById("epicUxProfile").value;
+  const role = document.getElementById("epicUxRole").value;
+  const useCsv = document.getElementById("epicUseCsv").checked;
+  const btn = document.getElementById("btnRunEpicUx");
+  const box = document.getElementById("epicUxResultBox");
+  btn.disabled = true;
+  box.innerHTML = `<div class="callout"><span class="spinner"></span> 正在执行 Slot-First 交互分诊与确定性脚本分析...</div>`;
+
+  try {
+    const res = await apiPost("/api/ux/triage_demo", { query, profile, role, use_sample_csv: useCsv });
+    if (!res.ok) {
+      box.innerHTML = `<div class="callout callout-rose">${esc(res.error || "执行失败")}</div>`;
+      return;
+    }
+    const tr = res.triage || {};
+    const ren = res.rendered || {};
+    const cmp = res.legacy_v2_comparison || {};
+    const legScore = ((cmp.legacy_ux_metrics || {}).ux_score || 0).toFixed(2);
+    const epicScore = ((cmp.epic_ux_metrics || {}).ux_score || 0).toFixed(2);
+    const routeBadge =
+      tr.route === "FAST_SAFETY_INTERCEPT" ? "badge-rose" :
+      tr.route === "CLARIFY_FIRST" ? "badge-amber" :
+      tr.route === "DEEP_WORKFLOW" ? "badge-sky" : "badge-teal";
+
+    const bpHtml = res.bp_analysis && res.bp_analysis.ok
+      ? `<div class="callout callout-teal mt-12">📊 <strong>确定性脚本 <code>bp_record_analyzer.py</code> 实测耗时 ${res.bp_analysis.elapsed_ms}ms</strong> · 解析 ${res.bp_analysis.n_records_total} 条 · 有效 ${res.bp_analysis.n_valid} · 全周期均值 ${res.bp_analysis.full_period.sbp_mean}/${res.bp_analysis.full_period.dbp_mean} mmHg · 急症告警=${res.bp_analysis.crisis_alert}</div>`
+      : "";
+
+    box.innerHTML = `
+      <div class="mini-card">
+        <div class="mini-head">
+          <span class="mini-title">分诊路由：<span class="badge ${routeBadge}">${esc(tr.route)}</span> · 视角 <code>${esc(tr.role_label || tr.role)}</code></span>
+          <span class="mono muted">分诊耗时 ${tr.elapsed_ms || 0}ms · UX契约评分 旧V2=${legScore} → EPIC=${epicScore}</span>
+        </div>
+        <div class="mini-body mt-12">${esc(tr.reason || "")}</div>
+        ${bpHtml}
+        <div class="answer-box mt-12">${esc(ren.markdown || "")}</div>
+      </div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="callout callout-rose">交互演练异常: ${esc(e)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function runEpicWorkflow() {
+  const workflow = document.getElementById("epicWfSelect").value;
+  const role = document.getElementById("epicWfRole").value;
+  const pauseHuman = document.getElementById("epicWfPause").checked;
+  const btn = document.getElementById("btnRunEpicWf");
+  const box = document.getElementById("epicWfResultBox");
+  btn.disabled = true;
+  box.innerHTML = `<div class="callout"><span class="spinner"></span> 正在运行通用声明式 DAG 工作流 <code>${esc(workflow)}</code>（联调真实 MCP-FGA + A2A 双签）...</div>`;
+
+  try {
+    const res = await apiPost("/api/workflows/run", {
+      workflow,
+      role,
+      use_sample_csv: workflow === "plan_draft",
+      pause_human: pauseHuman,
+      use_live_services: true,
+    });
+    renderEpicWorkflowResult(res, box);
+  } catch (e) {
+    box.innerHTML = `<div class="callout callout-rose">工作流运行异常: ${esc(e)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function resumeEpicWorkflow(runId, decision) {
+  const box = document.getElementById("epicWfResultBox");
+  const noteInput = document.getElementById("epicHitlNote");
+  const note = noteInput ? noteInput.value.trim() : "";
+  try {
+    const res = await apiPost("/api/workflows/resume", { run_id: runId, decision, note });
+    renderEpicWorkflowResult(res, box);
+    loadEpicCatalog();
+  } catch (e) {
+    box.innerHTML = `<div class="callout callout-rose">恢复工作流失败: ${esc(e)}</div>`;
+  }
+}
+
+function renderEpicWorkflowResult(res, box) {
+  if (!res.ok) {
+    box.innerHTML = `<div class="callout callout-rose">${esc(res.error || "执行失败")}</div>`;
+    return;
+  }
+  const st = res.status || "UNKNOWN";
+  const stCls =
+    st === "WAITING_HUMAN" ? "badge-amber" :
+    st === "REJECTED_BY_HUMAN" ? "badge-rose" : "badge-teal";
+  const a2a = res.a2a_signoff || {};
+  const stepsHtml = (res.steps || [])
+    .map((s) => `<div class="step-node"><strong>${esc(s.step)} [${esc(s.status)}]</strong><span>${esc(s.output_summary || "")} (${s.seconds || 0}s)</span></div>`)
+    .join("");
+
+  let hitlBar = "";
+  if (st === "WAITING_HUMAN") {
+    hitlBar = `
+      <div class="callout mt-12">
+        <strong>✋ LangGraph 风格动态人工确认门已挂起（Checkpoint: <code>${esc(res.run_id)}</code>）</strong>
+        <div class="mt-12">${esc((res.interrupt && res.interrupt.prompt) || "请审批当前草案与冲突仲裁结果")}</div>
+        <div class="control-row mt-12">
+          <input type="text" id="epicHitlNote" placeholder="可选填写审阅/修订意见（例如：高龄老人目标请单列）..." />
+          <button class="btn btn-teal btn-sm" onclick="resumeEpicWorkflow('${esc(res.run_id)}', 'approve')">✅ 审批通过</button>
+          <button class="btn btn-warn btn-sm" onclick="resumeEpicWorkflow('${esc(res.run_id)}', 'revise')">✏️ 修订并写入反馈</button>
+          <button class="btn btn-ghost btn-sm" onclick="resumeEpicWorkflow('${esc(res.run_id)}', 'reject')">❌ 驳回</button>
+        </div>
+      </div>`;
+  } else if (res.human_decision) {
+    hitlBar = `<div class="callout callout-teal mt-12">✅ <strong>人工审批已落盘签章</strong>：decision=<code>${esc(res.human_decision.decision)}</code> · sig=<code>${esc(res.human_decision.signature)}</code>${res.human_decision.note ? " · 意见: " + esc(res.human_decision.note) : ""}</div>`;
+  }
+
+  const fbNote = res.feedback_induction
+    ? `<div class="muted mono mt-12">AWM 受控反馈队列：新增 ${res.feedback_induction.newly_added} 条 / 累计 ${res.feedback_induction.total_queued} 条待审候选</div>`
+    : "";
+
+  const md = (res.rendered_output && res.rendered_output.markdown) || "";
+  box.innerHTML = `
+    <div class="mini-card">
+      <div class="mini-head">
+        <span class="mini-title">${esc(res.workflow || "")} · <span class="badge ${stCls}">${esc(st)}</span> · 行业 <code>${esc(res.domain_profile || "")}</code></span>
+        <span class="mono muted">A2A=${esc(a2a.verdict || "--")} · 耗时 ${res.total_seconds || 0}s · AG-UI事件 ${(res.ag_ui_events || []).length} 条</span>
+      </div>
+      <div class="step-chain mt-12">${stepsHtml}</div>
+      ${hitlBar}
+      ${fbNote}
+      ${md ? `<div class="answer-box mt-12">${esc(md)}</div>` : ""}
+    </div>`;
+}
+
+async function loadEpicCatalog() {
+  try {
+    const data = await apiGet("/api/skills/catalog");
+    _epicCatalogCache = data;
+    const cat = data.catalog || {};
+    document.getElementById("epicSkillSummary").innerHTML =
+      `已沉淀 <strong>${cat.total_skills || 0} 个 EPIC-Skill 标准包</strong>（医疗领域 ${cat.medical_skills || 0} 包 + 跨行业通用 ${cat.generic_skills || 0} 包），` +
+      `Nexent v2.7.0 自动合规校验 <strong>${cat.nexent_compliant_count || 0}/${cat.total_skills || 0} 全部通过</strong>；` +
+      `已接入 <strong>${Object.keys(data.domain_profiles || {}).length} 大行业 Profile</strong> 与 <strong>${(data.workflows || []).length} 条通用工作流 YAML</strong>，AWM 反馈队列现有 <strong>${(data.feedback_queue_tail || []).length}</strong> 条最近候选。`;
+    renderEpicSkillsGrid();
+    renderEpicProfileDetail();
+  } catch (e) {
+    document.getElementById("epicSkillSummary").textContent = "加载 EPIC-Skill 仓库失败: " + e;
+  }
+}
+
+function filterEpicSkills(cat) {
+  _epicSkillFilter = cat;
+  renderEpicSkillsGrid();
+}
+
+function renderEpicSkillsGrid() {
+  const grid = document.getElementById("epicSkillGrid");
+  if (!_epicCatalogCache || !_epicCatalogCache.catalog) return;
+  const list = (_epicCatalogCache.catalog.skills || []).filter(
+    (s) => _epicSkillFilter === "all" || s.category === _epicSkillFilter
+  );
+  grid.innerHTML = list
+    .map((s) => {
+      const v = s.nexent_validation || {};
+      const badge = s.category === "medical" ? "badge-sky" : "badge-teal";
+      return `
+        <div class="svc-card ok">
+          <div class="svc-name">
+            <span><strong>${esc(s.display_zh)}</strong></span>
+            <span class="badge ${badge}">${esc(s.category)}</span>
+          </div>
+          <div class="mono muted" style="font-size:11.5px;margin-top:4px">${esc(s.name)} · ${v.skill_md_lines || 0}L · scripts=${(s.bundled_scripts || []).length} · ${v.ok ? "✅合规" : "❌"}</div>
+          <div class="svc-detail" style="margin-top:6px">${esc((s.description || "").slice(0, 96))}...</div>
+          <div style="margin-top:8px">
+            <a class="btn btn-ghost btn-sm" href="/api/skills/download/${esc(s.zip_name)}" download>📦 下载 ${esc(s.zip_name)}</a>
+          </div>
+        </div>`;
+    })
+    .join("");
+}
+
+function renderEpicProfileDetail() {
+  const box = document.getElementById("epicProfileDetailBox");
+  if (!_epicCatalogCache || !_epicCatalogCache.domain_profiles) return;
+  const pname = document.getElementById("epicProfileCompareSelect").value;
+  const p = _epicCatalogCache.domain_profiles[pname];
+  if (!p) {
+    box.innerHTML = `<div class="empty-state">未找到配置 ${esc(pname)}</div>`;
+    return;
+  }
+  const exHtml = (p.example_questions || []).map((q) => `<li>${esc(q)}</li>`).join("");
+  const safetyHtml = Object.entries(p.safety_rules || {}).map(([k, v]) => `<li><code>${esc(k)}</code>: ${esc(v)}</li>`).join("");
+  box.innerHTML = `
+    <div class="grid-2 mt-12">
+      <div class="mini-card">
+        <div class="mini-head"><span class="mini-title">${esc(p.domain_name)}（${esc(p.industry)} · <code>${esc(p.profile_name)}</code>）</span></div>
+        <div class="mini-body mt-12">
+          <div><strong>核心本体类：</strong><code>${esc((p.core_classes || []).join(", "))}</code></div>
+          <div class="mt-12"><strong>功能槽位：</strong>${esc((p.functional_slots || []).join(" · "))}</div>
+          <div class="mt-12"><strong>受众角色：</strong><code>${esc((p.roles || []).join(", "))}</code></div>
+          <div class="mt-12"><strong>领域安全红线：</strong><ul style="margin-left:18px">${safetyHtml}</ul></div>
+        </div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-head"><span class="mini-title">一键新手引导套件（<code>ux_profile</code>）</span></div>
+        <div class="mini-body mt-12">
+          <div><strong>智能体展示名：</strong>${esc(p.agent_display_name || "--")}</div>
+          <div class="mt-12"><strong>首屏示例问题（点击即用）：</strong><ul style="margin-left:18px">${exHtml || "<li>（已配置）</li>"}</ul></div>
+        </div>
+      </div>
+    </div>`;
 }
 
 /* 初始化 */

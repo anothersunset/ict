@@ -8,13 +8,14 @@ P0-1 评测 runner：图谱查询集 / RAG 证据集 / MCP 成功率 三项工�
   - RAG 召回：本地 chunk 检索模拟平台 RAG 召回层（下界口径）
   - MCP 成功率：50 次混合调用（合法/边界/非法参数）
 """
+import os
 import json
 import sys
 import time
 import datetime
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(PROJECT_ROOT / 'mcp_server'))
 import server  # noqa: E402
 

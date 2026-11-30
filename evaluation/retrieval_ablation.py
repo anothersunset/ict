@@ -8,12 +8,13 @@ B3 融合（双通道并行+按来源对齐）
 口径声明：B1 用本地检索模拟平台 RAG 的召回层（未含平台重排），低于平台真实效果；
          结论以"通道互补性"为主，不作为平台绝对性能。
 """
+import os
 import json
 import re
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(PROJECT_ROOT / 'mcp_server'))
 
 QUESTIONS = [

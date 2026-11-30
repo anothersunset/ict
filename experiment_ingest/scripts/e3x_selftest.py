@@ -3,6 +3,7 @@
 E3-X 自测（进程内版）：4 个试点 query 验证跨模态召回，逻辑与检索服务一致。
 运行： e3x_venv/Scripts/python.exe experiment_ingest/scripts/e3x_selftest.py
 """
+import os
 from pathlib import Path
 import json
 import sys
@@ -11,7 +12,7 @@ import numpy as np
 import torch
 from transformers import CLIPModel, CLIPProcessor
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 INDEX = ROOT / "experiment_ingest" / "e3x_index"
 
 CASES = [

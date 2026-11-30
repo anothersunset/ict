@@ -3,6 +3,7 @@
 完全串行评估队列：等当前 r2(id23) 完成 → 依次 重建r1(set5) → r3(set7) → r4(set8)，一次只跑一个。
 运行： python eval_serial.py   （超时 150 分钟）
 """
+import os
 import json
 import sys
 import time
@@ -13,7 +14,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from platform_uploader import login, BASE
 
-LOG = Path(r"D:\htn-agent\experiment_ingest\runs\eval_serial.log")
+LOG = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2]) / "experiment_ingest/runs/eval_serial.log"
 FIELD_MAPPINGS = {
     '1': {'query': 'case.inputs.query', 'actual': 'agent_output', 'expected': 'case.label.answer'},
     '2': {'query': 'case.inputs.query', 'actual': 'agent_output', 'expected': 'case.label.answer'},

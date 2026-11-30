@@ -9,6 +9,7 @@ htn-parse MCP 服务：多模态文档解析（扫描页 VLM 转写 + 表格结�
   - get_parse_status:   查询解析任务状态
 安全：输入路径限定工程根内（防任意文件读取）；VLM 外呼走既有白名单方法。
 """
+import os
 import json
 import threading
 import datetime
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from fastmcp import FastMCP
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 if str(PROJECT_ROOT) not in __import__('sys').path:
     __import__('sys').path.insert(0, str(PROJECT_ROOT))
 
@@ -64,8 +65,8 @@ def parse_pdf_document(pdf_rel_path: str, source_id: str, asset_base: str,
                                  'section_title': f'扫描页VLM转写(P{pno})',
                                  'text': text, 'vlm_model': 'glm-4v-plus',
                                  'review_status': 'vlm_described'}
-                        with open(vpath, 'a', encoding='utf-8') as f:
-                            f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+                        existing = vpath.read_text(encoding='utf-8') if vpath.exists() else ''
+                        vpath.write_text(existing + json.dumps(entry, ensure_ascii=False) + '\n', encoding='utf-8')
                         ok += 1
                     except Exception as e:
                         fail += 1

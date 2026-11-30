@@ -1,0 +1,67 @@
+default_prototype: GENERAL_GOV_POLICY
+
+classification_rules:
+  - prototype: MATERIAL_CHECKLIST
+    any_keywords: ["材料", "证件", "原件", "复印件", "带什么", "清单", "租赁合同"]
+  - prototype: TIME_FEE_THRESHOLD
+    any_keywords: ["时限", "工作日", "多久", "几天", "收费", "费用", "工本费", "免费"]
+  - prototype: LEGAL_BASIS
+    any_keywords: ["依据", "条例", "法律", "文号", "法规", "规定"]
+  - prototype: PROCESS_BRANCH
+    any_keywords: ["流程", "步骤", "下一步", "怎么办理", "线上", "窗口"]
+
+profiles:
+  MATERIAL_CHECKLIST:
+    name_zh: 申报材料清单型
+    ontology_classes: [GovService, RequiredMaterial, Applicant]
+    required_slots:
+      - id: target_service
+        label: 目标政务事项名称
+        desc: 明确具体办事事项与适用申请人情形
+      - id: required_materials
+        label: 法定申报材料清单
+        desc: 逐项列出身份证明、居住/就业/就读证明等必需材料及原件要求
+
+  TIME_FEE_THRESHOLD:
+    name_zh: 法定时限与收费标准型
+    ontology_classes: [GovService, HandlingProcess, LegalBasis]
+    required_slots:
+      - id: statutory_time_limit
+        label: 法定/承诺办理时限
+        desc: 明确多少个工作日办结及特殊情形延长上限
+      - id: fee_standard
+        label: 收费与免征标准
+        desc: 明确首次申领是否免费、补换领收费标准及政策依据
+
+  LEGAL_BASIS:
+    name_zh: 政策法规依据型
+    ontology_classes: [GovService, LegalBasis]
+    required_slots:
+      - id: legal_title_and_docno
+        label: 法规名称与发文文号
+        desc: 给出明确上位法/条例名称、文号及对应条款
+      - id: statutory_rule
+        label: 核心法定条件
+        desc: 原文规定的核心受理条件或义务要求
+
+  PROCESS_BRANCH:
+    name_zh: 办事流程分支型
+    ontology_classes: [GovService, HandlingProcess]
+    required_slots:
+      - id: trigger_condition
+        label: 当前办事情形/前置条件
+        desc: 如居住登记是否满半年、是否线上预约等
+      - id: next_handling_step
+        label: 下一步办理环节与窗口
+        desc: 明确线下派出所/政务大厅窗口或线上办理渠道
+
+  GENERAL_GOV_POLICY:
+    name_zh: 综合政务咨询型
+    ontology_classes: [GovService, Applicant, LegalBasis]
+    required_slots:
+      - id: core_policy_fact
+        label: 核心政策规定
+        desc: 覆盖事项办理的核心政策要点
+      - id: evidence_trace
+        label: 发文依据与文号
+        desc: 标明政策文件名称与条款出处

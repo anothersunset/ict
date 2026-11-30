@@ -8,11 +8,12 @@
 运行： python experiment_ingest/scripts/build_manifest_v0.py
 输出： experiment_ingest/assets_manifest_v0.csv
 """
+import os
 from pathlib import Path
 import csv
 import sys
 
-ROOT = Path(r"D:\htn-agent")
+ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[2])
 POOL = ROOT / "experiment_ingest" / "page_pool.csv"
 OUT = ROOT / "experiment_ingest" / "assets_manifest_v0.csv"
 

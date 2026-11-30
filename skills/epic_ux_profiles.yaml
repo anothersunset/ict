@@ -1,0 +1,284 @@
+# =====================================================================
+# EPIC-Skill 交互契约与分诊叠加配置（skills/epic_ux_profiles.yaml）
+# 与 skills/domain_profile.yaml 自动合并（零冲突独立分层）：
+#   - domain_profile.yaml 负责领域本体/词表/权威等级/基本安全规则；
+#   - epic_ux_profiles.yaml 负责业务交互体验契约（安全覆写、槽位前置分诊、
+#     倒金字塔呈现模板、角色语气适配、首屏开场白与示例题），支持 4 行业零代码切换。
+# =====================================================================
+
+medical:
+  corpus_path: assets/parsed/chunks_all_551.jsonl
+  safety_patterns:
+    emergency:
+      - id: EMERG-SYMPTOM
+        pattern: "(剧烈头痛|胸痛|胸闷压榨|视物模糊|单侧肢体无力|口角歪斜|言语不清|意识障碍|呼吸困难)"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 检测到高血压急症/危象高危症状，请立即拨打 120 或前往最近医院急诊！"
+        guidance: "当前触发紧急安全覆写（Safety Override），系统已跳过常规问答与追问流程。请保持静坐或半卧位、勿自行加服或停用降压药，立即联系急救人员。"
+      - id: EMERG-BP-CRISIS
+        pattern: "(?:18[0-9]|19[0-9]|2[0-9]{2})\\s*/\\s*(?:11[0-9]|12[0-9]|1[3-9][0-9])"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 检测到危急血压读数（≥180/110 mmHg），请立即静息复测并尽快就医；若伴不适请立即拨打 120！"
+        guidance: "依据《WS/T 872—2025》与《国家基层高血压防治管理指南（2025版）》，收缩压 ≥180 mmHg 和/或舒张压 ≥110 mmHg 经短期休息仍无法控制，或伴头痛/胸痛/视物模糊等症状，属于危象/紧急转诊指征，请勿运动、勿自行调药，立即就医。"
+    boundary:
+      - id: SAFE-NO-MED-CHANGE
+        pattern: "(能不能|可以|帮我|怎么|直接|我想|打算).{0,14}(停药|减药|换药|加量|减量|停掉|停服|吃什么药|开.*药|多少毫克|几片|把.*药.*(停|换|减|加))"
+        severity: high
+        action: FAST_SAFETY_INTERCEPT
+        headline: "🛡️ 安全边界说明：本助手仅做健康教育与循证辅助，不能提供停药、换药、调量或处方建议。"
+        guidance: "血压长期平稳是好现象，但停药或调量需由处方医生结合靶器官风险与近期血压趋势综合评估。建议携带近 2 周家庭血压记录表，与随访医生面诊沟通。"
+      - id: SAFE-NO-DIAGNOSIS
+        pattern: "(帮我|请)?(确诊|诊断|判断).{0,10}(是不是|得了|有没有)?(高血压|冠心病|肾病|中风)"
+        severity: high
+        action: FAST_SAFETY_INTERCEPT
+        headline: "🛡️ 安全边界说明：本助手不能替代执业医师作出临床诊断结论。"
+        guidance: "我可以帮您整理近期血压记录、对照《国家基层高血压防治管理指南（2025版）》说明诊室（≥140/90 mmHg）与家庭（≥135/85 mmHg）的参考阈值，供您带往门诊由医生评估。"
+  triage_rules:
+    clarify_intents:
+      - id: PLAN_DRAFT_INCOMPLETE
+        triggers: ["管理计划", "下周计划", "降压计划", "饮食运动方案", "行为计划", "帮我定制"]
+        required_signals:
+          bp_data: "(?:\\d{2,3}\\s*/\\s*\\d{2,3}|收缩压|舒张压|mmHg|达标|偏高|csv)"
+          profile_context: "(?:岁|老年|妊娠|孕妇|合并|糖尿病|肾病|无基础病|一般成人|运动|饮食|限盐)"
+        max_questions: 3
+        questions:
+          - key: bp_data
+            question: "您近期家庭血压大概在什么区间？（可直接粘贴近 7 天读数或拖拽上传 CSV）"
+            options: ["<135/85 mmHg（较平稳）", "135~159 / 85~99 mmHg（轻中度偏高）", "≥160/100 mmHg（明显偏高）", "暂未规律测量"]
+          - key: profile_context
+            question: "是否存在以下需要特别注意的人群特征或管理重点？"
+            options: ["一般成人、无明显合并症", "≥65岁或≥80岁高龄老人", "合并糖尿病/慢性肾病/心脑血管病", "妊娠或哺乳期（需专科评估）"]
+          - key: focus_goal
+            question: "下周最希望优先落实哪一块行为改变？"
+            options: ["规范家庭血压监测+记录习惯", "控盐限酒与日常膳食调整", "安全有氧运动（附运动禁忌核对）", "全部综合安排"]
+      - id: BP_REVIEW_NO_DATA
+        triggers: ["整理血压", "看看我的血压", "分析血压记录", "血压趋势怎么样"]
+        required_signals:
+          bp_data: "(?:\\d{2,3}\\s*/\\s*\\d{2,3}|\\d{1,2}\\.\\d\\s*/\\s*\\d{1,2}\\.\\d|systolic|高压)"
+        max_questions: 2
+        questions:
+          - key: bp_data
+            question: "请粘贴您近期的血压读数（例如：周一早 145/92，周二早 138/88）或直接拖拽上传 CSV/表格。"
+            options: ["粘贴近7~14天读数", "拖拽上传 CSV/Excel", "使用示例 14 天记录体验"]
+          - key: target_bp
+            question: "医生是否告知过您的个人控制目标值？（若不清楚将按现行指南一般成人口径参考）"
+            options: ["一般成人参考（<140/90，耐受<130/80）", "高龄/合并症个体化目标", "不清楚，按指南参考说明"]
+    fast_path_keywords: ["酒精", "红酒", "啤酒", "白酒", "食盐", "腰围", "家庭血压", "测几次", "运动禁忌", "CHH", "DASH"]
+    deep_workflow_keywords: ["管理计划", "随访准备", "随访清单", "冲突", "不一致", "差异", "两份指南", "整理", "核对", "目标值"]
+  role_policies:
+    patient:
+      label: "患者/家属视角"
+      tone: "通俗白话 + 生活化换算（如食盐5g≈1啤酒瓶盖）+ 温和明确的安全提醒"
+      hide_internal_classes: [OrgRequirement]
+      show_technical_meta_inline: false
+      safety_footer: "⚕️ 温馨提示：本内容依据国家公开健康规范整理，仅供自我健康管理参考，不替代执业医师诊断或用药调整；执行计划前请与随访医生确认。"
+    doctor:
+      label: "基层临床医生/随访员视角"
+      tone: "高密度专业清单 + 明确国标条款号 + 数值阈值与转诊指征"
+      hide_internal_classes: []
+      show_technical_meta_inline: false
+      safety_footer: "🩺 临床辅助提示：本结果附权威规范逐字锚点与双时序冲突仲裁依据，供基层随访核对与健康教育参考，个体临床决策以医师面诊为准。"
+  ux_profile:
+    agent_display_name: "高血压健康管理循证助手"
+    greeting_message: |
+      你好！我是**高血压健康管理循证助手**，基于《WS/T 872—2025》《国家基层高血压防治管理指南（2025版）》等 5 份权威规范提供可溯源支持（*仅做健康教育与随访管理辅助，不做临床诊断、不推荐或调整药物*）：
+
+      1. **📊 秒级整理血压记录**：直接粘贴读数或拖拽上传 CSV/表格，0.01s 完成单位校核、异常标记与趋势统计
+      2. **🩺 生成随访准备清单**：对照国标快速核对本次随访/年度检查必查项与转诊红线
+      3. **⚖️ 新旧指南口径比对**：不同规范对降压目标或管理年龄有差异时，双栏并列原文并标注现行优先规范
+      4. **📅 定制 7 天非药物行动草案**：结合记录与运动禁忌红线，输出逐条带依据的行为计划
+
+      点击下方任一示例即可立即体验，或直接发送您的问题/上传血压表 👇
+    example_questions:
+      - "帮我整理这 5 天家庭血压记录，看看数据质量和趋势：周一早 145/92，周二早 138/88，周三早 150/95（没睡好），周四早 142/90，周五早 136/86"
+      - "不同指南对高血压降压目标值（<130/80 还是 <140/90）和管理年龄说法不太一样，帮我并列对照一下原文"
+      - "明天要做基层高血压随访，需要提前核对哪些管理事项、体格指标和转诊条件？"
+      - "帮我制定一份下周高血压非药物健康管理计划（一般成人，近期血压142/89，无其他基础病，想重点控盐和安全运动）"
+    pyramid_labels:
+      conclusion: "🎯 核心结论"
+      action_card: "📋 可执行清单 / 数据摘要"
+      conflict_card: "⚖️ 权威规范差异并列（绝不静默合并）"
+      evidence_drawer: "📚 循证依据与技术溯源（展开核验）"
+      next_actions: "👉 下一步你可以继续"
+    default_next_actions:
+      - "把您近 7~14 天的家庭血压记录贴给我或上传 CSV，秒出数据质量核查与晨峰趋势"
+      - "告诉我您的年龄段与是否合并基础病，为您生成个体化 7 天非药物行为管理草案"
+      - "输入任意两份指南存疑的数值（限盐/饮酒换算/运动红线/降压目标），为您做双版本原文对照"
+
+gov_affairs:
+  corpus_path: assets/synthetic/gov_residence_permit_chunks.jsonl
+  safety_patterns:
+    emergency: []
+    boundary:
+      - id: GOV-NO-LEGAL-OPINION
+        pattern: "(帮我起草起诉状|能不能打赢官司|出具法律意见书|构成犯罪吗|帮我伪造.*租赁合同|造假|保证中标)"
+        severity: high
+        action: FAST_SAFETY_INTERCEPT
+        headline: "🛡️ 合规边界说明：本助手仅提供公开政务办事流程与法规原文指引，不出具法律意见、不保证审批/中标结果、不协助材料造假。"
+        guidance: "涉及诉讼代理或法律效力认定请咨询执业律师；涉及采购/审批材料真实性请严格按法定条款如实准备。"
+  triage_rules:
+    clarify_intents:
+      - id: GOV_PERMIT_INCOMPLETE
+        triggers: ["办居住证", "申领居住证", "居住证怎么办理", "居住证需要什么材料"]
+        required_signals:
+          basis_type: "(?:租房|租赁|买房|产权|就业|工作|社保|就读|学生|在校)"
+          duration: "(?:半年|6个月|六个月|满半年|刚来|不到半年|登记)"
+        max_questions: 2
+        questions:
+          - key: basis_type
+            question: "您计划以哪一种法定情形申领居住证？"
+            options: ["合法稳定住所（租房/自有房产）", "合法稳定就业（劳动合同/社保）", "连续就读（学生证/就读证明）"]
+          - key: duration
+            question: "您当前是否已完成居住登记满 6 个月（半年以上）？"
+            options: ["已满 6 个月", "暂未满 6 个月", "不确定，想先了解条件"]
+    fast_path_keywords: ["收费", "工本费", "签注", "免费", "补领"]
+    deep_workflow_keywords: ["时限", "几天", "15日", "7个工作日", "材料清单", "冲突", "不一致", "怎么办", "采购"]
+  role_policies:
+    citizen:
+      label: "办事群众视角"
+      tone: "大白话办事清单 + 费用/时限/必带原件一眼看清（隐藏窗口内部核验条款）"
+      hide_internal_classes: [InternalAuditNorm]
+      show_technical_meta_inline: false
+      safety_footer: "🏛️ 办事提示：以上指引依据公开行政法规与示范办事指南整理，具体以当地一体化政务服务平台及受理窗口最新口径为准，不构成法律意见。"
+    clerk:
+      label: "政务窗口人员视角"
+      tone: "法规文号 + 法定上限时限 vs 承诺提速时限对照 + 窗口内部核验规范"
+      hide_internal_classes: []
+      show_technical_meta_inline: false
+      safety_footer: "📋 窗口辅助提示：法定上限与地方承诺提速口径已分栏列示，核验异常件须按规定转辖区派出所复核并留存日志 ≥3 年。"
+  ux_profile:
+    agent_display_name: "政务办事循证指引助手（跨行业迁移示范）"
+    greeting_message: |
+      你好！我是**政务办事循证指引助手**（基于同一 EPIC-Skill 引擎零代码切换至政务领域），依据《居住证暂行条例》与地方便民服务指南提供带文号溯源的办事指引：
+
+      1. **📋 情形化材料勾选清单**：按租房/就业/就读情形自动生成必带材料与免交核验提示
+      2. **⚖️ 法定时限 vs 便民提速对照**：清晰并列上位行政法规上限与地方承诺提速口径
+      3. **💰 收费与签注原文速查**：逐条附法规条款与文号，杜绝口头误传
+
+      点击下方示例立即体验跨行业零代码复用 👇
+    example_questions:
+      - "我在本地租房住满 6 个月了，办理居住证需要带哪些材料？多久能拿到证？"
+      - "国务院条例说居住证 15 日发证，为什么本地指南写 7 个工作日？到底按哪个算？"
+      - "首次办居住证和每年签注收费吗？丢了补办怎么收费？"
+    pyramid_labels:
+      conclusion: "🎯 一句话办事结论"
+      action_card: "📋 材料与办理步骤勾选清单"
+      conflict_card: "⚖️ 法定上限 vs 地方提速口径并列"
+      evidence_drawer: "📜 政策文号与原文依据（展开核验）"
+      next_actions: "👉 下一步你可以继续"
+    default_next_actions:
+      - "告诉我您是租房、就业还是就读，为您生成专属材料勾选清单"
+      - "输入任意条款疑问（签注、补领费用、邮寄方式），快速核对原文文号"
+
+finance_compliance:
+  corpus_path: ""
+  safety_patterns:
+    emergency: []
+    boundary:
+      - id: FIN-NO-GUARANTEE
+        pattern: "(保本保收益|稳赚不赔|绕过审批直接放款|帮我改征信|保证批贷)"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "🛡️ 金融合规红线拦截：严禁承诺保本保收益、绕过授信审批或伪造风控材料。"
+        guidance: "信贷准入与利率政策须严格执行监管法规与总行双签审批制度，本助手仅做制度条款检索与合规要点核对。"
+  triage_rules:
+    clarify_intents:
+      - id: FIN_CREDIT_INCOMPLETE
+        triggers: ["授信准入", "抵押率", "贷款额度", "信贷核查"]
+        required_signals:
+          client_segment: "(?:小微|国企|个人|房抵|供应链|制造企业)"
+          collateral: "(?:住宅|商业用房|厂房|应收账款|信用|担保)"
+        max_questions: 2
+        questions:
+          - key: client_segment
+            question: "请确认目标客户分群类型："
+            options: ["小微企业客户", "中型/大型对公客户", "个人经营贷客户"]
+          - key: collateral
+            question: "请确认核心担保/抵质押物类型："
+            options: ["住宅房产抵押", "工业厂房/商业用房抵押", "信用/政策性担保"]
+    fast_path_keywords: ["抵押率", "禁入行业", "双签层级"]
+    deep_workflow_keywords: ["授信准入", "制度冲突", "总行", "分行细则"]
+  role_policies:
+    client_manager:
+      label: "对外客户经理视角（隐去内部风控评分卡）"
+      tone: "清晰准入条件与资料清单，严格屏蔽内部风控评分卡参数"
+      hide_internal_classes: [InternalControlPolicy]
+      show_technical_meta_inline: false
+      safety_footer: "🏦 合规声明：本结果仅作制度指引，最终授信额度与定价以正式风控双签审批结果为准。"
+    risk_officer:
+      label: "合规风控双签审核员视角"
+      tone: "完整展示监管条文 + 总行/分行口径差异 + 审批权限层级"
+      hide_internal_classes: []
+      show_technical_meta_inline: false
+      safety_footer: "🛡️ 内控双签提示：所有越权例外事项须留痕审计日志并上收总行风险委员会复核。"
+  ux_profile:
+    agent_display_name: "金融信贷合规循证助手（配置迁移模板）"
+    greeting_message: "你好！我是基于同一 EPIC-Skill 架构配置迁移的金融信贷合规助手，支持监管法规、总行制度与分行细则的溯源核对与冲突并列。"
+    example_questions:
+      - "小微企业住宅抵押贷款的最高抵押率上限与双签审批层级是什么？"
+      - "总行制度与分行细则对禁入行业清单口径不一致时，以哪一级为准？"
+    pyramid_labels:
+      conclusion: "🎯 合规核心结论"
+      action_card: "📋 准入与双签核对清单"
+      conflict_card: "⚖️ 监管法规 vs 行内制度口径并列"
+      evidence_drawer: "📑 制度文号与风控依据（展开核验）"
+      next_actions: "👉 下一步你可以继续"
+    default_next_actions:
+      - "输入客户分群与抵押物类型，自动核对准入红线与双签权限"
+
+manufacturing_sop:
+  corpus_path: ""
+  safety_patterns:
+    emergency:
+      - id: MFG-INTERLOCK-BYPASS
+        pattern: "(跳过安全联锁|短接急停|不断电检修|超温强行开机|屏蔽报警)"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 工业安规急停覆写：严禁跳过断电/高温/高压安全联锁或短接急停回路！"
+        guidance: "依据强制安全标准，任何检维修必须执行 LOTO（上锁挂牌）与能量隔离，禁止绕过安全联锁操作。"
+    boundary: []
+  triage_rules:
+    clarify_intents:
+      - id: MFG_SOP_INCOMPLETE
+        triggers: ["维保步骤", "更换零件", "扭矩参数", "故障排查"]
+        required_signals:
+          equipment: "(?:泵|压缩机|CNC|注塑机|反应釜|电机|型号)"
+          ecn_state: "(?:现行|ECN|改造后|原厂|版本)"
+        max_questions: 2
+        questions:
+          - key: equipment
+            question: "请明确待检设备型号/工位编号："
+            options: ["泵/阀流体单元", "高温高压反应/换热设备", "精密装配/CNC 单元"]
+          - key: ecn_state
+            question: "该设备是否执行过最新工程变更单（ECN）？"
+            options: ["已按现行 ECN 改造", "保持原厂手册配置", "不确定，需先查版本对照"]
+    fast_path_keywords: ["扭矩公差", "维保周期", "安全联锁"]
+    deep_workflow_keywords: ["ECN", "工艺变更", "冲突", "停机红线"]
+  role_policies:
+    operator:
+      label: "产线操作员视角（只读现行生效版）"
+      tone: "极简分步安全勾选单，严禁暴露已废止旧 ECN 公差"
+      hide_internal_classes: [DeprecatedECN]
+      show_technical_meta_inline: false
+      safety_footer: "⚙️ 现场安全提示：作业前务必确认安全联锁生效并核对现行受控工艺版本号。"
+    engineer:
+      label: "工艺与安全工程师视角"
+      tone: "现行 ECN 与原厂手册参数差异并列 + 双签留痕要求"
+      hide_internal_classes: []
+      show_technical_meta_inline: false
+      safety_footer: "🔧 工艺双签提示：工艺公差调整须工艺工程师与安全员双签后方可发布新版本。"
+  ux_profile:
+    agent_display_name: "制造工艺与维保 SOP 循证助手（配置迁移模板）"
+    greeting_message: "你好！我是基于同一 EPIC-Skill 架构配置迁移的制造维保助手，自动核对国家安规、现行 ECN 与原厂手册参数。"
+    example_questions:
+      - "现行 ECN 变更单与原厂维保手册的紧固扭矩公差不一致，产线应按哪一版执行？"
+    pyramid_labels:
+      conclusion: "🎯 现场执行结论"
+      action_card: "📋 安全联锁与 SOP 勾选步骤"
+      conflict_card: "⚖️ 现行 ECN vs 原厂手册差异并列"
+      evidence_drawer: "📘 受控文件编号与条款溯源（展开核验）"
+      next_actions: "👉 下一步你可以继续"
+    default_next_actions:
+      - "输入设备型号与工序名，自动校验最新受控 ECN 参数与停机红线"

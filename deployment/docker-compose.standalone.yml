@@ -1,0 +1,7 @@
+# 独立模式网络覆盖文件（用于云服务器轻量部署或组员本地无 Nexent 环境时）
+# 用法：
+#   docker compose --env-file deployment/.env -f deployment/docker-compose.yml -f deployment/docker-compose.standalone.yml up -d --build
+networks:
+  nexent_network:
+    external: false
+    name: nexent_network

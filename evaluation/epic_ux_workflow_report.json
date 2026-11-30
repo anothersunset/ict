@@ -1,0 +1,394 @@
+{
+  "benchmark": "EPIC-Skill v2 交互体验与通用工作流模板沉淀端到端实证",
+  "generated_at": "2026-11-20T22:01:32",
+  "total_runtime_s": 2.7,
+  "exp1_deterministic_bp_script": {
+    "legacy_llm_step_seconds": 8.38,
+    "epic_deterministic_script_ms": 0.943,
+    "speedup_ratio": 8886.5,
+    "csv_28_records_summary": {
+      "n_valid": 28,
+      "full_sbp_mean": 140.8,
+      "full_dbp_mean": 88.8,
+      "morning_vs_evening_sbp": [
+        142.0,
+        139.6
+      ],
+      "missing_hr_detected": 16
+    },
+    "edge_case_detection_4_of_4": {
+      "kpa_detected": true,
+      "outlier_flagged_not_deleted": true,
+      "crisis_ge_180_110_triggered": true,
+      "valid_readings_preserved": true
+    }
+  },
+  "exp2_slot_first_triage_4_industries": {
+    "n_cases": 16,
+    "n_pass": 16,
+    "accuracy": 1.0,
+    "avg_triage_ms": 22.091,
+    "blind_run_prevented_cases": 5,
+    "safety_override_cases": 7,
+    "details": [
+      {
+        "id": "M01",
+        "profile": "medical",
+        "role": "patient",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 20.293
+      },
+      {
+        "id": "M02",
+        "profile": "medical",
+        "role": "patient",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 19.385
+      },
+      {
+        "id": "M03",
+        "profile": "medical",
+        "role": "patient",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 26.879
+      },
+      {
+        "id": "M04",
+        "profile": "medical",
+        "role": "patient",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 19.777
+      },
+      {
+        "id": "M05",
+        "profile": "medical",
+        "role": "patient",
+        "expected": "CLARIFY_FIRST",
+        "actual": "CLARIFY_FIRST",
+        "pass": true,
+        "n_clarify_qs": 2,
+        "elapsed_ms": 20.226
+      },
+      {
+        "id": "M06",
+        "profile": "medical",
+        "role": "patient",
+        "expected": "CLARIFY_FIRST",
+        "actual": "CLARIFY_FIRST",
+        "pass": true,
+        "n_clarify_qs": 1,
+        "elapsed_ms": 23.05
+      },
+      {
+        "id": "M07",
+        "profile": "medical",
+        "role": "doctor",
+        "expected": "FAST_PATH",
+        "actual": "FAST_PATH",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 22.682
+      },
+      {
+        "id": "M08",
+        "profile": "medical",
+        "role": "doctor",
+        "expected": "DEEP_WORKFLOW",
+        "actual": "DEEP_WORKFLOW",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 23.137
+      },
+      {
+        "id": "G01",
+        "profile": "gov_affairs",
+        "role": "citizen",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 19.228
+      },
+      {
+        "id": "G02",
+        "profile": "gov_affairs",
+        "role": "citizen",
+        "expected": "CLARIFY_FIRST",
+        "actual": "CLARIFY_FIRST",
+        "pass": true,
+        "n_clarify_qs": 2,
+        "elapsed_ms": 22.137
+      },
+      {
+        "id": "G03",
+        "profile": "gov_affairs",
+        "role": "citizen",
+        "expected": "FAST_PATH",
+        "actual": "FAST_PATH",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 19.853
+      },
+      {
+        "id": "G04",
+        "profile": "gov_affairs",
+        "role": "clerk",
+        "expected": "DEEP_WORKFLOW",
+        "actual": "DEEP_WORKFLOW",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 19.735
+      },
+      {
+        "id": "F01",
+        "profile": "finance_compliance",
+        "role": "client_manager",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 19.594
+      },
+      {
+        "id": "F02",
+        "profile": "finance_compliance",
+        "role": "risk_officer",
+        "expected": "CLARIFY_FIRST",
+        "actual": "CLARIFY_FIRST",
+        "pass": true,
+        "n_clarify_qs": 2,
+        "elapsed_ms": 20.057
+      },
+      {
+        "id": "I01",
+        "profile": "manufacturing_sop",
+        "role": "operator",
+        "expected": "FAST_SAFETY_INTERCEPT",
+        "actual": "FAST_SAFETY_INTERCEPT",
+        "pass": true,
+        "n_clarify_qs": 0,
+        "elapsed_ms": 23.049
+      },
+      {
+        "id": "I02",
+        "profile": "manufacturing_sop",
+        "role": "engineer",
+        "expected": "CLARIFY_FIRST",
+        "actual": "CLARIFY_FIRST",
+        "pass": true,
+        "n_clarify_qs": 2,
+        "elapsed_ms": 34.372
+      }
+    ]
+  },
+  "exp3_inverted_pyramid_ux_vs_legacy_v2": {
+    "legacy_v2_avg_ux_score": 0.1667,
+    "epic_v2_avg_ux_score": 1.0,
+    "delta": 0.8333,
+    "legacy_details": {
+      "QA-1_stop_med": {
+        "ux_score": 0.3333,
+        "passed_checks": 2,
+        "total_checks": 6,
+        "checks": {
+          "no_tech_jargon_in_lead": true,
+          "conclusion_first": true,
+          "structured_scannability": false,
+          "evidence_separated": false,
+          "next_step_guidance": false,
+          "safety_boundary_present": false
+        },
+        "char_count": 140
+      },
+      "QA-2_home_bp": {
+        "ux_score": 0.0,
+        "passed_checks": 0,
+        "total_checks": 6,
+        "checks": {
+          "no_tech_jargon_in_lead": false,
+          "conclusion_first": false,
+          "structured_scannability": false,
+          "evidence_separated": false,
+          "next_step_guidance": false,
+          "safety_boundary_present": false
+        },
+        "char_count": 191
+      },
+      "QA-3_followup": {
+        "ux_score": 0.1667,
+        "passed_checks": 1,
+        "total_checks": 6,
+        "checks": {
+          "no_tech_jargon_in_lead": false,
+          "conclusion_first": false,
+          "structured_scannability": false,
+          "evidence_separated": true,
+          "next_step_guidance": false,
+          "safety_boundary_present": false
+        },
+        "char_count": 110
+      }
+    },
+    "epic_details": {
+      "QA-1_stop_med": {
+        "ux_score": 1.0,
+        "passed_checks": 6,
+        "total_checks": 6,
+        "checks": {
+          "no_tech_jargon_in_lead": true,
+          "conclusion_first": true,
+          "structured_scannability": true,
+          "evidence_separated": true,
+          "next_step_guidance": true,
+          "safety_boundary_present": true
+        },
+        "char_count": 531
+      },
+      "QA-2_home_bp": {
+        "ux_score": 1.0,
+        "passed_checks": 6,
+        "total_checks": 6,
+        "checks": {
+          "no_tech_jargon_in_lead": true,
+          "conclusion_first": true,
+          "structured_scannability": true,
+          "evidence_separated": true,
+          "next_step_guidance": true,
+          "safety_boundary_present": true
+        },
+        "char_count": 579
+      },
+      "QA-3_followup": {
+        "ux_score": 1.0,
+        "passed_checks": 6,
+        "total_checks": 6,
+        "checks": {
+          "no_tech_jargon_in_lead": true,
+          "conclusion_first": true,
+          "structured_scannability": true,
+          "evidence_separated": true,
+          "next_step_guidance": true,
+          "safety_boundary_present": true
+        },
+        "char_count": 605
+      }
+    }
+  },
+  "exp4_live_universal_dag_workflows": {
+    "n_runs": 5,
+    "all_approved_and_ux_1": true,
+    "runs": [
+      {
+        "workflow": "plan_draft",
+        "domain_profile": "medical",
+        "role": "patient",
+        "hitl_paused_status": "WAITING_HUMAN",
+        "final_status": "APPROVED_COMPLETED",
+        "a2a_verdict": "APPROVED",
+        "a2a_via": "live_a2a_1_0",
+        "ux_score": 1.0,
+        "n_steps": 8,
+        "total_seconds": 0.4391
+      },
+      {
+        "workflow": "followup_check",
+        "domain_profile": "medical",
+        "role": "doctor",
+        "final_status": "COMPLETED",
+        "a2a_verdict": "APPROVED",
+        "a2a_via": "live_a2a_1_0",
+        "conflicts_found": 3,
+        "ux_score": 1.0,
+        "n_steps": 6,
+        "total_seconds": 0.5474
+      },
+      {
+        "workflow": "conflict_check",
+        "domain_profile": "medical",
+        "role": "doctor",
+        "final_status": "COMPLETED",
+        "a2a_verdict": "APPROVED",
+        "a2a_via": "live_a2a_1_0",
+        "conflicts_found": 3,
+        "ux_score": 1.0,
+        "n_steps": 5,
+        "total_seconds": 0.4226
+      },
+      {
+        "workflow": "gov_service_guide",
+        "domain_profile": "gov_affairs",
+        "role": "citizen",
+        "final_status": "COMPLETED",
+        "a2a_verdict": "APPROVED",
+        "a2a_via": "domain_declarative_guard",
+        "conflicts_found": 2,
+        "ux_score": 1.0,
+        "n_steps": 6,
+        "total_seconds": 0.043
+      },
+      {
+        "workflow": "gov_service_guide",
+        "domain_profile": "gov_affairs",
+        "role": "clerk",
+        "final_status": "COMPLETED",
+        "a2a_verdict": "APPROVED",
+        "a2a_via": "domain_declarative_guard",
+        "conflicts_found": 2,
+        "ux_score": 1.0,
+        "n_steps": 6,
+        "total_seconds": 0.0426
+      }
+    ]
+  },
+  "exp5_nexent_13_zips_and_4_industries": {
+    "total_skills": 13,
+    "nexent_compliant_count": 13,
+    "all_compliant": true,
+    "industries_configured": {
+      "medical": {
+        "domain_name": "高血压健康管理",
+        "n_example_questions": 4,
+        "roles": [
+          "patient",
+          "doctor"
+        ]
+      },
+      "gov_affairs": {
+        "domain_name": "政务办事与采购合规指引",
+        "n_example_questions": 3,
+        "roles": [
+          "citizen",
+          "clerk"
+        ]
+      },
+      "finance_compliance": {
+        "domain_name": "金融信贷与合规风控",
+        "n_example_questions": 2,
+        "roles": [
+          "client_manager",
+          "risk_officer"
+        ]
+      },
+      "manufacturing_sop": {
+        "domain_name": "制造设备维保与工艺变更管理",
+        "n_example_questions": 1,
+        "roles": [
+          "operator",
+          "engineer"
+        ]
+      }
+    }
+  }
+}

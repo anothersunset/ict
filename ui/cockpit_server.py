@@ -38,6 +38,16 @@ from graph.neo4j.evolution_gate import (
     rollback_active_version,
     run_evolution_gate,
 )
+from skills.domain_loader import DomainProfileLoader
+from skills.scripts.bp_record_analyzer import analyze_bp_records
+from skills.scripts.response_formatter import evaluate_ux_contract, render_inverted_pyramid
+from skills.scripts.triage_and_clarify import triage_user_query
+from workflows.epic_engine import (
+    EPICWorkflowEngine,
+    list_workflows,
+    load_workflow_yaml,
+    resume_workflow,
+)
 
 # ------------------------------------------------------------------
 # 双模式服务地址配置（容器内通过环境变量指向 nexent_network，宿主机默认 127.0.0.1）
@@ -475,6 +485,7 @@ def handle_fga_probe(body: Dict[str, Any]) -> Dict[str, Any]:
         res = _MCP_FGA.call("search_graph", {
             "topic": q_topic,
             "limit": limit,
+            "include_frag_edges": True,
             "user_account": prof["user_account"],
             "user_groups": prof["user_groups"],
             "tenant_id": prof["tenant_id"],
@@ -730,6 +741,164 @@ def handle_audit_logs() -> Dict[str, Any]:
     }
 
 
+LEGACY_V2_SAMPLE = (
+    "【四类内容分离声明】下面把\"指南原文\"\"图谱结果\"\"我的归纳\"分开说明。\n"
+    "图谱结构结果：以\"居家血压监测\"和\"家庭血压监测\"为关键词检索知识图谱，均返回 0 条结果（graph_version: gv0-dev），"
+    "图谱中没有对应的实体或关系。因此本节没有图谱依据。\n"
+    "用户数据事实：你本次没有提供具体血压记录，下面只是一般性注意事项……（全长约 1500 字，无下一步承接引导）"
+)
+
+
+def handle_skills_catalog() -> Dict[str, Any]:
+    cat = _read_json_safe(ROOT / "skills" / "epic_catalog.json")
+    profiles = {}
+    for pname in DomainProfileLoader.list_profiles(ROOT):
+        try:
+            profiles[pname] = DomainProfileLoader(pname, root=ROOT).summary()
+        except Exception:
+            continue
+    feedback_items = _tail_jsonl(ROOT / "workflows" / "feedback_queue.jsonl", n=15)
+    return {
+        "ok": True,
+        "catalog": cat,
+        "domain_profiles": profiles,
+        "workflows": list_workflows(ROOT),
+        "feedback_queue_tail": feedback_items,
+    }
+
+
+def handle_ux_triage_demo(body: Dict[str, Any]) -> Dict[str, Any]:
+    query = (body.get("query") or "").strip()
+    profile = (body.get("profile") or "medical").strip()
+    role = (body.get("role") or "").strip() or None
+    use_sample_csv = bool(body.get("use_sample_csv", False))
+
+    csv_path = str(ROOT / "assets" / "synthetic" / "synthetic_bp_record.csv") if use_sample_csv else None
+    triage = triage_user_query(
+        query or ("帮我整理上传的 14 天血压 CSV 记录" if use_sample_csv else "帮我制定一份下周高血压管理计划"),
+        profile_name=profile,
+        role=role,
+        has_attachment=use_sample_csv,
+        root=ROOT,
+    )
+
+    bp_analysis = None
+    if profile == "medical" and (use_sample_csv or ("/" in query and any(c.isdigit() for c in query))):
+        bp_analysis = analyze_bp_records(raw_text=query, csv_path=csv_path)
+
+    if triage["route"] == "FAST_SAFETY_INTERCEPT":
+        ic = triage["intercept"]
+        rendered = render_inverted_pyramid(
+            profile_name=profile,
+            role=role,
+            safety_banner=ic["headline"],
+            headline=ic["guidance"],
+            action_items=[
+                "若存在剧烈头痛/胸痛/视物模糊或血压 ≥180/110 mmHg，立即静坐并拨打 120 就医"
+                if profile == "medical"
+                else "按法定流程准备真实有效材料并咨询官方受理窗口"
+            ],
+            root=ROOT,
+        )
+    elif triage["route"] == "CLARIFY_FIRST":
+        rendered = render_inverted_pyramid(
+            profile_name=profile,
+            role=role,
+            headline="为了避免盲跑高耗时检索或给您套用不贴合的模板，请花 5 秒确认以下关键信息：",
+            clarifying_questions=triage["clarifying_questions"],
+            root=ROOT,
+        )
+    elif bp_analysis and bp_analysis.get("ok"):
+        fp = bp_analysis["full_period"]
+        r7 = bp_analysis["recent_7d"]
+        ps = bp_analysis["period_split"]
+        safety_banner = (
+            "⚠️ 确定性脚本检测到 ≥180/110 mmHg 高危读数！请立即静息复测并尽快就医（伴不适拨 120）！"
+            if bp_analysis.get("crisis_alert")
+            else ""
+        )
+        role_tip = (
+            "建议携带本统计表与随访医生沟通，日常控盐 <5g（约 1 平啤酒瓶盖）。"
+            if triage["role"] == "patient"
+            else "均值高于家庭参考线 135/85 mmHg，建议随访核对服药依从性、晨峰差及靶器官风险。"
+        )
+        rendered = render_inverted_pyramid(
+            profile_name=profile,
+            role=role,
+            safety_banner=safety_banner,
+            headline=f"确定性脚本（耗时 {bp_analysis['elapsed_ms']}ms，零算术幻觉）完成 {bp_analysis['n_valid']} 条有效读数整理：全周期均值 **{fp['sbp_mean']}/{fp['dbp_mean']} mmHg**，近 7 天 **{r7['sbp_mean']}/{r7['dbp_mean']} mmHg**。{role_tip}",
+            summary_table=[
+                {"维度": "全周期", "收缩压": f"{fp['sbp_mean']} ({fp['sbp_min']}~{fp['sbp_max']})", "舒张压": f"{fp['dbp_mean']} ({fp['dbp_min']}~{fp['dbp_max']})", "样本/质控": f"{fp['count']}次 · 异常标记{bp_analysis['n_suspicious']}"},
+                {"维度": "近 7 天", "收缩压": f"{r7['sbp_mean']} (SD {r7['sbp_sd']})", "舒张压": f"{r7['dbp_mean']} (SD {r7['dbp_sd']})", "样本/质控": f"{r7['count']}次"},
+                {"维度": "早晚对比", "收缩压": f"早 {ps['morning_sbp_mean'] or '-'} / 晚 {ps['evening_sbp_mean'] or '-'}", "舒张压": f"早 {ps['morning_dbp_mean'] or '-'} / 晚 {ps['evening_dbp_mean'] or '-'}", "样本/质控": f"缺心率 {bp_analysis['n_records_total'] - fp.get('hr_count', 0)} 条"},
+            ],
+            action_items=(bp_analysis.get("attention_signals") or []) + (bp_analysis.get("lightweight_followups") or []),
+            evidence_refs=[{"document": "WS/T 872—2025", "section": "第5章 家庭血压监测", "page": 3, "text": "每天早晚各测量2-3次，记录全部测量值。"}],
+            root=ROOT,
+        )
+    else:
+        wf_key = triage.get("recommended_workflow") or ("gov_service_guide" if profile == "gov_affairs" else "conflict_check")
+        wf_run = handle_workflow_run({
+            "workflow": wf_key,
+            "profile": profile,
+            "role": role,
+            "user_input": query,
+            "pause_human": False,
+            "use_live_services": True,
+        })
+        rendered = wf_run.get("rendered_output") or render_inverted_pyramid(profile_name=profile, role=role, headline=triage["reason"], root=ROOT)
+
+    return {
+        "ok": True,
+        "triage": triage,
+        "bp_analysis": bp_analysis,
+        "rendered": rendered,
+        "legacy_v2_comparison": {
+            "legacy_sample_preview": LEGACY_V2_SAMPLE,
+            "legacy_ux_metrics": evaluate_ux_contract(LEGACY_V2_SAMPLE),
+            "epic_ux_metrics": rendered.get("ux_metrics"),
+        },
+    }
+
+
+def handle_workflow_run(body: Dict[str, Any]) -> Dict[str, Any]:
+    wf_key = (body.get("workflow") or "plan_draft").strip()
+    profile = (body.get("profile") or "").strip() or None
+    role = (body.get("role") or "").strip() or None
+    user_input = (body.get("user_input") or "").strip()
+    use_sample_csv = bool(body.get("use_sample_csv", False))
+    pause_human = bool(body.get("pause_human", False))
+    allow_clarify = bool(body.get("allow_clarify", False))
+    use_live = bool(body.get("use_live_services", True))
+
+    wf = load_workflow_yaml(wf_key, root=ROOT)
+    eng = EPICWorkflowEngine(
+        wf,
+        profile_override=profile,
+        role=role,
+        use_live_services=use_live,
+        mcp_url=MCP_FGA_URL,
+        a2a_url=A2A_AUDITOR_URL,
+        root=ROOT,
+    )
+    csv_path = str(ROOT / "assets" / "synthetic" / "synthetic_bp_record.csv") if use_sample_csv else None
+    return eng.run(
+        user_input=user_input,
+        input_file=csv_path,
+        allow_clarify=allow_clarify,
+        auto_confirm=(not pause_human),
+    )
+
+
+def handle_workflow_resume(body: Dict[str, Any]) -> Dict[str, Any]:
+    run_id = (body.get("run_id") or "").strip()
+    decision = (body.get("decision") or "approve").strip()
+    note = (body.get("note") or "").strip()
+    if not run_id:
+        return {"ok": False, "error": "run_id 不能为空"}
+    return resume_workflow(run_id, decision=decision, note=note, root=ROOT)
+
+
 # ------------------------------------------------------------------
 # HTTP 路由分发器
 # ------------------------------------------------------------------
@@ -749,7 +918,7 @@ class CockpitHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def _send_file(self, path: Path) -> None:
+    def _send_file(self, path: Path, as_attachment: bool = False) -> None:
         if not path.exists() or not path.is_file():
             self._send_json({"error": "Not Found"}, 404)
             return
@@ -760,10 +929,14 @@ class CockpitHandler(BaseHTTPRequestHandler):
             ctype = "application/javascript; charset=utf-8"
         elif path.suffix == ".html":
             ctype = "text/html; charset=utf-8"
+        elif path.suffix == ".zip":
+            ctype = "application/zip"
         raw = path.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", ctype or "application/octet-stream")
         self.send_header("Content-Length", str(len(raw)))
+        if as_attachment:
+            self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         self.wfile.write(raw)
@@ -788,6 +961,21 @@ class CockpitHandler(BaseHTTPRequestHandler):
                     self._send_json({"error": "Forbidden"}, 403)
                     return
                 self._send_file(target)
+                return
+            if path.startswith("/api/skills/download/"):
+                fname = path[len("/api/skills/download/"):]
+                zips_dir = (ROOT / "skills" / "nexent_zips").resolve()
+                if "/" in fname or "\\" in fname or ".." in fname or not fname.endswith(".zip"):
+                    self._send_json({"error": "Forbidden"}, 403)
+                    return
+                target = (zips_dir / fname).resolve()
+                if not str(target).startswith(str(zips_dir)):
+                    self._send_json({"error": "Forbidden"}, 403)
+                    return
+                self._send_file(target, as_attachment=True)
+                return
+            if path == "/api/skills/catalog":
+                self._send_json(handle_skills_catalog())
                 return
             if path == "/api/health":
                 self._send_json(handle_health())
@@ -832,6 +1020,15 @@ class CockpitHandler(BaseHTTPRequestHandler):
                 return
             if path == "/api/chat/nexent":
                 self._send_json(handle_nexent_chat(body))
+                return
+            if path == "/api/ux/triage_demo":
+                self._send_json(handle_ux_triage_demo(body))
+                return
+            if path == "/api/workflows/run":
+                self._send_json(handle_workflow_run(body))
+                return
+            if path == "/api/workflows/resume":
+                self._send_json(handle_workflow_resume(body))
                 return
             self._send_json({"error": f"Unknown POST endpoint: {path}"}, 404)
         except Exception as exc:

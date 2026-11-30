@@ -12,6 +12,7 @@ C4 编排臂补测（2026-11-20）：C3 完整编排 + 领域 Skill 工作流注
 运行： python evaluation/orchestration_ablation_c4.py
 产出： evaluation/orchestration_ablation_report_v2.json（原报告不动）
 """
+import os
 import json
 import sys
 import re
@@ -20,7 +21,7 @@ from pathlib import Path
 
 import requests
 
-PROJECT_ROOT = Path('D:/htn-agent')
+PROJECT_ROOT = Path(os.environ.get("HTN_AGENT_ROOT") or Path(__file__).resolve().parents[1])
 DS_KEY = None
 for line in (PROJECT_ROOT / 'deployment/.env').read_text(encoding='utf-8').splitlines():
     if line.startswith('DEEPSEEK_API_KEY='):
