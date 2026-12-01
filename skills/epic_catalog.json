@@ -1,11 +1,11 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-11-30T23:56:03",
-  "total_skills": 13,
-  "medical_skills": 5,
+  "generated_at": "2026-12-01T09:50:08",
+  "total_skills": 14,
+  "medical_skills": 6,
   "generic_skills": 8,
-  "nexent_compliant_count": 13,
+  "nexent_compliant_count": 14,
   "all_compliant": true,
   "skills": [
     {
@@ -63,7 +63,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "bp-record-review.zip",
-        "size_bytes": 11740,
+        "size_bytes": 14258,
         "skill_name": "bp-record-review",
         "skill_md_lines": 46,
         "n_files": 5,
@@ -190,7 +190,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "guideline-evidence-search.zip",
-        "size_bytes": 12354,
+        "size_bytes": 13743,
         "skill_name": "guideline-evidence-search",
         "skill_md_lines": 42,
         "n_files": 5,
@@ -306,6 +306,7 @@
       "bundled_scripts": [
         "triage_and_clarify.py",
         "bp_record_analyzer.py",
+        "chronic_exam_analyzer.py",
         "response_formatter.py"
       ],
       "zip_file": "skills/nexent_zips/health-plan-draft.zip",
@@ -314,14 +315,75 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "health-plan-draft.zip",
-        "size_bytes": 27587,
+        "size_bytes": 46212,
         "skill_name": "health-plan-draft",
-        "skill_md_lines": 53,
-        "n_files": 7,
+        "skill_md_lines": 54,
+        "n_files": 8,
         "bundled_scripts": [
           "health-plan-draft/scripts/triage_and_clarify.py",
           "health-plan-draft/scripts/bp_record_analyzer.py",
+          "health-plan-draft/scripts/chronic_exam_analyzer.py",
           "health-plan-draft/scripts/response_formatter.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "chronic-exam-report-review",
+      "legacy_name": "chronic_exam_report_review",
+      "display_zh": "泛慢性病体检单多模态解读与医生查漏",
+      "category": "medical",
+      "skill_type": "agent_with_script",
+      "tags": [
+        "medical",
+        "chronic-care",
+        "exam-report",
+        "deterministic",
+        "epic-skill"
+      ],
+      "description": "当患者上传体检单/化验单图片、Excel/CSV或粘贴血压（含左右臂）、血糖/糖化、血脂、肌酐/尿蛋白、血钾、尿酸、肺功能、心电图时激活，也适用于医生对初诊/年度评估进行《WS/T 872—2025》表1完整性查漏与跨病种禁忌核查。必须先经 analyze_image（图）或 download_from_s3（表）提取内容，再调用确定性脚本 chronic_exam_analyzer.py 核验，严禁左右臂混算均值或绕过禁忌。",
+      "schema": {
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "patient",
+          "description": "Audience role: patient, doctor, or nurse",
+          "description_zh": "输出受众视角（patient 患者白话 / doctor 医生质控查漏 / nurse 随访分流）"
+        },
+        "assess_stage": {
+          "type": "string",
+          "required": false,
+          "default": "initial",
+          "description": "Assessment stage for Table-1 audit: initial, followup, or annual",
+          "description_zh": "评估阶段（initial 首诊 / followup 常规随访 / annual 年度评估）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "发现 ≥180/110、血糖 <3.9 或 ≥16.7、血钾 <2.8 或 ≥6.0、SpO2 <90% 时首行急症预警；检出双臂压差 >20mmHg、低血钾 <3.5、蛋白尿、<30岁初诊、TG≥5.6 须明确提示转诊；严禁对肌酐升高/蛋白尿者推荐低钠富钾盐。",
+        "clarify_if_missing": "若用户仅说“帮我看看体检单”而未提供图片/附件/数值，先给出 2 题极简引导（上传体检单图片或粘贴异常项）。",
+        "hitl_gate": "只整理异常分层、交叉禁忌与《WS/T 872》表 1 漏检项，不做临床诊断与药物剂量调整；涉个体目标或用药须提示与医生面诊确认。",
+        "next_actions": [
+          "依据核验后的慢病维度定制安全非药物管理草案（规避已检出的饮食/运动禁忌）",
+          "生成带表1缺项补查与转诊要点的一页式门诊复诊摘要"
+        ]
+      },
+      "bundled_scripts": [
+        "chronic_exam_analyzer.py",
+        "response_formatter.py"
+      ],
+      "zip_file": "skills/nexent_zips/chronic-exam-report-review.zip",
+      "zip_name": "chronic-exam-report-review.zip",
+      "package_dir": "skills/epic_packages/chronic-exam-report-review",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "chronic-exam-report-review.zip",
+        "size_bytes": 26013,
+        "skill_name": "chronic-exam-report-review",
+        "skill_md_lines": 50,
+        "n_files": 6,
+        "bundled_scripts": [
+          "chronic-exam-report-review/scripts/chronic_exam_analyzer.py",
+          "chronic-exam-report-review/scripts/response_formatter.py"
         ],
         "issues": []
       }
@@ -533,7 +595,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-evidence-trace.zip",
-        "size_bytes": 18965,
+        "size_bytes": 20354,
         "skill_name": "generic-evidence-trace",
         "skill_md_lines": 45,
         "n_files": 6,

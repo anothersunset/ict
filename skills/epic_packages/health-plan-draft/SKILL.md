@@ -29,6 +29,7 @@ tags:
 ## 三、确定性捆绑脚本与调用方式
 <use_script path="scripts/triage_and_clarify.py" />
 <use_script path="scripts/bp_record_analyzer.py" />
+<use_script path="scripts/chronic_exam_analyzer.py" />
 <use_script path="scripts/response_formatter.py" />
 
 <code>

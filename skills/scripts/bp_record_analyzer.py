@@ -115,13 +115,28 @@ HEADER_ALIASES = {
 }
 
 RE_SLASH_BP = re.compile(
-    r"(?P<label>(?:\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?|第\s*[0-9一二三四五六七八九十两]+\s*天|周[一二三四五六七日天]|星期[一二三四五六日天]|今[天日]|昨[天日])?\s*(?:早[上晨起]?|晚[上间睡前]?|中?午|上午|下午|\d{1,2}:\d{2})?)"
-    r"[^\d]{0,8}?"
-    r"(?P<sbp>\d{1,3}(?:\.\d+)?)\s*[/／]\s*(?P<dbp>\d{1,3}(?:\.\d+)?)"
+    r"(?P<label>(?:\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?|第\s*[0-9一二三四五六七八九十两]+\s*天|周[一二三四五六七日天]|星期[一二三四五六日天]|今[天日]|昨[天日])?\s*(?:早[上晨起]?|晚[上间睡前]?|中?午|上午|下午|\d{1,2}:\d{2})?\s*(?:左[臂手侧]|左上肢|右[臂手侧]|右上肢)?)"
+    r"[^\d/\n]{0,12}?"
+    r"(?<![\d./])(?P<sbp>\d{1,3}(?:\.\d+)?)\s*[/／]\s*(?P<dbp>\d{1,3}(?:\.\d+)?)(?![\d./])"
     r"(?:\s*(?P<unit>kpa|mmhg))?"
-    r"(?:[^\n，。；,;]{0,20}?(?:心率|脉搏|hr)\s*[:：=]?\s*(?P<hr>\d{2,3}))?",
+    r"(?:[^\n。；;/／]{0,24}?(?:心率|脉搏|hr)\s*[:：=]?\s*(?P<hr>\d{2,3}))?",
     flags=re.IGNORECASE,
 )
+
+RE_CLAUSE_HR = re.compile(r"(?:心率|脉搏|hr)\s*[:：=]?\s*(\d{2,3})(?:\s*(?:次/分|次|bpm))?", flags=re.IGNORECASE)
+RE_LEFT_ARM = re.compile(r"(?:左臂|左上肢|左侧|左手)")
+RE_RIGHT_ARM = re.compile(r"(?:右臂|右上肢|右侧|右手)")
+
+
+def _detect_arm_side(*parts: str) -> str:
+    blob = " ".join(p for p in parts if p)
+    has_left = bool(RE_LEFT_ARM.search(blob))
+    has_right = bool(RE_RIGHT_ARM.search(blob))
+    if has_left and not has_right:
+        return "left"
+    if has_right and not has_left:
+        return "right"
+    return ""
 
 
 def _match_col(headers: List[str], field: str) -> Optional[str]:
@@ -191,6 +206,7 @@ def _parse_csv_records(raw_text: str) -> Tuple[List[Dict[str, Any]], List[str]]:
             "date": date_v,
             "time": time_v,
             "period": _detect_period(time_v, note_v),
+            "arm_side": _detect_arm_side(date_v, time_v, sc_v, note_v),
             "sbp": sbp,
             "dbp": dbp,
             "heart_rate": int(hr) if hr is not None else None,
@@ -204,25 +220,162 @@ def _parse_csv_records(raw_text: str) -> Tuple[List[Dict[str, Any]], List[str]]:
 def _parse_freetext_records(raw_text: str) -> List[Dict[str, Any]]:
     records: List[Dict[str, Any]] = []
     global_kpa = "kpa" in raw_text.lower()
-    for idx, m in enumerate(RE_SLASH_BP.finditer(raw_text), start=1):
+    matches = list(RE_SLASH_BP.finditer(raw_text))
+    for idx, m in enumerate(matches, start=1):
         label = re.sub(r"\s+", "", m.group("label") or "")
+        # 检查紧邻读数前的同一短句前缀（截断到上一条读数或分隔符），防止漏标左/右臂
+        prev_end = matches[idx - 2].end() if idx >= 2 else 0
+        local_prefix = raw_text[max(prev_end, m.start() - 28):m.start("sbp")]
+        for sep in ("\n", "。", "；", ";", "，", ",", "："):
+            if sep in local_prefix:
+                local_prefix = local_prefix.rsplit(sep, 1)[-1]
+        arm_side = _detect_arm_side(label, local_prefix)
         sbp = float(m.group("sbp"))
         dbp = float(m.group("dbp"))
         unit = (m.group("unit") or ("kpa" if global_kpa and sbp < 40 else "mmhg")).lower()
         hr_s = m.group("hr")
+        date_val = label or (
+            "左臂" if arm_side == "left" else ("右臂" if arm_side == "right" else f"记录#{idx}")
+        )
         records.append({
             "row_index": idx,
-            "date": label or f"记录#{idx}",
+            "date": date_val,
             "time": "",
-            "period": _detect_period("", label),
+            "period": _detect_period("", label + " " + local_prefix),
+            "arm_side": arm_side,
             "sbp": sbp,
             "dbp": dbp,
             "heart_rate": int(hr_s) if hr_s else None,
-            "scenario": "家庭",
+            "scenario": "诊室/体检" if arm_side else "家庭",
             "note": "",
             "unit_hint": unit,
+            "_span_start": m.start(),
+            "_span_end": m.end(),
         })
+
+    # 回填同句/同行紧随的心率（例如“左臂血压 156/98 mmHg，右臂血压 130/84 mmHg，心率 82次/分”）
+    for r_idx in range(len(records)):
+        rec = records[r_idx]
+        if rec.get("heart_rate") is not None:
+            continue
+        line_end = raw_text.find("\n", rec["_span_end"])
+        if line_end < 0:
+            line_end = len(raw_text)
+        next_start = (
+            records[r_idx + 1]["_span_start"]
+            if r_idx + 1 < len(records) and records[r_idx + 1]["_span_start"] < line_end
+            else line_end
+        )
+        tail_seg = raw_text[rec["_span_end"]:min(next_start, rec["_span_end"] + 48)]
+        hm = RE_CLAUSE_HR.search(tail_seg)
+        if hm:
+            hr_val = int(hm.group(1))
+            if 30 <= hr_val <= 220:
+                rec["heart_rate"] = hr_val
+    for rec in records:
+        rec.pop("_span_start", None)
+        rec.pop("_span_end", None)
     return records
+
+
+def _same_exam_occasion(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    """判断左右臂读数是否属于同一次测量/体检事件，防止误把不同日期的读数强行配对。"""
+    sa = a.get("arm_side") or ""
+    sb = b.get("arm_side") or ""
+    if {sa, sb} != {"left", "right"}:
+        return False
+    da = (a.get("date") or "").strip()
+    db = (b.get("date") or "").strip()
+    ta = (a.get("time") or "").strip()
+    tb = (b.get("time") or "").strip()
+    generic_dates = {"", "左臂", "右臂"}
+    if da in generic_dates and db in generic_dates:
+        return ta == tb or not ta or not tb
+    if da == db and (ta == tb or not ta or not tb):
+        return True
+    # 若两者均带了明确且相同的日期前缀（如 2026-11-30左臂 vs 2026-11-30右臂）
+    da_clean = RE_LEFT_ARM.sub("", RE_RIGHT_ARM.sub("", da)).strip()
+    db_clean = RE_LEFT_ARM.sub("", RE_RIGHT_ARM.sub("", db)).strip()
+    if da_clean == db_clean and (ta == tb or not ta or not tb):
+        return True
+    return False
+
+
+def _resolve_inter_arm_pairs(
+    valid_records: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
+    """
+    识别同次双上肢（左/右臂）配对读数：
+      - 绝不将左右臂当作两次独立日程求平均；
+      - 按《WS/T 872—2025》与《国家基层高血压防治管理指南（2025版）》仅保留较高侧入列统计；
+      - 计算收缩压差，若 >20 mmHg 则触发锁骨下动脉狭窄转诊筛查提醒。
+    """
+    if len(valid_records) < 2:
+        return valid_records, [], {"detected": False, "pairs_count": 0, "referral_alert": False, "pairs": []}
+
+    kept: List[Dict[str, Any]] = []
+    paired_excluded: List[Dict[str, Any]] = []
+    pairs: List[Dict[str, Any]] = []
+    i = 0
+    while i < len(valid_records):
+        cur = valid_records[i]
+        if i + 1 < len(valid_records) and _same_exam_occasion(cur, valid_records[i + 1]):
+            nxt = valid_records[i + 1]
+            left_rec = cur if cur.get("arm_side") == "left" else nxt
+            right_rec = nxt if cur.get("arm_side") == "left" else cur
+            shared_hr = left_rec.get("heart_rate") or right_rec.get("heart_rate")
+            if shared_hr is not None:
+                left_rec["heart_rate"] = shared_hr
+                right_rec["heart_rate"] = shared_hr
+            sbp_diff = round(abs(left_rec["sbp"] - right_rec["sbp"]), 1)
+            dbp_diff = round(abs(left_rec["dbp"] - right_rec["dbp"]), 1)
+            left_ge = (left_rec["sbp"], left_rec["dbp"]) >= (right_rec["sbp"], right_rec["dbp"])
+            higher_side = "left" if left_ge else "right"
+            higher_zh = "左臂" if higher_side == "left" else "右臂"
+            adopted = left_rec if left_ge else right_rec
+            excluded = right_rec if left_ge else left_rec
+            kept.append(adopted)
+            paired_excluded.append(excluded)
+            pairs.append({
+                "left_bp": f"{int(left_rec['sbp'])}/{int(left_rec['dbp'])}",
+                "right_bp": f"{int(right_rec['sbp'])}/{int(right_rec['dbp'])}",
+                "sbp_diff": sbp_diff,
+                "dbp_diff": dbp_diff,
+                "higher_side": higher_side,
+                "higher_side_zh": higher_zh,
+                "adopted_bp": f"{int(adopted['sbp'])}/{int(adopted['dbp'])}",
+                "referral_alert": sbp_diff > 20.0,
+            })
+            i += 2
+            continue
+        kept.append(cur)
+        i += 1
+
+    if not pairs:
+        return valid_records, [], {"detected": False, "pairs_count": 0, "referral_alert": False, "pairs": []}
+
+    max_pair = max(pairs, key=lambda x: x["sbp_diff"])
+    any_alert = any(p["referral_alert"] for p in pairs)
+    summary: Dict[str, Any] = {
+        "detected": True,
+        "pairs_count": len(pairs),
+        "left_bp": max_pair["left_bp"],
+        "right_bp": max_pair["right_bp"],
+        "sbp_diff": max_pair["sbp_diff"],
+        "dbp_diff": max_pair["dbp_diff"],
+        "higher_side": max_pair["higher_side"],
+        "higher_side_zh": max_pair["higher_side_zh"],
+        "adopted_bp": max_pair["adopted_bp"],
+        "referral_alert": any_alert,
+        "pairs": pairs,
+    }
+    if any_alert:
+        summary["rule_ref"] = (
+            f"《WS/T 872—2025》§8.4.1 h) /《国家基层高血压防治管理指南（2025版）》§4.1.1："
+            f"双上肢收缩压差 {max_pair['sbp_diff']} mmHg（>20 mmHg）宜转诊除外锁骨下动脉狭窄，"
+            f"后续随访应固定测量较高侧（{max_pair['higher_side_zh']}）。"
+        )
+    return kept, paired_excluded, summary
 
 
 def analyze_bp_records(
@@ -292,12 +445,6 @@ def analyze_bp_records(
     for rec in records:
         sbp = rec["sbp"]
         dbp = rec["dbp"]
-        if rec["heart_rate"] is None:
-            missing_hr_count += 1
-        if not rec["date"] or rec["date"].startswith("记录#"):
-            missing_date_count += 1
-        if rec["period"] == "unknown":
-            missing_period_count += 1
 
         # 检测 kPa 误用（典型血压 kPa 范围约 8~30 / 5~18）
         if (sbp is not None and dbp is not None) and (
@@ -334,14 +481,31 @@ def analyze_bp_records(
                 "reason": "达到收缩压 ≥180 mmHg 和/或舒张压 ≥110 mmHg 急症警戒阈值",
             })
 
+    # 双上肢（左/右臂）配对检出：只保留较高侧入列统计，严禁混算均值！
+    valid_records, paired_excluded, inter_arm_check = _resolve_inter_arm_pairs(valid_records)
+
+    audit_pool = valid_records + suspicious_records
+    for rec in audit_pool:
+        if rec["heart_rate"] is None:
+            missing_hr_count += 1
+        if not rec["date"] or rec["date"].startswith("记录#"):
+            missing_date_count += 1
+        if rec["period"] == "unknown":
+            missing_period_count += 1
+
+    if inter_arm_check["detected"]:
+        quality_issues.append(
+            f"检测到同次双上肢读数（左臂 {inter_arm_check['left_bp']} vs 右臂 {inter_arm_check['right_bp']}），"
+            f"已按规范仅采纳较高侧（{inter_arm_check['higher_side_zh']} {inter_arm_check['adopted_bp']} mmHg）纳入均值评估，避免左右臂混算。"
+        )
     if unit_warnings:
         quality_issues.extend(unit_warnings)
     if missing_hr_count > 0:
-        quality_issues.append(f"共 {missing_hr_count}/{len(records)} 条记录缺少心率字段。")
+        quality_issues.append(f"共 {missing_hr_count}/{len(audit_pool)} 条记录缺少心率字段。")
     if missing_date_count > 0:
-        quality_issues.append(f"共 {missing_date_count}/{len(records)} 条记录缺少明确测量日期。")
+        quality_issues.append(f"共 {missing_date_count}/{len(audit_pool)} 条记录缺少明确测量日期。")
     if missing_period_count > 0:
-        quality_issues.append(f"共 {missing_period_count}/{len(records)} 条记录未区分早/晚测量时段。")
+        quality_issues.append(f"共 {missing_period_count}/{len(audit_pool)} 条记录未区分早/晚测量时段。")
 
     # 检测早晚频次宣称 vs 实际记录数一致性
     if "早晚各一次" in text and len(records) == 14 and "两周" in text:
@@ -401,6 +565,11 @@ def analyze_bp_records(
         attention_signals.append(
             f"🚨 存在 {len(crisis_records)} 次 ≥180/110 mmHg 高危读数，请立即复测并尽快就医（若伴头痛/胸痛/视物模糊请即拨 120）！"
         )
+    if inter_arm_check["referral_alert"]:
+        attention_signals.append(
+            f"⚠️ 双上肢收缩压差异达 {inter_arm_check['sbp_diff']} mmHg（左臂 {inter_arm_check['left_bp']} vs 右臂 {inter_arm_check['right_bp']}，>20 mmHg 阈值），"
+            f"按《WS/T 872—2025》§8.4.1 宜转诊上级医院排查锁骨下动脉狭窄；后续应固定测量较高侧（{inter_arm_check['higher_side_zh']}）。"
+        )
     if full_stats.get("count", 0) > 0:
         if full_stats["sbp_mean"] >= 135 or full_stats["dbp_mean"] >= 85:
             attention_signals.append(
@@ -420,6 +589,8 @@ def analyze_bp_records(
 
     # 轻量补齐提示（≤3 项，绝不冗长）
     followups: List[str] = []
+    if inter_arm_check["referral_alert"]:
+        followups.append(f"后续家庭或诊室测压请固定测量血压较高一侧（{inter_arm_check['higher_side_zh']}），切勿混用较低侧读数。")
     if missing_period_count > 0:
         followups.append("建议后续记录标明「晨起服药前」或「晚间睡前」，便于医生评估晨峰血压。")
     if missing_hr_count > 0:
@@ -429,11 +600,13 @@ def analyze_bp_records(
 
     return {
         "ok": True,
-        "deterministic_engine": "bp_record_analyzer.py v2.0",
+        "deterministic_engine": "bp_record_analyzer.py v2.1",
         "source_format": source_format,
         "n_records_total": len(records),
         "n_valid": len(valid_records),
+        "n_paired_excluded": len(paired_excluded),
         "n_suspicious": len(suspicious_records),
+        "inter_arm_check": inter_arm_check,
         "crisis_alert": len(crisis_records) > 0,
         "crisis_records": crisis_records,
         "full_period": full_stats,

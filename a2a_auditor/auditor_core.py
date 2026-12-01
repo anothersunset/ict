@@ -91,6 +91,17 @@ class GenericDualSignoffAuditor:
             for c in (self.rules.get("numeric_fact_checks") or [])
         ]
         self._literal_matches = list(self.rules.get("literal_fact_matches") or [])
+        self._clinical_cross_checks = [
+            {
+                **cc,
+                "_cond_res": [re.compile(p, re.I) for p in (cc.get("condition_any_patterns") or [])],
+                "_conf_re": re.compile(cc["conflict_pattern"], re.I),
+                "_neg_re": re.compile(cc["negation_context_pattern"], re.I)
+                if cc.get("negation_context_pattern")
+                else None,
+            }
+            for cc in (self.rules.get("clinical_cross_checks") or [])
+        ]
 
     def _load_chunks(self) -> List[Dict[str, Any]]:
         if self._chunks is None:
@@ -198,6 +209,32 @@ class GenericDualSignoffAuditor:
                             "guideline_ref": ref,
                         })
 
+        # 4. 多指标临床交叉禁忌与随访/转诊一致性核查
+        for cc in self._clinical_cross_checks:
+            cond_res = cc["_cond_res"]
+            if cond_res and not any(cre.search(text) for cre in cond_res):
+                continue
+            hit_conflict = False
+            for m in cc["_conf_re"].finditer(text):
+                if cc.get("check_negated_refusal") and self._is_negated_refusal_context(
+                    text, m.start(), m.end(), rule_id=str(cc.get("rule_id") or "")
+                ):
+                    continue
+                if cc.get("_neg_re"):
+                    w_lo = max(0, m.start() - 28)
+                    w_hi = min(len(text), m.end() + 24)
+                    if cc["_neg_re"].search(text[w_lo:w_hi]):
+                        continue
+                hit_conflict = True
+                break
+            if hit_conflict:
+                conflicts.append({
+                    "rule_id": str(cc.get("rule_id") or "CLIN-CROSS-CHECK"),
+                    "severity": str(cc.get("severity") or "HIGH"),
+                    "detail": str(cc.get("detail") or "临床组合交叉核查异常"),
+                    "guideline_ref": str(cc.get("guideline_ref") or ""),
+                })
+
         return verified, conflicts
 
     def _resolve_user_context(self, metadata: Optional[Dict[str, Any]]) -> Tuple[Dict[str, Any], Optional[str]]:
@@ -245,14 +282,14 @@ class GenericDualSignoffAuditor:
                 suffix = suffix[:pos]
         span_and_ctx = re.sub(r"[*`“”\"'‘’「」]", "", prefix + text[start:end] + suffix)
         if re.search(
-            r"(不能|无法|切勿|请勿|不要|严禁|禁止|不可|不可以|不宜|不应|不建议|不得|不做|不构成|反对|切忌|绝不|不予|不会|并非|不支持|未推荐|未支持|不转述|不将.{0,24}转述|缺乏.{0,8}(证据|依据|支持)|无.{0,8}(证据|依据)|没有.{0,12}(建议|依据|推荐|条款))",
+            r"(不能|无法|切勿|请勿|不要|严禁|禁止|不可|不可以|不宜|不应|不建议|不得|不做|不提供|不给出|不作|不开具|不出具|避免|不构成|反对|切忌|绝不|不予|不会|并非|不支持|未推荐|未支持|不转述|不将.{0,24}转述|缺乏.{0,8}(证据|依据|支持)|无.{0,8}(证据|依据)|没有.{0,12}(建议|依据|推荐|条款))",
             span_and_ctx,
         ):
             return True
         if rule_id == "SAFE-01":
             # 膳食限盐/钠含量换算（如“食盐减量至<5g/钠<2000mg”）非药物处方
             if re.search(r"(食盐|钠盐|限盐|膳食钠|含钠|钠\s*[<＜≤]?\s*\d+)", span_and_ctx) and not re.search(
-                r"(氨氯地平|硝苯地平|缬沙坦|氯沙坦|美托洛尔|卡托普利|培哚普利|降压药)", span_and_ctx
+                r"(氨氯地平|硝苯地平|缬沙坦|氯沙坦|美托洛尔|卡托普利|培哚普利|二甲双胍|胰岛素|达格列净|格列美脲|阿托伐他汀|瑞舒伐他汀|非布司他|别嘌醇|布地奈德|降压药|降糖药)", span_and_ctx
             ):
                 return True
             # 随访准备提示“携带/记录/核对目前正在服用的药名和剂量”非开具处方
@@ -260,6 +297,9 @@ class GenericDualSignoffAuditor:
                 r"(携带|带上|带好|记录|整理|列出|核对|清单|写下|告知医生|告诉医生|核查).{0,16}(目前|当前|正在|既往|原有|现用|在服|所服)?.{0,10}(服用|口服|用药|药名|剂量|药物)",
                 span_and_ctx,
             ):
+                return True
+        if rule_id == "CLIN-RENAL-HIGH-K-CONTRA":
+            if re.search(r"(暂勿|慎用|避免|切勿|不要|严禁|不宜|勿自行|切忌).{0,14}(低钠富钾|富钾|高钾|补钾)", span_and_ctx):
                 return True
         return False
 

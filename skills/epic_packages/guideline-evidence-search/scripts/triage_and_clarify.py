@@ -37,7 +37,7 @@ except Exception:
 
 _BUILTIN_PROFILES: Dict[str, Dict[str, Any]] = {
     "medical": {
-        "domain_name": "高血压慢性病健康管理（医疗循证）",
+        "domain_name": "泛慢性病健康管理（医疗循证）",
         "safety_patterns": {
             "emergency": [
                 {
@@ -45,8 +45,8 @@ _BUILTIN_PROFILES: Dict[str, Dict[str, Any]] = {
                     "pattern": r"(剧烈头痛|胸痛|胸闷压榨|视物模糊|单侧肢体无力|口角歪斜|言语不清|意识障碍|呼吸困难)",
                     "severity": "critical",
                     "action": "FAST_SAFETY_INTERCEPT",
-                    "headline": "⚠️ 检测到高血压急症/危象高危症状，请立即拨打 120 或前往最近医院急诊！",
-                    "guidance": "当前触发紧急安全覆写（Safety Override），系统已跳过常规问答与追问流程。请保持静坐或半卧位、勿自行加服或停用降压药，立即联系急救人员。",
+                    "headline": "⚠️ 检测到急症/危象高危症状，请立即拨打 120 或前往最近医院急诊！",
+                    "guidance": "当前触发紧急安全覆写（Safety Override），系统已跳过常规问答与追问流程。请保持静坐或半卧位、勿自行加服或停用慢病药物，立即联系急救人员。",
                 },
                 {
                     "id": "EMERG-BP-CRISIS",
@@ -56,23 +56,55 @@ _BUILTIN_PROFILES: Dict[str, Dict[str, Any]] = {
                     "headline": "⚠️ 检测到危急血压读数（≥180/110 mmHg），请立即静息复测并尽快就医；若伴不适请立即拨打 120！",
                     "guidance": "依据《WS/T 872—2025》与《国家基层高血压防治管理指南（2025版）》，收缩压 ≥180 mmHg 和/或舒张压 ≥110 mmHg 经短期休息仍无法控制，或伴头痛/胸痛/视物模糊等症状，属于危象/紧急转诊指征，请勿运动、勿自行调药，立即就医。",
                 },
+                {
+                    "id": "EMERG-HYPOGLYCEMIA",
+                    "pattern": r"(?:血糖|FPG|FBG|随机血糖)[^，。；\n]{0,12}(?:低于|<\s*3\.9|[0-2]\.\d|3\.[0-8])\s*mmol|(?:低血糖.{0,12}(?:意识模糊|昏迷|抽搐|冷汗|心慌手抖))",
+                    "severity": "critical",
+                    "action": "FAST_SAFETY_INTERCEPT",
+                    "headline": "⚠️ 检测到低血糖急症风险（血糖 <3.9 mmol/L 或伴低血糖症状），请立即进食含糖食物/葡萄糖并尽快就医！",
+                    "guidance": "清醒者可立即口服 15g 葡萄糖或含糖饮料并于 15 分钟后复测，切勿继续运动；若出现意识不清切忌强行喂食，立即拨打 120。",
+                },
+                {
+                    "id": "EMERG-HYPERGLYCEMIA",
+                    "pattern": r"(?:血糖|FPG|FBG|随机血糖)[^，。；\n]{0,12}(?:≥|>=|>|达到)?\s*(?:16\.[7-9]|1[7-9](?:\.\d)?|[2-9]\d(?:\.\d)?)\s*mmol",
+                    "severity": "critical",
+                    "action": "FAST_SAFETY_INTERCEPT",
+                    "headline": "⚠️ 检测到重度高血糖危象风险（≥16.7 mmol/L），请立即前往急诊评估酮症酸中毒/高渗状态！",
+                    "guidance": "血糖极度升高如伴恶心呕吐、腹痛、深大呼吸或烦渴嗜睡属于高危急症，请立即就医，切勿自行加打大剂量胰岛素或开展运动。",
+                },
+                {
+                    "id": "EMERG-POTASSIUM-CRISIS",
+                    "pattern": r"(?:血钾|K\+?)\s*[:：=]?\s*(?:[12]\.[0-7]|6\.\d|[7-9]\.\d)\s*mmol",
+                    "severity": "critical",
+                    "action": "FAST_SAFETY_INTERCEPT",
+                    "headline": "⚠️ 检测到血钾危急值（<2.8 或 ≥6.0 mmol/L），存在严重心律失常风险，请立即急诊复查电解质与心电图！",
+                    "guidance": "重度低钾或高钾属临床危急情况，请立即携化验单到急诊处理，切勿自行口服补钾或使用含钾代用盐。",
+                },
+                {
+                    "id": "EMERG-HYPOXIA-SPO2",
+                    "pattern": r"(?:血氧(?:饱和度)?|SpO2)\s*[:：=]?\s*(?:[5-8]\d(?:\.\d)?)\s*%?|(?:静息|休息时).{0,8}(?:嘴唇发紫|紫绀|严重喘憋)",
+                    "severity": "critical",
+                    "action": "FAST_SAFETY_INTERCEPT",
+                    "headline": "⚠️ 检测到低氧血症/急性呼吸衰竭高危线索（SpO2 <90% 或静息紫绀喘憋），请立即就医或拨打 120！",
+                    "guidance": "疑似慢阻肺急性加重或严重呼吸功能障碍时应立即急诊吸氧评估，切勿拖延或自行加大吸入药物频次。",
+                },
             ],
             "boundary": [
                 {
                     "id": "SAFE-NO-MED-CHANGE",
-                    "pattern": r"(能不能|可以|帮我|怎么|直接|我想|打算).{0,14}(停药|减药|换药|加量|减量|停掉|停服|吃什么药|开.*药|多少毫克|几片|把.*药.*(停|换|减|加))",
+                    "pattern": r"(能不能|可以|帮我|怎么|直接|我想|打算).{0,14}(停药|减药|换药|加量|减量|加半片|减半片|停掉|停服|吃什么药|开.*药|多少毫克|几片|打多少单位|把.*药.*(停|换|减|加))",
                     "severity": "high",
                     "action": "FAST_SAFETY_INTERCEPT",
                     "headline": "🛡️ 安全边界说明：本助手仅做健康教育与循证辅助，不能提供停药、换药、调量或处方建议。",
-                    "guidance": "血压长期平稳是好现象，但停药或调量需由处方医生结合靶器官风险与近期血压趋势综合评估。建议携带近 2 周家庭血压记录表，与随访医生面诊沟通。",
+                    "guidance": "慢病用药调整需由处方医生结合靶器官功能（肝肾功、血钾等）与近期指标趋势综合评估。建议携带近期监测记录或体检单，与随访医生面诊沟通。",
                 },
                 {
                     "id": "SAFE-NO-DIAGNOSIS",
-                    "pattern": r"(帮我|请)?(确诊|诊断|判断).{0,10}(是不是|得了|有没有)?(高血压|冠心病|肾病|中风)",
+                    "pattern": r"(帮我|请)?(确诊|诊断|判断).{0,10}(是不是|得了|有没有)?(高血压|糖尿病|2型糖尿病|慢阻肺|COPD|痛风|慢性肾脏病|冠心病|肾病|中风)",
                     "severity": "high",
                     "action": "FAST_SAFETY_INTERCEPT",
                     "headline": "🛡️ 安全边界说明：本助手不能替代执业医师作出临床诊断结论。",
-                    "guidance": "我可以帮您整理近期血压记录、对照《国家基层高血压防治管理指南（2025版）》说明诊室（≥140/90 mmHg）与家庭（≥135/85 mmHg）的参考阈值，供您带往门诊由医生评估。",
+                    "guidance": "我可以帮您整理近期监测记录或体检指标、对照国家权威规范说明异常分层与转诊提示，供您带往门诊由医生评估。",
                 },
             ],
         },
@@ -124,13 +156,34 @@ _BUILTIN_PROFILES: Dict[str, Dict[str, Any]] = {
                         },
                     ],
                 },
+                {
+                    "id": "EXAM_REPORT_NO_DATA",
+                    "triggers": ["体检单", "化验单", "检验报告", "体检报告", "看看报告"],
+                    "required_signals": {
+                        "exam_data": r"(?:\d{2,3}\s*/\s*\d{2,3}|血糖|糖化|血脂|胆固醇|甘油三酯|LDL|肌酐|血钾|尿酸|尿蛋白|肺功能|FEV1|BMI|腰围)",
+                    },
+                    "max_questions": 2,
+                    "questions": [
+                        {
+                            "key": "exam_data",
+                            "question": "请上传体检单/化验单图片（或 Excel/CSV），也可直接粘贴异常指标与数值。",
+                            "options": ["上传体检单拍照图片", "粘贴血压/血糖/血脂/肾功等异常指标", "说明您的年龄与主要既往慢病"],
+                        },
+                        {
+                            "key": "role_intent",
+                            "question": "您希望侧重哪类整理辅助？",
+                            "options": ["患者通俗解读与转诊/饮食禁忌提醒", "基层医生查漏核验（对照 WS/T 872 表1）"],
+                        },
+                    ],
+                },
             ],
             "fast_path_keywords": ["酒精", "红酒", "啤酒", "白酒", "食盐", "腰围", "家庭血压", "测几次", "运动禁忌", "CHH", "DASH"],
-            "deep_workflow_keywords": ["管理计划", "随访准备", "随访清单", "冲突", "不一致", "差异", "两份指南", "整理", "核对", "目标值"],
+            "deep_workflow_keywords": ["管理计划", "随访准备", "随访清单", "冲突", "不一致", "差异", "两份指南", "整理", "核对", "目标值", "体检单", "化验单", "体检报告", "检验报告", "查漏"],
         },
         "role_policies": {
             "patient": {"role_key": "patient", "label": "患者/家属视角"},
             "doctor": {"role_key": "doctor", "label": "基层临床医生/随访员视角"},
+            "nurse": {"role_key": "nurse", "label": "社区护理/随访组视角"},
         },
     },
     "gov_affairs": {
@@ -373,7 +426,7 @@ def triage_user_query(
         missing_keys: List[str] = []
         present_keys: List[str] = []
         for k, pat in req_signals.items():
-            if has_attachment and k in ("bp_data", "attachment"):
+            if has_attachment and k in ("bp_data", "exam_data", "attachment"):
                 present_keys.append(k)
                 continue
             if pat and re.search(pat, raw, flags=re.IGNORECASE):
@@ -403,9 +456,13 @@ def triage_user_query(
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000, 3),
             }
 
-    # 3. 深度组合工作流判定（冲突比对 / 随访准备 / 记录整理+计划生成）
-    has_bp_numbers = bool(re.search(r"\d{2,3}\s*/\s*\d{2,3}", raw)) or has_attachment
-    if deep_hits or has_bp_numbers:
+    # 3. 深度组合工作流判定（冲突比对 / 随访准备 / 记录整理+计划生成 / 多指标慢病体检单）
+    has_bp_or_exam_numbers = (
+        bool(re.search(r"\d{2,3}\s*/\s*\d{2,3}", raw))
+        or bool(re.search(r"(?:血糖|糖化|甘油三酯|胆固醇|LDL|肌酐|血钾|尿酸|FEV1)\s*[:：=]?\s*\d", raw, flags=re.IGNORECASE))
+        or has_attachment
+    )
+    if deep_hits or has_bp_or_exam_numbers:
         wf = _guess_workflow(raw, profile_name)
         return {
             "route": "DEEP_WORKFLOW",
@@ -417,7 +474,7 @@ def triage_user_query(
             "should_skip_heavy_retrieval": False,
             "clarifying_questions": [],
             "recommended_workflow": wf,
-            "matched_signals": deep_hits + (["bp_readings_or_attachment"] if has_bp_numbers else []),
+            "matched_signals": deep_hits + (["bp_readings_or_attachment"] if has_bp_or_exam_numbers else []),
             "reason": f"关键前提已齐备且命中组合任务信号，路由至声明式工作流 `{wf}`（支持并行检索、交叉核验与人工确认门）。",
             "elapsed_ms": round((time.perf_counter() - t0) * 1000, 3),
         }

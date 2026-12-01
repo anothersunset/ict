@@ -1,6 +1,6 @@
 {
  "script": "evaluation/mcp_perf_fix_e2e.py (v2 审查整改)",
- "run_at": "2026-11-21 18:16:55",
+ "run_at": "2026-12-01 00:22:32",
  "env": {
   "neo4j_uri": "bolt://htn-neo4j:7687",
   "graph_version": "gv1-rc2",
@@ -59,12 +59,12 @@
   {
    "name": "复合包耗时 <2s（多轮 ReAct 压缩为一轮）",
    "passed": true,
-   "detail": "0.05s"
+   "detail": "0.77s"
   },
   {
    "name": "复合包 ≤4800 字符硬预算",
    "passed": true,
-   "detail": "chars=4110"
+   "detail": "chars=4111"
   },
   {
    "name": "复合包 ES 原文摘录通道命中",
@@ -89,12 +89,12 @@
   {
    "name": "默认 limit=10 保住 KB 通道（≥2 条且 ≤4800）",
    "passed": true,
-   "detail": "kb=3 chars=4176"
+   "detail": "kb=3 chars=4175"
   },
   {
    "name": "limit=15 硬预算绝不击穿（≤4800）",
    "passed": true,
-   "detail": "chars=4251"
+   "detail": "chars=4250"
   },
   {
    "name": "FGA 患者零机构泄漏（t1 无 OrgRequirement / t2=0 / kb 无机构词 / 含患者免责声明）",
@@ -118,6 +118,6 @@
   }
  ],
  "skipped_cases": [],
- "elapsed_s": 0.547,
+ "elapsed_s": 5.885,
  "note": "v2 按 20261122 审查整改方案扩充：T2 聚合去重/KB filename/分级预算/患者零泄漏/receipt 瘦身/匿名与跨租户拒访（fga 模式）。"
 }

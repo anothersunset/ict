@@ -1,0 +1,12 @@
+role:
+  type: string
+  required: false
+  default: patient
+  description: 'Audience role: patient, doctor, or nurse'
+  description_zh: 输出受众视角（patient 患者白话 / doctor 医生质控查漏 / nurse 随访分流）
+assess_stage:
+  type: string
+  required: false
+  default: initial
+  description: 'Assessment stage for Table-1 audit: initial, followup, or annual'
+  description_zh: 评估阶段（initial 首诊 / followup 常规随访 / annual 年度评估）

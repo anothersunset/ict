@@ -5,11 +5,11 @@ EPIC-Skill v2 标准化打包器（100% 对齐 ModelEngine Nexent v2.7.0 Skill �
 构建产物（零侵入旧 skills/medical 与 skills/generic 目录，独立落盘防并发冲突）：
   1. skills/epic_packages/<skill-name>/  — 解包可读目录（SKILL.md + config/{schema,config}.yaml + references/examples.md + scripts/*.py）
   2. skills/nexent_zips/<skill-name>.zip — 可直接拖拽上传至 Nexent 平台「Skill 仓库 → 我的 Skill → 上传技能文件」的标准 ZIP 包
-  3. skills/epic_catalog.json            — 供驾驶舱与评测脚本直读的 13 包完整元数据清单与合规校验结果
+  3. skills/epic_catalog.json            — 供驾驶舱与评测脚本直读的 14 包完整元数据清单与合规校验结果
 
-覆盖 13 个标准化 EPIC-Skill：
-  - 5 个医疗领域包：bp-record-review, health-graph-retrieval, guideline-evidence-search,
-                    evidence-consistency-check, health-plan-draft
+覆盖 14 个标准化 EPIC-Skill：
+  - 6 个医疗领域包：bp-record-review, chronic-exam-report-review, health-graph-retrieval,
+                    guideline-evidence-search, evidence-consistency-check, health-plan-draft
   - 8 个跨行业通用包：generic-asset-ingestion, generic-ontology-candidate-builder,
                       generic-graph-multihop-retrieval, generic-evidence-trace,
                       generic-adaptive-multimodal-rag（沉淀方案 A OS-MemRAG）,
@@ -334,7 +334,7 @@ EPIC_SKILLS: List[Dict[str, Any]] = [
             "严格执行 Slot-First 分诊（缺关键血压/人群前提先抛 ≤3 题轻选项，拒绝盲跑 80 秒）→ 确定性数据整理 → "
             "图谱+原文双通道并行检索 → 交叉核验 → 独立 A2A 双签 → 显性人工确认门。"
         ),
-        "bundled_scripts": ["triage_and_clarify.py", "bp_record_analyzer.py", "response_formatter.py"],
+        "bundled_scripts": ["triage_and_clarify.py", "bp_record_analyzer.py", "chronic_exam_analyzer.py", "response_formatter.py"],
         "schema": {
             "days": {
                 "type": "number",
@@ -393,6 +393,74 @@ EPIC_SKILLS: List[Dict[str, Any]] = [
 ## 示例 2：带记录与人群信息的完整草案
 - **输入**：附 14 天 CSV + `一般成人无基础病，想重点控盐和规范运动`
 - **执行**：0.002s 脚本统计 → 双通道检索 → A2A 双签 APPROVED → 倒金字塔输出 7 天勾选表 + 运动禁忌红线 + 人工确认条。
+""",
+    },
+    {
+        "name": "chronic-exam-report-review",
+        "legacy_name": "chronic_exam_report_review",
+        "display_zh": "泛慢性病体检单多模态解读与医生查漏",
+        "category": "medical",
+        "skill_type": "agent_with_script",
+        "tags": ["medical", "chronic-care", "exam-report", "deterministic", "epic-skill"],
+        "description": (
+            "当患者上传体检单/化验单图片、Excel/CSV或粘贴血压（含左右臂）、血糖/糖化、血脂、肌酐/尿蛋白、血钾、尿酸、肺功能、心电图时激活，"
+            "也适用于医生对初诊/年度评估进行《WS/T 872—2025》表1完整性查漏与跨病种禁忌核查。"
+            "必须先经 analyze_image（图）或 download_from_s3（表）提取内容，再调用确定性脚本 chronic_exam_analyzer.py 核验，严禁左右臂混算均值或绕过禁忌。"
+        ),
+        "bundled_scripts": ["chronic_exam_analyzer.py", "response_formatter.py"],
+        "schema": {
+            "role": {
+                "type": "string",
+                "required": False,
+                "default": "patient",
+                "description": "Audience role: patient, doctor, or nurse",
+                "description_zh": "输出受众视角（patient 患者白话 / doctor 医生质控查漏 / nurse 随访分流）",
+            },
+            "assess_stage": {
+                "type": "string",
+                "required": False,
+                "default": "initial",
+                "description": "Assessment stage for Table-1 audit: initial, followup, or annual",
+                "description_zh": "评估阶段（initial 首诊 / followup 常规随访 / annual 年度评估）",
+            },
+        },
+        "triage_contract": {
+            "safety_override": "发现 ≥180/110、血糖 <3.9 或 ≥16.7、血钾 <2.8 或 ≥6.0、SpO2 <90% 时首行急症预警；检出双臂压差 >20mmHg、低血钾 <3.5、蛋白尿、<30岁初诊、TG≥5.6 须明确提示转诊；严禁对肌酐升高/蛋白尿者推荐低钠富钾盐。",
+            "clarify_if_missing": "若用户仅说“帮我看看体检单”而未提供图片/附件/数值，先给出 2 题极简引导（上传体检单图片或粘贴异常项）。",
+            "hitl_gate": "只整理异常分层、交叉禁忌与《WS/T 872》表 1 漏检项，不做临床诊断与药物剂量调整；涉个体目标或用药须提示与医生面诊确认。",
+            "next_actions": [
+                "依据核验后的慢病维度定制安全非药物管理草案（规避已检出的饮食/运动禁忌）",
+                "生成带表1缺项补查与转诊要点的一页式门诊复诊摘要",
+            ],
+        },
+        "steps": [
+            "多模态双轨预处理：若输入含图片体检单，先调用 `analyze_image` 逐项原文转录指标名、数值、单位及左右臂标识；若为 CSV/Excel/JSON 附件，先调用 `download_from_s3` 落盘工作区。",
+            "确定性核验（必跑）：调用 `run_skill_script` 运行 `scripts/chronic_exam_analyzer.py`（传入 `--text` 或 `--file`，按需指定 `--role doctor --assess-stage initial`），绝不心算双臂压差、eGFR 或表 1 漏项。",
+            "多通道循证补全：以 2~4 字短词调用原生 MCP `retrieve_htn_evidence_bundle`（或 `knowledge_base_search`）检索对应慢病规范条款。",
+            "独立质控与倒金字塔呈现：将待发回复提交外部 A2A `htn_clinical_evidence_auditor` 核查随访间隔、转诊与肾钾禁忌，按纯 Markdown 四层结构输出（禁用尖括号标签）。",
+        ],
+        "code_example": (
+            '# 1) 若有图片附件先调 analyze_image 逐字提取指标，再交由断网沙箱确定性核验：\n'
+            'exam_res = run_skill_script(\n'
+            '    skill_name="chronic-exam-report-review",\n'
+            '    script_path="scripts/chronic_exam_analyzer.py",\n'
+            '    params=\'--text "左臂血压 156/98 mmHg，右臂血压 130/84 mmHg，血钾 3.2，肌酐 118，尿蛋白(+)，空腹血糖 7.6" --role patient\'\n'
+            ')\n'
+            'print(exam_res)\n'
+            '# 2) 随后调用原生 MCP 复合包补齐规范出处，并交外部 A2A htn_clinical_evidence_auditor 双签：\n'
+            'ev = retrieve_htn_evidence_bundle(topic="转诊 双上臂 血钾 蛋白尿", condition_name="高血压", limit=6)'
+        ),
+        "examples_md": """# chronic-exam-report-review 使用示例
+
+## 示例 1：患者上传多病共管体检单（左/右臂压差 + 糖脂肾尿酸异常）
+- **输入**：拍照体检单（含左臂 156/98、右臂 130/84、K+ 3.2、肌酐 118、尿蛋白+、FPG 7.6、LDL 4.2、UA 486）
+- **核验结果**：检出双臂差 26 mmHg（采纳左臂 156/98 不求均值）、触发转诊提醒、并显式预警“合并肌酐升高与蛋白尿，暂勿自行使用低钠富钾盐”。
+
+## 示例 2：非高血压纯代谢体检单（BP 124/78 正常，TG 6.2 + FPG 8.4 + UA 512）
+- **核验结果**：识别为 `diabetes_glycemic` + `dyslipidemia` + `hyperuricemia`，触发 `TG≥5.6` 急性胰腺炎防线（严格限脂禁酒尽快就医），绝不套用高血压模板。
+
+## 示例 3：医生初诊质控查漏（28岁 162/102 + 吸烟 FEV1/FVC 0.66）
+- **核验结果**：自动列出《WS/T 872》表 1 漏检 13 项（血钾/肌酐/尿常规/血脂/心电图等），并高亮 `<30岁初诊` 继发筛查转诊指征。
 """,
     },
 
@@ -984,7 +1052,7 @@ def validate_skill_zip(zip_path: Path) -> Dict[str, Any]:
 
 
 def build_all_epic_skills(root: Path = ROOT) -> Dict[str, Any]:
-    """构建全部 13 个 EPIC-Skill 目录与 Nexent v2.7.0 合规 ZIP 包，并产出校验清单。"""
+    """构建全部 EPIC-Skill 目录与 Nexent v2.7.0 合规 ZIP 包，并产出校验清单。"""
     pkg_root = root / "skills" / "epic_packages"
     zip_root = root / "skills" / "nexent_zips"
     scripts_src = root / "skills" / "scripts"

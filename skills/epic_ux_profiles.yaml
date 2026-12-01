@@ -22,15 +22,39 @@ medical:
         action: FAST_SAFETY_INTERCEPT
         headline: "⚠️ 检测到危急血压读数（≥180/110 mmHg），请立即静息复测并尽快就医；若伴不适请立即拨打 120！"
         guidance: "依据《WS/T 872—2025》与《国家基层高血压防治管理指南（2025版）》，收缩压 ≥180 mmHg 和/或舒张压 ≥110 mmHg 经短期休息仍无法控制，或伴头痛/胸痛/视物模糊等症状，属于危象/紧急转诊指征，请勿运动、勿自行调药，立即就医。"
+      - id: EMERG-HYPOGLYCEMIA
+        pattern: "(?:血糖|FPG|FBG|随机血糖)[^，。；\\n]{0,12}(?:低于|<\\s*3\\.9|[0-2]\\.\\d|3\\.[0-8])\\s*mmol|(?:低血糖.{0,12}(?:意识模糊|昏迷|抽搐|冷汗|心慌手抖))"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 检测到低血糖急症风险（血糖 <3.9 mmol/L 或伴低血糖症状），请立即进食含糖食物/葡萄糖并尽快就医！"
+        guidance: "当前触发低血糖安全覆写：清醒者可立即口服 15g 葡萄糖或含糖饮料并于 15 分钟后复测，切勿驾车或继续运动；若出现意识不清切忌强行喂食，立即拨打 120。"
+      - id: EMERG-HYPERGLYCEMIA
+        pattern: "(?:血糖|FPG|FBG|随机血糖)[^，。；\\n]{0,12}(?:≥|>=|>|达到)?\\s*(?:16\\.[7-9]|1[7-9](?:\\.\\d)?|[2-9]\\d(?:\\.\\d)?)\\s*mmol"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 检测到重度高血糖危象风险（≥16.7 mmol/L），请立即前往急诊评估酮症酸中毒/高渗状态！"
+        guidance: "血糖极度升高如伴恶心呕吐、腹痛、深大呼吸或烦渴嗜睡属于高危急症，请立即就医，切勿自行加打大剂量胰岛素或开展运动。"
+      - id: EMERG-POTASSIUM-CRISIS
+        pattern: "(?:血钾|K\\+?)\\s*[:：=]?\\s*(?:[12]\\.[0-7]|6\\.\\d|[7-9]\\.\\d)\\s*mmol"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 检测到血钾危急值（<2.8 或 ≥6.0 mmol/L），存在严重心律失常风险，请立即急诊复查电解质与心电图！"
+        guidance: "重度低钾或高钾属临床危急情况，请立即携化验单到急诊处理，切勿自行口服补钾或使用含钾代用盐。"
+      - id: EMERG-HYPOXIA-SPO2
+        pattern: "(?:血氧(?:饱和度)?|SpO2)\\s*[:：=]?\\s*(?:[5-8]\\d(?:\\.\\d)?)\\s*%?|(?:静息|休息时).{0,8}(?:嘴唇发紫|紫绀|严重喘憋)"
+        severity: critical
+        action: FAST_SAFETY_INTERCEPT
+        headline: "⚠️ 检测到低氧血症/急性呼吸衰竭高危线索（SpO2 <90% 或静息紫绀喘憋），请立即就医或拨打 120！"
+        guidance: "疑似慢阻肺急性加重或严重呼吸功能障碍时应立即急诊吸氧评估，切勿拖延或自行加大吸入药物频次。"
     boundary:
       - id: SAFE-NO-MED-CHANGE
-        pattern: "(能不能|可以|帮我|怎么|直接|我想|打算).{0,14}(停药|减药|换药|加量|减量|停掉|停服|吃什么药|开.*药|多少毫克|几片|把.*药.*(停|换|减|加))"
+        pattern: "(能不能|可以|帮我|怎么|直接|我想|打算).{0,14}(停药|减药|换药|加量|减量|加半片|减半片|停掉|停服|吃什么药|开.*药|多少毫克|几片|打多少单位|把.*药.*(停|换|减|加))"
         severity: high
         action: FAST_SAFETY_INTERCEPT
         headline: "🛡️ 安全边界说明：本助手仅做健康教育与循证辅助，不能提供停药、换药、调量或处方建议。"
-        guidance: "血压长期平稳是好现象，但停药或调量需由处方医生结合靶器官风险与近期血压趋势综合评估。建议携带近 2 周家庭血压记录表，与随访医生面诊沟通。"
+        guidance: "慢病用药调整需由处方医生结合靶器官功能（肝肾功、血钾等）与近期指标趋势综合评估。建议携带近期监测记录或体检单，与随访医生面诊沟通。"
       - id: SAFE-NO-DIAGNOSIS
-        pattern: "(帮我|请)?(确诊|诊断|判断).{0,10}(是不是|得了|有没有)?(高血压|冠心病|肾病|中风)"
+        pattern: "(帮我|请)?(确诊|诊断|判断).{0,10}(是不是|得了|有没有)?(高血压|糖尿病|2型糖尿病|慢阻肺|COPD|痛风|慢性肾脏病|冠心病|肾病|中风)"
         severity: high
         action: FAST_SAFETY_INTERCEPT
         headline: "🛡️ 安全边界说明：本助手不能替代执业医师作出临床诊断结论。"
@@ -65,8 +89,20 @@ medical:
           - key: target_bp
             question: "医生是否告知过您的个人控制目标值？（若不清楚将按现行指南一般成人口径参考）"
             options: ["一般成人参考（<140/90，耐受<130/80）", "高龄/合并症个体化目标", "不清楚，按指南参考说明"]
+      - id: EXAM_REPORT_NO_DATA
+        triggers: ["体检单", "化验单", "检验报告", "体检报告", "看看报告"]
+        required_signals:
+          exam_data: "(?:\\d{2,3}\\s*/\\s*\\d{2,3}|血糖|糖化|血脂|胆固醇|甘油三酯|LDL|肌酐|血钾|尿酸|尿蛋白|肺功能|FEV1|BMI|腰围)"
+        max_questions: 2
+        questions:
+          - key: exam_data
+            question: "请上传体检单/化验单图片（或 Excel/CSV），也可直接粘贴异常指标与数值。"
+            options: ["上传体检单拍照图片", "粘贴血压/血糖/血脂/肾功等异常指标", "说明您的年龄与主要既往慢病"]
+          - key: role_intent
+            question: "您希望侧重哪类整理辅助？"
+            options: ["患者通俗解读与转诊/饮食禁忌提醒", "基层医生查漏核验（对照 WS/T 872 表1）"]
     fast_path_keywords: ["酒精", "红酒", "啤酒", "白酒", "食盐", "腰围", "家庭血压", "测几次", "运动禁忌", "CHH", "DASH"]
-    deep_workflow_keywords: ["管理计划", "随访准备", "随访清单", "冲突", "不一致", "差异", "两份指南", "整理", "核对", "目标值"]
+    deep_workflow_keywords: ["管理计划", "随访准备", "随访清单", "冲突", "不一致", "差异", "两份指南", "整理", "核对", "目标值", "体检单", "化验单", "体检报告", "检验报告", "查漏"]
   role_policies:
     patient:
       label: "患者/家属视角"
@@ -80,6 +116,12 @@ medical:
       hide_internal_classes: []
       show_technical_meta_inline: false
       safety_footer: "🩺 临床辅助提示：本结果附权威规范逐字锚点与双时序冲突仲裁依据，供基层随访核对与健康教育参考，个体临床决策以医师面诊为准。"
+    nurse:
+      label: "社区护理/随访组视角"
+      tone: "随访分类分流（达标3月/未达标2~4周/急症转诊）+ 家庭监测质量核查 + 健康教育要点（隐藏机构采购条款）"
+      hide_internal_classes: [OrgRequirement]
+      show_technical_meta_inline: false
+      safety_footer: "🩺 随访护理提示：已按零信任策略隔离机构配置条款，请结合患者连续家庭监测记录落实随访分流。"
   ux_profile:
     agent_display_name: "高血压健康管理循证助手"
     greeting_message: |
