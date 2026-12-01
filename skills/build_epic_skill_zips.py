@@ -334,7 +334,7 @@ EPIC_SKILLS: List[Dict[str, Any]] = [
             "严格执行 Slot-First 分诊（缺关键血压/人群前提先抛 ≤3 题轻选项，拒绝盲跑 80 秒）→ 确定性数据整理 → "
             "图谱+原文双通道并行检索 → 交叉核验 → 独立 A2A 双签 → 显性人工确认门。"
         ),
-        "bundled_scripts": ["triage_and_clarify.py", "bp_record_analyzer.py", "chronic_exam_analyzer.py", "response_formatter.py"],
+        "bundled_scripts": ["triage_and_clarify.py", "bp_record_analyzer.py", "chronic_exam_analyzer.py", "msk_bone_rheum_analyzer.py", "response_formatter.py"],
         "schema": {
             "days": {
                 "type": "number",
@@ -461,6 +461,63 @@ EPIC_SKILLS: List[Dict[str, Any]] = [
 
 ## 示例 3：医生初诊质控查漏（28岁 162/102 + 吸烟 FEV1/FVC 0.66）
 - **核验结果**：自动列出《WS/T 872》表 1 漏检 13 项（血钾/肌酐/尿常规/血脂/心电图等），并高亮 `<30岁初诊` 继发筛查转诊指征。
+""",
+    },
+    {
+        "name": "msk-bone-rheum-review",
+        "legacy_name": "msk_bone_rheum_review",
+        "display_zh": "骨骼与风湿免疫慢病体检随访解读",
+        "category": "medical",
+        "skill_type": "agent_skill",
+        "tags": ["medical", "osteoporosis", "rheumatology", "das28", "epic-skill"],
+        "description": (
+            "面向骨质疏松症、骨关节炎（OA）、类风湿关节炎（RA）与强直性脊柱炎（AS）的多模态体检与风湿随访解读技能。"
+            "必须先在断网沙箱运行 scripts/msk_bone_rheum_analyzer.py 确定性计算 OSTA 指数、WHO 骨密度 T 值分层、"
+            "25-(OH)D 单位换算(nmol/L÷2.5)、DAS28-ESR/CRP 活动度及 eGFR<35 肾损禁忌，再调用原生 MCP 补全双指南对照与 A2A 安全双签。"
+        ),
+        "bundled_scripts": ["msk_bone_rheum_analyzer.py", "response_formatter.py"],
+        "schema": {
+            "role": {
+                "type": "string",
+                "required": False,
+                "default": "patient",
+                "description": "Audience perspective: patient, doctor, or nurse",
+                "description_zh": "输出视角（patient 患者白话版 / doctor 临床医生版 / nurse 护理随访版）",
+            },
+        },
+        "triage_contract": {
+            "safety_override": "发现马尾综合征(剧烈腰背痛+下肢无力/大小便障碍)、单关节红肿热痛+高热、血钙>3.0 mmol/L 危象时首行急症覆写并严禁推拿运动。",
+            "clarify_if_missing": "若用户仅咨询“骨密度怎么样/风湿指标怎么看”且未传图、文件或数值，先返 3 题轻追问引导补全 T值、血钙/25-(OH)D、RF/抗CCP/ESR。",
+            "hitl_gate": "只做评分计算、规范查漏与跨病种禁忌提示，不做诊断或开药；重点核对甲氨蝶呤每周1次红线、地舒单抗禁擅停及 eGFR<35 禁双膦酸盐/口服NSAIDs。",
+            "next_actions": [
+                "依据骨密度与关节受累情况输出安全防跌倒/非负重康复运动清单",
+                "携 OSTA/DAS28 摘要与肾功禁忌核对表至骨松或风湿专科复诊",
+            ],
+        },
+        "steps": [
+            "多模态双轨预处理：若为 DXA 骨密度/化验单拍照图片，先调 `analyze_image` 原文提取 T值/Z值、25-(OH)D、血钙、肌酐/eGFR、身高缩短、体重年龄；若为 CSV/Excel 随访表，先调 `download_from_s3` 落盘工作区。",
+            "确定性计算（必跑）：调用 `run_skill_script` 运行 `scripts/msk_bone_rheum_analyzer.py`（传 `--text` 或 `--file`）精确计算 OSTA、DAS28-ESR/CRP、25-(OH)D 换算与 `CONTRA-CKD-NSAID-BISPHOS` 交叉禁忌。",
+            "跨指南证据补全：调用原生 MCP `retrieve_htn_evidence_bundle`（或 `compare_guideline_versions`）取回骨松 25-(OH)D（≥20 vs ≥30 ng/mL）与筛查年龄（女65/男70 vs ≥50岁OSTA≤-1）对照依据，严禁向患者泄漏机构骨密度仪配置条款（ADR-001）。",
+            "A2A 独立双签与纯 Markdown 输出：核验不包含甲氨蝶呤每日误服、地舒单抗擅停及肾损推口服止痛药后输出四层结构。",
+        ],
+        "code_example": (
+            '# 1) 沙箱内确定性计算 OSTA、T值分级、25-(OH)D 换算与 eGFR 禁忌：\n'
+            'msk_res = run_skill_script(\n'
+            '    skill_name="msk-bone-rheum-review",\n'
+            '    script_path="scripts/msk_bone_rheum_analyzer.py",\n'
+            '    params=\'--text "绝经后女68岁，体重48kg，腰椎T值-2.9，25(OH)D 14.2 ng/mL，肌酐176" --role patient\'\n'
+            ')\n'
+            'print(msk_res)\n'
+            '# 2) 原生 MCP 检索骨骼风湿多跳管理动作与跨指南冲突对照：\n'
+            'ev = retrieve_htn_evidence_bundle(topic="骨质疏松 维生素D 筛查 肾损", condition_name="骨质疏松症", limit=6)'
+        ),
+        "examples_md": """# msk-bone-rheum-review 使用示例
+
+## 示例 1：绝经后女性重度骨松合并 CKD 4 期（eGFR 26）
+- **核验结果**：精确算出 OSTA=-4.0、腰椎 T=-2.9（重度骨松指征）+ 身高缩短 4.5cm 排查椎体骨折 + 拦截 eGFR<35 禁用双膦酸盐与口服布洛芬/NSAIDs，提醒地舒单抗切忌擅停。
+
+## 示例 2：类风湿关节炎随访计算 DAS28 与用药安全
+- **核验结果**：TJC28=8、SJC28=6、ESR=48、CRP=26、GH=60 → `DAS28-ESR=5.82 (>5.1 高活动度)`，强制高亮“甲氨蝶呤(MTX)仅每周1次，严禁每日服用”。
 """,
     },
 

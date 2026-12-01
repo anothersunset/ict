@@ -180,35 +180,58 @@ def run_evidence_completion(
                 ent["props"] = props
                 filled["populations_marked_unspecified"] += 1
 
-        # 缺口 3：孤岛 ManagementAction 挂接顶层主题节点 高血压（须来源 chunk 含“高血压”）
+        # 缺口 3：孤岛 ManagementAction 自动多病种挂接 ChronicCondition（消除“高血压”硬编码，支持全慢病横向扩展）
         if cls in ("ManagementAction", "BehaviorFactor") and nm_n not in connected_nodes:
             gaps_before["orphan_action_or_factor"] += 1
             src_ch = chunks_map.get(ent.get("chunk_id") or "", {})
             txt = f"{ent.get('quote', '')} {src_ch.get('text', '')}"
-            if cls == "ManagementAction" and "高血压" in txt:
-                rkey = ("INCLUDES_ACTION", norm_ws("高血压"), nm_n)
-                if rkey not in added_rel_keys:
-                    new_rel = {
-                        "candidate_id": f"COMP-R{len(added_relations) + 1:04d}",
-                        "kind": "relation",
-                        "rel_type": "INCLUDES_ACTION",
-                        "from": "高血压",
-                        "to": nm,
-                        "condition_note": "T6孤岛消解(原文明确归属高血压管理)",
-                        "quote": ent.get("quote", ""),
-                        "chunk_id": ent.get("chunk_id", ""),
-                        "page": ent.get("page", 0),
-                        "source_id": ent.get("source_id", ""),
-                        "modality": ent.get("modality", "text"),
-                        "confidence": 0.85,
-                        "status": "pass",
-                        "completed_by": "T6_evidence_completion",
-                    }
-                    new_rel["content_fingerprint"] = content_fingerprint(new_rel)
-                    added_relations.append(new_rel)
-                    added_rel_keys.add(rkey)
-                    connected_nodes.add(nm_n)
-                    filled["orphans_linked_to_condition"] += 1
+            if cls == "ManagementAction":
+                cond_pool: Dict[str, Tuple[str, List[str]]] = {}
+                seed_p = root / "ontology" / "schema" / "terminology_seed_v2.csv"
+                if seed_p.exists():
+                    for r in csv.DictReader(seed_p.read_text(encoding="utf-8-sig").splitlines()):
+                        if (r.get("class") or "").strip() == "ChronicCondition":
+                            cn = (r.get("canonical_zh") or "").strip()
+                            if cn:
+                                aliases = [x.strip() for x in (r.get("aliases") or "").split(";") if x.strip()]
+                                cond_pool[cn] = (cn, [cn] + aliases)
+                for cc in entities:
+                    if cc.get("cls") == "ChronicCondition":
+                        cn = eff_name(cc)
+                        if cn and cn not in cond_pool:
+                            cond_pool[cn] = (cn, [cn])
+                if "高血压" not in cond_pool:
+                    cond_pool["高血压"] = ("高血压", ["高血压"])
+                txt_n = norm_quote(txt)
+                matched_cond = ""
+                for cn, kws in sorted(cond_pool.values(), key=lambda item: -len(item[0])):
+                    if any(norm_quote(kw) and norm_quote(kw) in txt_n for kw in kws):
+                        matched_cond = cn
+                        break
+                if matched_cond:
+                    rkey = ("INCLUDES_ACTION", norm_ws(matched_cond), nm_n)
+                    if rkey not in added_rel_keys:
+                        new_rel = {
+                            "candidate_id": f"COMP-R{len(added_relations) + 1:04d}",
+                            "kind": "relation",
+                            "rel_type": "INCLUDES_ACTION",
+                            "from": matched_cond,
+                            "to": nm,
+                            "condition_note": f"T6孤岛消解(原文明确归属{matched_cond}管理)",
+                            "quote": ent.get("quote", ""),
+                            "chunk_id": ent.get("chunk_id", ""),
+                            "page": ent.get("page", 0),
+                            "source_id": ent.get("source_id", ""),
+                            "modality": ent.get("modality", "text"),
+                            "confidence": 0.85,
+                            "status": "pass",
+                            "completed_by": "T6_evidence_completion",
+                        }
+                        new_rel["content_fingerprint"] = content_fingerprint(new_rel)
+                        added_relations.append(new_rel)
+                        added_rel_keys.add(rkey)
+                        connected_nodes.add(nm_n)
+                        filled["orphans_linked_to_condition"] += 1
 
     completed_all = entities + relations + added_relations
     report = {

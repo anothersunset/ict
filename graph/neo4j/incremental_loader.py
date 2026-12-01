@@ -124,6 +124,40 @@ def apply_v2_delta_to_neo4j(
         )
         n_base_rels += 1
 
+    # 2.5) 为新增外部来源（如 SRC-021..023 骨松风湿指南）创建目标版本内的 GuidelineDocument 节点
+    all_new_sids = {
+        str(c.get("source_id") or "").strip()
+        for c in (list(completed_candidates) + [cl for tb in (discovered_topics or []) for cl in (tb.get("clauses") or [])])
+        if str(c.get("source_id") or "").strip()
+    }
+    for sid in sorted(all_new_sids):
+        if sid in doc_eid_by_src:
+            continue
+        cat = catalog.get(sid, {})
+        auth = AUTHORITY_MAP.get(sid, {})
+        d_props = {
+            "doc_id": f"{sid}@{target_gv}",
+            "source_id": sid,
+            "title": str(cat.get("title") or sid),
+            "doc_no": str(cat.get("doc_no") or ""),
+            "publisher": str(cat.get("publisher") or ""),
+            "publish_date": str(cat.get("publish_date") or auth.get("valid_from") or "2024-01-01"),
+            "effective_date": str(cat.get("effective_date") or auth.get("valid_from") or "2024-01-01"),
+            "authority_rank": int(auth.get("authority_rank") or 3),
+            "authority_label": str(auth.get("authority_label") or "领域临床指南"),
+            "valid_from": str(auth.get("valid_from") or cat.get("effective_date") or "2024-01-01"),
+            "publish_year": int(auth.get("publish_year") or 2024),
+            "graph_version": target_gv,
+            "introduced_in": target_gv,
+            "deprecated_in": "",
+            "ingested_at": ingested_at,
+        }
+        created_doc = db.run(
+            "CREATE (d:GuidelineDocument) SET d = $props RETURN elementId(d) AS new_eid",
+            {"props": d_props},
+        )
+        doc_eid_by_src[sid] = created_doc[0]["new_eid"]
+
     # 3) 增量 MERGE 新实体 + EvidenceFragment + EXTRACTED_FROM / SUPPORTED_BY
     entities = [c for c in completed_candidates if c.get("kind") == "entity" and c.get("status", "pass") != "blocked"]
     relations = [c for c in completed_candidates if c.get("kind") == "relation" and c.get("status", "pass") != "blocked"]

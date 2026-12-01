@@ -517,6 +517,13 @@ RE_BP_VAL = re.compile(r"\d{2,3}\s*/\s*\d{2,3}\s*(?:mmHg)?", re.I)
 RE_AGE_VAL = re.compile(r"(?:[≥>=＜<]\s*)?\d{2}\s*(?:周岁|岁)")
 RE_SALT_VAL = re.compile(r"(?:[＜<]\s*)?\d+(?:\.\d+)?\s*(?:g|克|mg|毫克)", re.I)
 RE_WAIST_VAL = re.compile(r"(?:[＜<]\s*)?\d{2,3}\s*cm", re.I)
+RE_TSCORE_VAL = re.compile(r"[≤<>≥-]?\s*-\d+(?:\.\d+)?(?:\s*SD)?", re.I)
+RE_VITD_VAL = re.compile(r"\d+(?:\.\d+)?\s*(?:ng\s*/\s*mL|nmol\s*/\s*L)", re.I)
+RE_CALC_VAL = re.compile(r"\d{3,4}\s*mg(?:/d)?", re.I)
+RE_HBA1C_VAL = re.compile(r"\d+(?:\.\d+)?\s*%")
+RE_LDLC_VAL = re.compile(r"\d+(?:\.\d+)?\s*mmol/L", re.I)
+RE_FEV1_FVC_VAL = re.compile(r"0\.[67]\d?")
+RE_PROTEIN_GKG_VAL = re.compile(r"\d+(?:\.\d+)?(?:\s*[~～-]\s*\d+(?:\.\d+)?)?\s*g\s*/?\s*\(?kg[·・./]?(?:d|日)\)?", re.I)
 
 
 def extract_threshold_signatures(text: str) -> Dict[str, List[str]]:
@@ -527,6 +534,13 @@ def extract_threshold_signatures(text: str) -> Dict[str, List[str]]:
         "age": sorted({m.group(0) for m in RE_AGE_VAL.finditer(t)}),
         "salt": sorted({m.group(0) for m in RE_SALT_VAL.finditer(t)}),
         "waist": sorted({m.group(0) for m in RE_WAIST_VAL.finditer(t)}),
+        "t_score": sorted({m.group(0) for m in RE_TSCORE_VAL.finditer(t)}),
+        "vitd": sorted({m.group(0) for m in RE_VITD_VAL.finditer(t)}),
+        "calcium": sorted({m.group(0) for m in RE_CALC_VAL.finditer(t)}),
+        "hba1c": sorted({m.group(0) for m in RE_HBA1C_VAL.finditer(t)}),
+        "ldlc": sorted({m.group(0).lower() for m in RE_LDLC_VAL.finditer(t)}),
+        "fev1_fvc": sorted({m.group(0) for m in RE_FEV1_FVC_VAL.finditer(t)}),
+        "protein_gkg": sorted({m.group(0).lower() for m in RE_PROTEIN_GKG_VAL.finditer(t)}),
     }
 
 
@@ -609,6 +623,97 @@ def _heuristic_conflict_judge(
             "diff_note": "两份文档对筛查与管理年龄范围口径一致并互为补充",
             "confidence": 0.86,
         }
+
+    if val_type == "vitd_calcium_threshold":
+        has_20_a = bool(re.search(r"(?:20\s*ng\s*/\s*mL|50\s*nmol\s*/\s*L)", qa, re.I))
+        has_30_a = bool(re.search(r"(?:30\s*ng\s*/\s*mL|75\s*nmol\s*/\s*L)", qa, re.I))
+        has_20_b = bool(re.search(r"(?:20\s*ng\s*/\s*mL|50\s*nmol\s*/\s*L)", qb, re.I))
+        has_30_b = bool(re.search(r"(?:30\s*ng\s*/\s*mL|75\s*nmol\s*/\s*L)", qb, re.I))
+        if (has_20_a and not has_30_a and has_30_b) or (has_20_b and not has_30_b and has_30_a):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "达标阈值分层差异：2022版对一般成人以25-(OH)D≥20 ng/mL(50 nmol/L)为基本充足，2023老年/2024基层指南对骨质疏松与高危跌倒骨折人群提高至≥30 ng/mL(75 nmol/L)",
+                "confidence": 0.91,
+            }
+
+    if val_type == "bmd_age_threshold":
+        has_65_a = ("65岁" in qa or "70岁" in qa or "65 岁" in qa or "70 岁" in qa)
+        has_osta_a = ("osta" in qa.lower() or "50岁" in qa or "50 岁" in qa)
+        has_65_b = ("65岁" in qb or "70岁" in qb or "65 岁" in qb or "70 岁" in qb)
+        has_osta_b = ("osta" in qb.lower() or "50岁" in qb or "50 岁" in qb)
+        if (has_65_a and not has_osta_a and has_osta_b) or (has_65_b and not has_osta_b and has_osta_a):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": False,
+                "diff_note": "筛查口径差异：2022专科指南推荐无危险因素女≥65岁/男≥70岁常规DXA筛查，基层/老年指南将关口前移至≥50岁高危人群先以OSTA/筛查工具识别后再转诊DXA",
+                "confidence": 0.90,
+            }
+
+    if val_type == "dm_glycemic_threshold":
+        has_loose_a = bool(re.search(r"(?:7\.5%|8\.0%|8\.5%|宽松|老年|低血糖风险)", qa))
+        has_loose_b = bool(re.search(r"(?:7\.5%|8\.0%|8\.5%|宽松|老年|低血糖风险)", qb))
+        if (set(sa["hba1c"]) != set(sb["hba1c"])) and (has_loose_a != has_loose_b or ("16.7" in qa) != ("16.7" in qb)):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": False,
+                "diff_note": "血糖控制分层差异：基层多数非妊娠成人遵循 HbA1c <7.0% 统一基线目标，专科/老年场景依据预期寿命与低血糖风险放宽至 <7.5%~<8.0% 并明确急症转诊切点",
+                "confidence": 0.89,
+            }
+
+    if val_type == "lipid_ldlc_threshold":
+        has_ultra_a = bool(re.search(r"(?:1\.4|超高危)", qa))
+        has_ultra_b = bool(re.search(r"(?:1\.4|超高危)", qb))
+        has_basic_a = bool(re.search(r"(?:1\.8|2\.6|3\.4)", qa))
+        has_basic_b = bool(re.search(r"(?:1\.8|2\.6|3\.4)", qb))
+        if (has_ultra_a and not has_ultra_b and has_basic_b) or (has_ultra_b and not has_ultra_a and has_basic_a) or (set(sa["ldlc"]) != set(sb["ldlc"]) and bool(sa["ldlc"] and sb["ldlc"])):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "降脂LDL-C目标层级差异：专科/新指南区分超高危(<1.4 mmol/L)与极高危(<1.8 mmol/L)/高危(<2.6 mmol/L)，基层管理路径更突出首诊ASCVD危险分层与常见启动阈值",
+                "confidence": 0.90,
+            }
+
+    if val_type == "copd_group_threshold":
+        has_abe_a = bool(re.search(r"\bABE\b|A[、,]?\s*B[、,和及]?\s*E\s*组|E\s*组", qa))
+        has_abe_b = bool(re.search(r"\bABE\b|A[、,]?\s*B[、,和及]?\s*E\s*组|E\s*组", qb))
+        has_abcd_a = bool(re.search(r"\bABCD\b|C\s*组[、,和及]?\s*D\s*组|[A-D]\s*组", qa))
+        has_abcd_b = bool(re.search(r"\bABCD\b|C\s*组[、,和及]?\s*D\s*组|[A-D]\s*组", qb))
+        if (has_abe_a and not has_abe_b and has_abcd_b) or (has_abe_b and not has_abe_a and has_abcd_a):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "慢阻肺评估分组代际更替：2018/2021版沿用ABCD四组，2024基层指南已将高急性加重风险的C/D组合并为ABE三组",
+                "confidence": 0.93,
+            }
+
+    if val_type == "as_diag_evolution":
+        has_ny_a = ("纽约" in qa or "X线" in qa)
+        has_ny_b = ("纽约" in qb or "X线" in qb)
+        has_mri_a = ("ASAS" in qa.upper() or "MRI" in qa.upper() or "磁共振" in qa)
+        has_mri_b = ("ASAS" in qb.upper() or "MRI" in qb.upper() or "磁共振" in qb)
+        has_new22_a = bool(re.search(r"低剂量|半冠状|ASDAS|司库奇尤", qa, re.I))
+        has_new22_b = bool(re.search(r"低剂量|半冠状|ASDAS|司库奇尤", qb, re.I))
+        if (has_mri_a and not has_mri_b and has_ny_b) or (has_mri_b and not has_mri_a and has_ny_a) or (has_new22_a != has_new22_b):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "强直性脊柱炎诊断与治疗演进：2010旧版侧重普通X线/纽约标准与传统合成DMARDs，2022规范进一步强调半冠状切面MRI/低剂量骶髂关节CT、ASDAS<2.1达标及IL-17/TNF生物制剂（明确传统DMARDs对中轴病变无效）",
+                "confidence": 0.91,
+            }
+
+    if val_type == "ckd_nutrition_threshold":
+        has_low_p_a = bool(re.search(r"0\.[678]|低蛋白饮食|限蛋白", qa))
+        has_low_p_b = bool(re.search(r"0\.[678]|低蛋白饮食|限蛋白", qb))
+        has_dial_or_scr_a = bool(re.search(r"1\.[02]|透析|UACR|尿白蛋白|早筛|筛查", qa))
+        has_dial_or_scr_b = bool(re.search(r"1\.[02]|透析|UACR|尿白蛋白|早筛|筛查", qb))
+        if (has_low_p_a and has_dial_or_scr_b and not has_low_p_b) or (has_low_p_b and has_dial_or_scr_a and not has_low_p_a) or (bool(re.search(r"0\.[68]", qa)) and bool(re.search(r"1\.[02]", qb))) or (bool(re.search(r"0\.[68]", qb)) and bool(re.search(r"1\.[02]", qa))):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": False,
+                "diff_note": "CKD营养与监测分期差异：非透析CKD 3~5期需限制蛋白摄入(0.6~0.8 g/kg/d)并严格控钾限磷，进入透析后蛋白目标升至1.0~1.2 g/kg/d，早期阶段则重在eGFR+UACR年度双筛",
+                "confidence": 0.89,
+            }
 
     return {
         "relation": "COMPLEMENTS",

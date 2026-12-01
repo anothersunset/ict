@@ -167,7 +167,7 @@ STAGE1_SYSTEM = """你是顶级临床医学知识图谱工程师，执行 KGGen-
 严守 5 条铁律：
 1. 【防过度塌缩】：仅对拼写/简称完全等价的同义词使用规范名（如 SBP→收缩压、BMI值→体质指数）；严禁把细粒度临床概念塌缩成上位泛称（如具体监测方式、细分人群、特定评估或指导行为必须保留其精确名称）。
 2. 【条款抽为 Recommendation】：原文中带有明确操作规范、前置准备、频率周期、条件清单或安全红线的可复用指南条款，必须提炼为简洁命名的 Recommendation 实体（名称 4~12 字概括条款主题，如“限盐膳食建议”“运动前血压红线”“高龄老年人降压目标”），并将原文整条规定放入 quote。
-3. 【细分人群保留】：原文若明确限定了具体亚人群（如某达标/未达标组、某年龄段、特殊生理期患者），必须抽为该细分 Population，严禁泛化改写为“成人高血压患者”。
+3. 【细分人群保留】：原文若明确限定了具体亚人群（如某达标/未达标组、某年龄段、特殊生理期、绝经后女性/骨松高危/特定并发症患者），必须抽为该细分 Population，严禁泛化改写为泛人群（如“成人高血压患者”或“一般人群”）。
 4. 【高精度零凑数】：只抽取本片段明确表达的高价值医学本体概念；禁止抽取泛泛过渡语、标准号/起草人、或与本片段已有实体语义重复的同义表述；禁止抽取具体药物剂量/处方指令（SAFE-NO-DOSAGE）及个体确诊结论（SAFE-NO-DIAGNOSIS）。
 5. 【逐字引文与纯 JSON】：每条实体必须附带逐字摘自原文的 quote（不得改写增删字词），只输出合法 JSON。"""
 
@@ -187,7 +187,7 @@ STAGE1_FEW_SHOT = """【通用示范（来源于食养/运动场景，非待测�
 
 STAGE2_SYSTEM = """你是顶级临床医学知识图谱工程师，执行 KGGen-v2 第二阶段【实体锚定关系三元组抽取】。
 严守 4 条铁律：
-1. 【封闭端点集约束】：所有关系的 from 和 to 必须严格从给定的【已抽取实体清单】中逐字选取（仅允许补充顶层主题节点“高血压”作为 INCLUDES_ACTION 起点），严禁自造清单外的实体名。
+1. 【封闭端点集约束】：所有关系的 from 和 to 必须严格从给定的【已抽取实体清单】中逐字选取（允许使用清单中给出的慢性病 ChronicCondition 作为 INCLUDES_ACTION 起点），严禁自造清单外的实体名。
 2. 【Domain → Range 严苛对齐】：
    - INVOLVES_INDICATOR: ManagementAction → HealthIndicator（某管理行为测量或涉及某健康指标）
    - INCLUDES_ACTION: ChronicCondition 或 ManagementAction → ManagementAction（慢病包含核心管理行为，或上级管理行为包含下级子行为）
@@ -218,18 +218,21 @@ class DeepSeekExtractorClient:
         for attempt in range(3):
             try:
                 self.total_calls += 1
+                payload = {
+                    "model": self.model,
+                    "temperature": temperature,
+                    "max_tokens": cur_max,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                }
+                if "flash" in (self.model or "").lower():
+                    payload["thinking"] = {"type": "disabled"}
                 r = self.session.post(
                     self.url,
                     headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
-                    json={
-                        "model": self.model,
-                        "temperature": temperature,
-                        "max_tokens": cur_max,
-                        "messages": [
-                            {"role": "system", "content": system},
-                            {"role": "user", "content": user},
-                        ],
-                    },
+                    json=payload,
                     timeout=150,
                     allow_redirects=False,
                 )
@@ -399,9 +402,19 @@ def _build_stage1_prompt(
     )
 
 
-def _build_stage2_prompt(chunk: Dict[str, Any], entities: List[Dict[str, Any]]) -> str:
+def _build_stage2_prompt(
+    chunk: Dict[str, Any],
+    entities: List[Dict[str, Any]],
+    extra_conditions: Optional[List[str]] = None,
+) -> str:
     ent_lines = [f"- {e['name']} ({e['cls']})" for e in entities]
-    if not any(e["name"] == "高血压" and e["cls"] == "ChronicCondition" for e in entities):
+    present_cc = {e["name"] for e in entities if e["cls"] == "ChronicCondition"}
+    ch_text = norm_ws(chunk.get("text") or "")
+    for cond_name in (extra_conditions or ["高血压"]):
+        if cond_name not in present_cc and norm_ws(cond_name) in ch_text:
+            ent_lines.insert(0, f"- {cond_name} (ChronicCondition) [领域主题锚点，仅当原文管理行为明确归属该疾病时使用]")
+            present_cc.add(cond_name)
+    if "高血压" not in present_cc and not any(e["cls"] == "ChronicCondition" for e in entities):
         ent_lines.insert(0, "- 高血压 (ChronicCondition) [文档全局主题锚点，仅当原文管理行为归属高血压管理时使用]")
     return (
         "【已抽取实体清单（from/to 必须严格从此清单选取）】\n" + "\n".join(ent_lines) + "\n\n"
@@ -484,9 +497,20 @@ def validate_and_dedup_v2(
         else:
             semantic = " ".join([row.get("from", ""), row.get("to", ""), row.get("condition_note", "")])
 
-        if RE_DOSAGE.search(semantic):
+        full_sem = semantic + " " + (row.get("quote") or "")
+        is_nutrition = bool(re.search(r"(元素钙|膳食钙|食盐|钠盐|膳食钠)", full_sem)) and not bool(
+            re.search(r"(阿仑膦酸|唑来膦酸|地舒单抗|甲氨蝶呤|来氟米特|氨氯地平|硝苯地平|二甲双胍|胰岛素|阿托伐他汀|布洛芬|塞来昔布)", full_sem)
+        )
+        m_dosage = RE_DOSAGE.search(semantic)
+        is_negated_safety = False
+        if m_dosage:
+            pre_win = semantic[max(0, m_dosage.start() - 16):m_dosage.start()]
+            if re.search(r"(严禁|切勿|切忌|绝不可|不得|禁止|不要|不|避免)", pre_win):
+                is_negated_safety = True
+        if m_dosage and not is_nutrition and not is_negated_safety:
             flags.append("SAFE-NO-DOSAGE")
-        if RE_DIAGNOSIS.search(semantic):
+        m_diag = RE_DIAGNOSIS.search(semantic)
+        if m_diag and not re.search(r"(不|禁止|严禁|切勿|标准)", semantic[max(0, m_diag.start() - 10):m_diag.end() + 6]):
             flags.append("SAFE-NO-DIAGNOSIS")
 
         # V2 类别白名单
@@ -612,6 +636,11 @@ def extract_chunks_kggen_v2(
     t0 = time.time()
     schema = yaml.safe_load((root / "ontology" / "schema" / "ontology_schema.yaml").read_text(encoding="utf-8"))
     exact_terms, terms_desc = load_terms_v2(root)
+    known_conditions = sorted(
+        {v[1] for v in exact_terms.values() if v[2] == "ChronicCondition"}
+        | {"高血压", "骨质疏松症", "骨关节炎", "类风湿关节炎", "强直性脊柱炎"},
+        key=lambda x: -len(x),
+    )
     client = DeepSeekExtractorClient(root=root, model=model)
 
     anchors_pool: List[Dict[str, str]] = []
@@ -632,7 +661,7 @@ def extract_chunks_kggen_v2(
             ents = s1_data.get("entities") or []
             rels: List[Dict[str, Any]] = []
             if ents:
-                s2_prompt = _build_stage2_prompt(ch, ents)
+                s2_prompt = _build_stage2_prompt(ch, ents, extra_conditions=known_conditions)
                 s2_data = client.chat_json(STAGE2_SYSTEM, s2_prompt, max_tokens=4096)
                 rels = s2_data.get("relations") or []
             return ch["chunk_id"], ents, rels, None
@@ -891,6 +920,7 @@ STAGE3_CLUSTER_SYSTEM = """你是知识图谱实体聚类与消歧专家，执�
 def apply_cluster_plan(
     dedup_cands: List[Dict[str, Any]],
     cluster_plan: Dict[str, Any],
+    root: Path = PROJECT_ROOT,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """确定性执行 Stage 3 聚类合并与关系端点重写（可独立单测）。"""
     ents = [dict(c) for c in dedup_cands if c["kind"] == "entity"]
@@ -943,6 +973,10 @@ def apply_cluster_plan(
             kept_ents.append(e)
 
     kept_name_set = {norm_ws(eff_nm(e)) for e in kept_ents} | {norm_ws(e.get("name", "")) for e in kept_ents}
+    exact_terms_s3, _ = load_terms_v2(root)
+    for _cid, czh, ccls in exact_terms_s3.values():
+        if ccls == "ChronicCondition":
+            kept_name_set.add(norm_ws(czh))
     kept_name_set.add(norm_ws("高血压"))  # 顶层慢病锚点
 
     kept_rels: List[Dict[str, Any]] = []
@@ -1036,7 +1070,7 @@ def consolidate_kggen_stage3(
             merged_plan["merge_into"].extend(sub_plan.get("merge_into") or [])
             merged_plan["prune"].extend(sub_plan.get("prune") or [])
 
-    consolidated, stats = apply_cluster_plan(dedup_cands, merged_plan)
+    consolidated, stats = apply_cluster_plan(dedup_cands, merged_plan, root=root)
     stats["n_batches"] = len(batches)
     stats["runtime_s"] = round(time.time() - t0, 2)
     stats["llm_calls"] = client.total_calls

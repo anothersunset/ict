@@ -233,6 +233,41 @@ fusion_policy:
       keywords: [180/110, 转诊, 危象, 上级医院, 急症, 胸痛, 剧烈头痛]
       value_type: referral_threshold
       desc: 高血压危象/显著升高转诊处置路径须跨指南比对分级条件。
+    - id: SLOT-VITD-CALCIUM
+      topic_name: 骨质疏松防治钙剂与血清25(OH)D达标阈值
+      keywords: [维生素D, "25(OH)D", 25-羟维生素D, 20ng/mL, 30ng/mL, 元素钙, 800mg, 1000mg]
+      value_type: vitd_calcium_threshold
+      desc: 25-(OH)D 基本充足线(≥20 ng/mL)与老年/高危骨松临床达标目标(≥30 ng/mL)须跨指南双栏对照并提示高钙血症禁忌。
+    - id: SLOT-BMD-SCREEN-AGE
+      topic_name: 骨质疏松骨密度筛查起始年龄与高危初筛口径
+      keywords: [骨密度, DXA, 筛查, 65岁, 70岁, 50岁, OSTA, 绝经后]
+      value_type: bmd_age_threshold
+      desc: 全人群无危险因素 DXA 常规筛查年龄(女≥65岁/男≥70岁)与基层≥50岁 OSTA≤-1 高危前置初筛口径对照。
+    - id: SLOT-DM-GLYCEMIC-TARGET
+      topic_name: 2型糖尿病糖化血红蛋白与空腹血糖分级控制目标
+      keywords: [糖化血红蛋白, HbA1c, "7.0%", 空腹血糖, 基层糖尿病, 转诊]
+      value_type: dm_glycemic_threshold
+      desc: 2型糖尿病一般成人 HbA1c <7.0% 达标线与老年/低血糖高风险分层宽松目标对比。
+    - id: SLOT-LIPID-LDLC-TARGET
+      topic_name: 动脉粥样硬化性心血管病血脂LDL-C分层达标阈值
+      keywords: [LDL-C, 低密度脂蛋白, ASCVD, "1.8", "1.4", "2.6", "mmol/L", 极高危, 超高危]
+      value_type: lipid_ldlc_threshold
+      desc: ASCVD 超高危(<1.4 mmol/L)、极高危(<1.8 mmol/L)与高危(<2.6 mmol/L)及基层简化管理路径对照。
+    - id: SLOT-COPD-ASSESSMENT
+      topic_name: 慢阻肺综合评估分组演进(ABCD组升级为ABE组)与肺功能切点
+      keywords: [慢阻肺, 慢性阻塞性肺疾病, 综合评估, E组, D组, C组, A组, B组, ABE, ABCD, CAT, FEV1/FVC, "0.7", 急性加重]
+      value_type: copd_group_threshold
+      desc: 2018/2021版 GOLD ABCD 四分组与 2024版中国慢阻肺基层指南 ABE 三分组及 FEV1/FVC <0.70 口径演化对照。
+    - id: SLOT-AS-DIAGNOSIS-EVO
+      topic_name: 强直性脊柱炎诊断与影像评估演进(纽约X线vs低剂量CT/半冠状MRI/ASAS)
+      keywords: [强直性脊柱炎, 骶髂关节, HLA-B27, 纽约标准, ASAS, MRI, 半冠状, 低剂量]
+      value_type: as_diag_evolution
+      desc: 2010版指南偏重放射学纽约标准与 2022诊疗规范融合 ASAS-MRI 早期识别骶髂关节炎的演化对照。
+    - id: SLOT-CKD-NUTRITION-REDLINE
+      topic_name: 慢性肾脏病早期双指标筛查(eGFR+UACR)与分期蛋白摄入逆转红线
+      keywords: [慢性肾脏病, CKD, 低蛋白饮食, 蛋白质摄入, 透析, 限钾, 尿白蛋白, UACR, "0.6"]
+      value_type: ckd_nutrition_threshold
+      desc: 非透析 CKD 3~5 期限制蛋白(0.6~0.8 g/kg/d)与透析期高蛋白(1.0~1.2 g/kg/d)及 UACR+eGFR 联合筛查对照。
   non_functional_slots:
     - 随访评估检查项
     - 生活方式干预维度

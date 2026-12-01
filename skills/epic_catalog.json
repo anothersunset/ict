@@ -1,11 +1,11 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-12-01T09:50:08",
-  "total_skills": 14,
-  "medical_skills": 6,
+  "generated_at": "2026-12-01T18:36:52",
+  "total_skills": 15,
+  "medical_skills": 7,
   "generic_skills": 8,
-  "nexent_compliant_count": 14,
+  "nexent_compliant_count": 15,
   "all_compliant": true,
   "skills": [
     {
@@ -190,7 +190,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "guideline-evidence-search.zip",
-        "size_bytes": 13743,
+        "size_bytes": 14475,
         "skill_name": "guideline-evidence-search",
         "skill_md_lines": 42,
         "n_files": 5,
@@ -307,6 +307,7 @@
         "triage_and_clarify.py",
         "bp_record_analyzer.py",
         "chronic_exam_analyzer.py",
+        "msk_bone_rheum_analyzer.py",
         "response_formatter.py"
       ],
       "zip_file": "skills/nexent_zips/health-plan-draft.zip",
@@ -315,14 +316,15 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "health-plan-draft.zip",
-        "size_bytes": 46212,
+        "size_bytes": 58579,
         "skill_name": "health-plan-draft",
-        "skill_md_lines": 54,
-        "n_files": 8,
+        "skill_md_lines": 55,
+        "n_files": 9,
         "bundled_scripts": [
           "health-plan-draft/scripts/triage_and_clarify.py",
           "health-plan-draft/scripts/bp_record_analyzer.py",
           "health-plan-draft/scripts/chronic_exam_analyzer.py",
+          "health-plan-draft/scripts/msk_bone_rheum_analyzer.py",
           "health-plan-draft/scripts/response_formatter.py"
         ],
         "issues": []
@@ -377,13 +379,66 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "chronic-exam-report-review.zip",
-        "size_bytes": 26013,
+        "size_bytes": 26888,
         "skill_name": "chronic-exam-report-review",
         "skill_md_lines": 50,
         "n_files": 6,
         "bundled_scripts": [
           "chronic-exam-report-review/scripts/chronic_exam_analyzer.py",
           "chronic-exam-report-review/scripts/response_formatter.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "msk-bone-rheum-review",
+      "legacy_name": "msk_bone_rheum_review",
+      "display_zh": "骨骼与风湿免疫慢病体检随访解读",
+      "category": "medical",
+      "skill_type": "agent_skill",
+      "tags": [
+        "medical",
+        "osteoporosis",
+        "rheumatology",
+        "das28",
+        "epic-skill"
+      ],
+      "description": "面向骨质疏松症、骨关节炎（OA）、类风湿关节炎（RA）与强直性脊柱炎（AS）的多模态体检与风湿随访解读技能。必须先在断网沙箱运行 scripts/msk_bone_rheum_analyzer.py 确定性计算 OSTA 指数、WHO 骨密度 T 值分层、25-(OH)D 单位换算(nmol/L÷2.5)、DAS28-ESR/CRP 活动度及 eGFR<35 肾损禁忌，再调用原生 MCP 补全双指南对照与 A2A 安全双签。",
+      "schema": {
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "patient",
+          "description": "Audience perspective: patient, doctor, or nurse",
+          "description_zh": "输出视角（patient 患者白话版 / doctor 临床医生版 / nurse 护理随访版）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "发现马尾综合征(剧烈腰背痛+下肢无力/大小便障碍)、单关节红肿热痛+高热、血钙>3.0 mmol/L 危象时首行急症覆写并严禁推拿运动。",
+        "clarify_if_missing": "若用户仅咨询“骨密度怎么样/风湿指标怎么看”且未传图、文件或数值，先返 3 题轻追问引导补全 T值、血钙/25-(OH)D、RF/抗CCP/ESR。",
+        "hitl_gate": "只做评分计算、规范查漏与跨病种禁忌提示，不做诊断或开药；重点核对甲氨蝶呤每周1次红线、地舒单抗禁擅停及 eGFR<35 禁双膦酸盐/口服NSAIDs。",
+        "next_actions": [
+          "依据骨密度与关节受累情况输出安全防跌倒/非负重康复运动清单",
+          "携 OSTA/DAS28 摘要与肾功禁忌核对表至骨松或风湿专科复诊"
+        ]
+      },
+      "bundled_scripts": [
+        "msk_bone_rheum_analyzer.py",
+        "response_formatter.py"
+      ],
+      "zip_file": "skills/nexent_zips/msk-bone-rheum-review.zip",
+      "zip_name": "msk-bone-rheum-review.zip",
+      "package_dir": "skills/epic_packages/msk-bone-rheum-review",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "msk-bone-rheum-review.zip",
+        "size_bytes": 21598,
+        "skill_name": "msk-bone-rheum-review",
+        "skill_md_lines": 50,
+        "n_files": 6,
+        "bundled_scripts": [
+          "msk-bone-rheum-review/scripts/msk_bone_rheum_analyzer.py",
+          "msk-bone-rheum-review/scripts/response_formatter.py"
         ],
         "issues": []
       }
@@ -595,7 +650,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-evidence-trace.zip",
-        "size_bytes": 20354,
+        "size_bytes": 21086,
         "skill_name": "generic-evidence-trace",
         "skill_md_lines": 45,
         "n_files": 6,

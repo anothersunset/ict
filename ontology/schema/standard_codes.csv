@@ -10,3 +10,27 @@ IND-K,血钾,HealthIndicator,LOINC,2823-3,Potassium [Moles/volume] in Serum or P
 MA-HBPM,家庭血压监测,ManagementAction,SNOMED-CT,413606001,Home blood pressure monitoring
 MA-BP-MEAS,血压测量,ManagementAction,SNOMED-CT,46973005,Blood pressure taking
 MA-ABPM,动态血压监测,ManagementAction,SNOMED-CT,252076005,Ambulatory blood pressure monitoring
+CC-OSTEOPOROSIS,骨质疏松症,ChronicCondition,ICD-10,M81.9,Osteoporosis unspecified
+CC-OSTEOARTHRITIS,骨关节炎,ChronicCondition,ICD-10,M19.9,Osteoarthritis unspecified
+CC-RA,类风湿关节炎,ChronicCondition,ICD-10,M06.9,Rheumatoid arthritis unspecified
+CC-AS,强直性脊柱炎,ChronicCondition,ICD-10,M45,Ankylosing spondylitis
+IND-BMD-T,骨密度T值,HealthIndicator,LOINC,38265-5,Bone density T-score
+IND-VITD-25OH,25-羟维生素D,HealthIndicator,LOINC,1989-3,25-hydroxyvitamin D3 [Mass/volume] in Serum or Plasma
+IND-CA,血钙,HealthIndicator,LOINC,17861-6,Calcium [Moles/volume] in Serum or Plasma
+IND-RF,类风湿因子,HealthIndicator,LOINC,11572-5,Rheumatoid factor [Units/volume] in Serum
+IND-ANTI-CCP,抗环瓜氨酸肽抗体,HealthIndicator,LOINC,33935-8,Cyclic citrullinated peptide Ab [Units/volume] in Serum
+IND-ESR,红细胞沉降率,HealthIndicator,LOINC,4537-7,Erythrocyte sedimentation rate
+IND-CRP,C反应蛋白,HealthIndicator,LOINC,1988-5,C reactive protein [Mass/volume] in Serum or Plasma
+IND-HLA-B27,HLA-B27,HealthIndicator,LOINC,13303-3,HLA-B27 Ag [Presence] on Leukocytes
+CC-T2DM,2型糖尿病,ChronicCondition,ICD-10,E11,Type 2 diabetes mellitus
+CC-DYSLIPIDEMIA,血脂异常,ChronicCondition,ICD-10,E78,Disorders of lipoprotein metabolism
+CC-COPD,慢性阻塞性肺疾病,ChronicCondition,ICD-10,J44,Other chronic obstructive pulmonary disease
+CC-ASTHMA,支气管哮喘,ChronicCondition,ICD-10,J45,Asthma
+CC-CKD,慢性肾脏病,ChronicCondition,ICD-10,N18,Chronic kidney disease
+CC-MAFLD,代谢相关脂肪性肝病,ChronicCondition,ICD-10,K76.0,Fatty (change of) liver not elsewhere classified
+CC-GOUT,高尿酸血症与痛风,ChronicCondition,ICD-10,M10,Gout
+IND-HBA1C,糖化血红蛋白,HealthIndicator,LOINC,4548-4,Hemoglobin A1c/Hemoglobin.total in Blood
+IND-LDLC,低密度脂蛋白胆固醇,HealthIndicator,LOINC,2089-1,Cholesterol in LDL [Mass/volume] in Serum or Plasma
+IND-FEV1-FVC,FEV1/FVC比值,HealthIndicator,LOINC,19926-5,FEV1/FVC
+IND-EGFR,估算肾小球滤过率,HealthIndicator,LOINC,62238-1,Glomerular filtration rate/1.73 sq M.predicted
+IND-UACR,尿白蛋白肌酐比值,HealthIndicator,LOINC,14959-1,Microalbumin/Creatinine [Mass Ratio] in Urine

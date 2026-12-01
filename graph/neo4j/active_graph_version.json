@@ -1,5 +1,9 @@
 {
   "active_version": "gv1-rc2",
+  "extension_versions": [
+    "gv4-real-pan-rc1",
+    "gv3-msk-rc1"
+  ],
   "previous_version": "gv0-dev",
   "updated_at": "2026-11-30T14:39:37",
   "last_reason": "cockpit_e2e_restore",

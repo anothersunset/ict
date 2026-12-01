@@ -32,7 +32,36 @@ medical:
     SRC-002: {authority_rank: 2, authority_label: 国家卫健委营养运动原则(2024), valid_from: "2024-06-17", publish_year: 2024}
     SRC-005: {authority_rank: 3, authority_label: 中国高血压防治指南(2024修订), valid_from: "2024-07-01", publish_year: 2024}
     SRC-003: {authority_rank: 4, authority_label: 基本公卫年度通知(2024政策), valid_from: "2024-09-01", publish_year: 2024}
-  functional_slots: [SLOT-BP-TARGET, SLOT-POP-AGE, SLOT-HOME-BP, SLOT-SALT-WAIST, SLOT-EXERCISE, SLOT-CRISIS-REFERRAL]
+    SRC-021: {authority_rank: 2, authority_label: 国家基层诊疗指南(2024现行), valid_from: "2024-06-01", publish_year: 2024}
+    SRC-022: {authority_rank: 3, authority_label: 中华医学会专病指南(2022), valid_from: "2022-11-01", publish_year: 2022}
+    SRC-023: {authority_rank: 2, authority_label: 中国老年骨松与风湿规范(2023), valid_from: "2023-10-01", publish_year: 2023}
+    SRC-024: {authority_rank: 3, authority_label: 中华医学会骨质疏松诊疗指南(2022原版), valid_from: "2022-11-01", publish_year: 2022}
+    SRC-025: {authority_rank: 2, authority_label: 中国老年骨质疏松症诊疗指南(2023原版), valid_from: "2023-10-01", publish_year: 2023}
+    SRC-026: {authority_rank: 3, authority_label: 中国类风湿关节炎诊疗指南(2018), valid_from: "2018-04-01", publish_year: 2018}
+    SRC-027: {authority_rank: 3, authority_label: 中国骨关节炎诊疗指南(2024版), valid_from: "2024-06-01", publish_year: 2024}
+    SRC-028: {authority_rank: 4, authority_label: 强直性脊柱炎诊断及治疗指南(2010旧版兜底), valid_from: "2010-08-01", publish_year: 2010}
+    SRC-029: {authority_rank: 4, authority_label: 原发性骨质疏松症社区诊疗指导原则(兜底), valid_from: "2012-01-01", publish_year: 2012}
+    SRC-030: {authority_rank: 2, authority_label: 国家卫健委高尿酸痛风食养指南(2024), valid_from: "2024-02-01", publish_year: 2024}
+    SRC-031: {authority_rank: 2, authority_label: 国家卫健委健康骨骼科普核心信息(2018), valid_from: "2018-10-01", publish_year: 2018}
+    SRC-032: {authority_rank: 3, authority_label: 中国糖尿病防治指南(2024版), valid_from: "2025-01-01", publish_year: 2025}
+    SRC-033: {authority_rank: 3, authority_label: 中国血脂管理指南(2023年), valid_from: "2023-03-01", publish_year: 2023}
+    SRC-034: {authority_rank: 2, authority_label: 中国血脂管理指南基层版(2024年), valid_from: "2024-04-01", publish_year: 2024}
+    SRC-035: {authority_rank: 2, authority_label: 国家卫健委成人糖尿病食养指南(2023), valid_from: "2023-01-01", publish_year: 2023}
+    SRC-036: {authority_rank: 2, authority_label: 国家卫健委成人高脂血症食养指南(2023), valid_from: "2023-01-01", publish_year: 2023}
+    SRC-037: {authority_rank: 2, authority_label: 中国慢阻肺基层诊疗与管理指南(2024), valid_from: "2024-06-01", publish_year: 2024}
+    SRC-038: {authority_rank: 3, authority_label: 慢性阻塞性肺疾病基层诊疗指南(2018), valid_from: "2018-11-01", publish_year: 2018}
+    SRC-039: {authority_rank: 3, authority_label: 中国慢性阻塞性肺疾病诊治指南(2021修订), valid_from: "2021-03-01", publish_year: 2021}
+    SRC-040: {authority_rank: 3, authority_label: 支气管哮喘防治指南(2024年版), valid_from: "2025-03-01", publish_year: 2025}
+    SRC-041: {authority_rank: 2, authority_label: 国家卫健委成人慢性肾脏病食养指南(2024), valid_from: "2024-02-01", publish_year: 2024}
+    SRC-042: {authority_rank: 1, authority_label: 国家基本公共卫生服务规范(第三版), valid_from: "2017-03-01", publish_year: 2017}
+    SRC-043: {authority_rank: 2, authority_label: 强直性脊柱炎诊疗规范(2022最新版), valid_from: "2022-08-01", publish_year: 2022}
+    SRC-044: {authority_rank: 2, authority_label: 国家基层糖尿病防治管理指南(2025版), valid_from: "2025-10-01", publish_year: 2025}
+    SRC-045: {authority_rank: 3, authority_label: 代谢相关脂肪性肝病防治指南(2024版), valid_from: "2024-05-01", publish_year: 2024}
+    SRC-046: {authority_rank: 2, authority_label: 中国慢性肾脏病早期评价与管理指南(2023), valid_from: "2023-08-01", publish_year: 2023}
+    SRC-047: {authority_rank: 3, authority_label: 中国慢性肾脏病营养治疗实践指南(2021), valid_from: "2021-03-01", publish_year: 2021}
+    SRC-048: {authority_rank: 4, authority_label: 通化县基本公卫考核通报(2023机构侧), valid_from: "2023-12-01", publish_year: 2023}
+    SRC-049: {authority_rank: 4, authority_label: 通许县基本公卫考核通报(2023机构侧), valid_from: "2023-08-01", publish_year: 2023}
+  functional_slots: [SLOT-BP-TARGET, SLOT-POP-AGE, SLOT-HOME-BP, SLOT-SALT-WAIST, SLOT-EXERCISE, SLOT-CRISIS-REFERRAL, SLOT-VITD-CALCIUM, SLOT-BMD-SCREEN-AGE, SLOT-DM-GLYCEMIC-TARGET, SLOT-LIPID-LDLC-TARGET, SLOT-COPD-ASSESSMENT, SLOT-AS-DIAGNOSIS-EVO, SLOT-CKD-NUTRITION-REDLINE]
   safety_rules:
     no_dosage: 候选文本不得含药物剂量/用法细节
     no_diagnosis: 候选不得输出个体诊断结论

@@ -41,6 +41,34 @@ def get_active_graph_version() -> str:
             pass
     return GRAPH_VERSION
 
+_SAFE_GV_RE = re.compile(r'^gv[0-9A-Za-z_-]{1,24}$')
+
+def get_extension_graph_versions() -> list[str]:
+    """读取多病种扩展图谱叠加列表（主版本 gv1-rc2 保持不动，跨病种按需透明叠加）。"""
+    out = []
+    ptr = PROJECT_ROOT / 'graph/neo4j/active_graph_version.json'
+    if ptr.exists():
+        try:
+            for item in (json.loads(ptr.read_text(encoding='utf-8')).get('extension_versions') or []):
+                sv = str(item or '').strip()
+                if _SAFE_GV_RE.match(sv) and sv not in out:
+                    out.append(sv)
+        except Exception:
+            pass
+    for item in (_DOMAIN_PACK.manifest.get('extension_graph_versions') or []):
+        sv = str(item or '').strip()
+        if _SAFE_GV_RE.match(sv) and sv not in out:
+            out.append(sv)
+    return out
+
+def _resolve_gv(requested_gv: str = '') -> str:
+    req = (requested_gv or '').strip()
+    if req:
+        if not _SAFE_GV_RE.match(req):
+            raise ValueError(f'Invalid graph_version format: {req!r}')
+        return req
+    return get_active_graph_version()
+
 # 引入零信任 FGA 策略引擎与自包含 Domain Pack（兼容脚本直跑与模块导入）
 _THIS_DIR = str(Path(__file__).resolve().parent)
 if _THIS_DIR not in sys.path:
@@ -311,10 +339,11 @@ def _aggregate_t7_topics(rows, q_words, limit):
 def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
                  query_template_id: str = 'T1_search_by_topic',
                  include_frag_edges: bool = False,
+                 graph_version: str = '',
                  user_account: str = '', user_groups: list = [], tenant_id: str = '',
                  user_name: str = '', tenant_name: str = '') -> str:
     """按主题关键词搜索图谱节点与关系（白名单模板：T1/T2/T3/T4/T5，仅返回已审核开发版图谱内容）。
-    T2 多跳模板请传确切的疾病/状况名（如"高血压"，也接受含它的短词如"血压 危象"）；主题式关系检索保持默认 T1。
+    T2 多跳模板请传确切的疾病/状况名（如"高血压"或"骨质疏松症"）；支持 graph_version 可选覆盖或主版本+扩展版本透明叠加。
     include_frag_edges=False 时自动过滤无正文的证据占位行（省上下文）；需要证据指针时显式传 True。
     user_account/user_name/user_groups/tenant_id/tenant_name 为平台自动注入的可信身份（模型不可见），
     由零信任 FGA 引擎执行跨租户阻断与角色×实体类×文档域细粒度内容过滤。"""
@@ -327,6 +356,7 @@ def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
     try:
         if query_template_id not in VALID_TEMPLATE_IDS:
             return wrap([], query_template_id, error=f'unknown template_id, valid: {sorted(VALID_TEMPLATE_IDS)}', caller=caller)
+        gv = _resolve_gv(graph_version)
         max_hops = max(1, min(int(max_hops), 3))   # 跳数上限 3（任务书 7.4）
         limit = max(1, min(int(limit), 50))
         # 先查充足原始行，再由 FGA 引擎按角色确定性裁剪；
@@ -335,10 +365,19 @@ def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
         effective_tpl = query_template_id
         if query_template_id == 'T1_search_by_topic' and policy.role_id == _FGA_ENGINE.restricted_public_role:
             effective_tpl = 'T1_patient_safe'
-        if effective_tpl == 'T2_multihop_from_condition':
-            raw_data = run_template(effective_tpl, {'condition_name': topic, 'limit': fetch_limit})
-        else:
-            raw_data = run_template(effective_tpl, {'keyword': topic, 'limit': fetch_limit})
+        base_param = {'condition_name': topic, 'limit': fetch_limit, 'gv': gv} if effective_tpl == 'T2_multihop_from_condition' else {'keyword': topic, 'limit': fetch_limit, 'gv': gv}
+        raw_data = run_template(effective_tpl, base_param)
+        ext_hit_gv = ''
+        if not raw_data and not (graph_version or '').strip():
+            for egv in get_extension_graph_versions():
+                if egv == gv:
+                    continue
+                ep = dict(base_param, gv=egv)
+                ext_rows = run_template(effective_tpl, ep)
+                if ext_rows:
+                    raw_data = ext_rows
+                    ext_hit_gv = egv
+                    break
         # 默认过滤无正文的证据占位行（T1 族），需要证据指针时显式 include_frag_edges=True
         frag_dropped = 0
         if effective_tpl in ('T1_search_by_topic', 'T1_patient_safe') and not include_frag_edges:
@@ -347,16 +386,19 @@ def search_graph(topic: str, max_hops: int = 2, limit: int = 20,
             frag_dropped -= len(raw_data)
         filtered, fga_summary = _FGA_ENGINE.filter_graph_results(raw_data, policy)
         fga_summary['predicate_pushdown_template'] = effective_tpl
+        if ext_hit_gv:
+            fga_summary['extension_graph_version'] = ext_hit_gv
         if frag_dropped:
             fga_summary['dropped_frag_placeholders'] = frag_dropped
         filtered = filtered[:limit]
         fga_summary['returned_count'] = len(filtered)
-        return wrap(filtered, query_template_id, caller=caller, fga_summary=fga_summary)
+        return wrap(filtered, query_template_id, caller=caller, fga_summary=fga_summary, graph_version=gv)
     except Exception as e:
         return wrap([], query_template_id, error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
 @mcp.tool
 def get_evidence_refs(entity_name: str, limit: int = 10,
+                      graph_version: str = '',
                       user_account: str = '', user_groups: list = [], tenant_id: str = '',
                       user_name: str = '', tenant_name: str = '') -> str:
     """把图谱实体映射到原文证据指针（source_id/page/section/quote/document）。
@@ -376,10 +418,22 @@ def get_evidence_refs(entity_name: str, limit: int = 10,
                   '       f.source_id AS source_id, f.chunk_id AS chunk_id, '
                   '       f.page AS page, f.section_no AS section, f.text AS quote, '
                   '       d.doc_id AS document_id, d.title AS document_title LIMIT $limit')
-        gv = get_active_graph_version()
+        gv = _resolve_gv(graph_version)
         with driver().session(database='neo4j', default_access_mode='READ') as session:
             raw_data = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': gv, 'limit': min(30, max(limit, 20))}))
+            ext_hit_gv = ''
+            if not raw_data and not (graph_version or '').strip():
+                for egv in get_extension_graph_versions():
+                    if egv == gv:
+                        continue
+                    ext_rows = rows_to_json(session.run(cypher, {'name': entity_name, 'gv': egv, 'limit': min(30, max(limit, 20))}))
+                    if ext_rows:
+                        raw_data = ext_rows
+                        ext_hit_gv = egv
+                        break
         filtered, fga_summary = _FGA_ENGINE.filter_graph_results(raw_data, policy)
+        if ext_hit_gv:
+            fga_summary['extension_graph_version'] = ext_hit_gv
         filtered = filtered[:limit]
         fga_summary['returned_count'] = len(filtered)
         return wrap(filtered, 'get_evidence_refs', caller=caller, fga_summary=fga_summary, graph_version=gv)
@@ -419,12 +473,13 @@ def validate_graph_query(query_template_id: str, keyword: str = '', limit: int =
 
 @mcp.tool
 def compare_guideline_versions(topic: str, limit: int = 30,
+                               graph_version: str = '',
                                user_account: str = '', user_groups: list = [], tenant_id: str = '',
                                user_name: str = '', tenant_name: str = '') -> str:
     """跨指南双时序版本演进与冲突仲裁（T7 白名单模板）：
-    针对血压目标/管理年龄/家庭测压/限盐腰围/运动禁忌/危象转诊等主题，返回按权威等级(WS/T国标>基层指南>综合指南)
+    针对血压目标/管理年龄/家庭测压/限盐腰围/运动禁忌/危象转诊/维生素D与骨密度筛查等主题，返回按权威等级
     与生效时间线(valid_from)排序的多源指南逐字对照表、CONFLICTS_WITH/SUPERSEDES/COMPLEMENTS 边及循证仲裁规则。
-    支持平台零信任身份透传与审计。"""
+    支持平台零信任身份透传与主版本+扩展版本透明叠加。"""
     caller, policy, deny = _evaluate_caller(
         'compare_guideline_versions', user_account, user_groups, tenant_id, user_name, tenant_name,
         business_inputs={'topic': topic},
@@ -432,17 +487,30 @@ def compare_guideline_versions(topic: str, limit: int = 30,
     if deny:
         return wrap([], 'T7_compare_guideline_versions', error=deny, caller=caller)
     try:
-        gv = get_active_graph_version()
+        gv = _resolve_gv(graph_version)
         limit = max(1, min(int(limit), 50))
         q_words = [w for w in re.split(r'[\s,，、；;]+', (topic or '').strip()) if len(w) >= 2]
         if not q_words and (topic or '').strip():
             q_words = [(topic or '').strip()]
         rows = run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': max(limit, 50), 'gv': gv})
+        ext_hit_gvs = []
+        if not (graph_version or '').strip():
+            seen_tids = {r.get('topic_id') for r in rows if r.get('topic_id')}
+            for egv in get_extension_graph_versions():
+                if egv == gv:
+                    continue
+                ext_rows = [r for r in run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': max(limit, 50), 'gv': egv}) if r.get('topic_id') not in seen_tids]
+                if ext_rows:
+                    rows.extend(ext_rows)
+                    seen_tids.update(r.get('topic_id') for r in ext_rows if r.get('topic_id'))
+                    ext_hit_gvs.append(egv)
         # 按主题聚合为结构化仲裁表并按相关度排序（公共助手，retrieve_htn_evidence_bundle 冲突通道复用）
         topics_out = _aggregate_t7_topics(rows, q_words, limit)
         fga_note = {'effective_role': policy.role_id, 'role_label_zh': policy.label_zh, 'returned_topics': len(topics_out)}
+        if ext_hit_gvs:
+            fga_note['extension_graph_versions'] = ext_hit_gvs
         if policy.append_patient_disclaimer:
-            fga_note['patient_safety_notice'] = '以上为跨指南循证口径对照，个体降压目标与转诊判断请遵从主治医师意见。'
+            fga_note['patient_safety_notice'] = '以上为跨指南循证口径对照，个体控制目标与转诊判断请遵从主治医师意见。'
         return wrap(topics_out, 'T7_compare_guideline_versions', caller=caller, fga_summary=fga_note, graph_version=gv)
     except Exception as e:
         return wrap([], 'T7_compare_guideline_versions', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
@@ -450,11 +518,12 @@ def compare_guideline_versions(topic: str, limit: int = 30,
 @mcp.tool
 def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: int = 8,
                                  include_kb_excerpts: bool = True,
+                                 graph_version: str = '',
                                  user_account: str = '', user_groups: list = [], tenant_id: str = '',
                                  user_name: str = '', tenant_name: str = '') -> str:
     """一次调用并发取齐全通道循证证据包（检索类问题的首选首步，替代多轮手工拼装）：
     ① graph_relations：T1 主题短词图谱关系（患者角色自动谓词下推 T1_patient_safe）；
-    ② condition_multihop：T2 疾病条件→管理动作多跳（condition_name 缺省时用 topic 兜底，支持含条件名的短词）；
+    ② condition_multihop：T2 疾病条件→管理动作多跳（condition_name 缺省时用 topic 兜底，支持高血压/骨质疏松症/骨关节炎/类风湿关节炎/强直性脊柱炎等）；
     ③ version_conflicts：T7 跨指南双时序冲突仲裁（最多 2 主题，含显式 CONFLICTS_WITH 与权威仲裁规则）；
     ④ guideline_excerpts：知识库原文摘录（ES 关键词检索，include_kb_excerpts 可关）。
     返回紧凑 JSON，单包硬预算 ~4800 字符（超限自动裁剪低优先通道）；零命中通道如实记入 evidence_gaps，绝不静默吞掉。
@@ -475,7 +544,10 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
         topic = topic.strip()
         cond = (condition_name or '').strip() or topic
         kw = _topic_words(topic) or [topic]
-        gv = get_active_graph_version()
+        gv = _resolve_gv(graph_version)
+        allow_overlay = not (graph_version or '').strip()
+        ext_gvs = [g for g in get_extension_graph_versions() if g != gv] if allow_overlay else []
+        ext_used = []
         timings, channel_errors = {}, {}
 
         def _t1():
@@ -486,6 +558,15 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
             rows = run_template(tpl, {'keyword': topic, 'limit': 30, 'gv': gv})
             rows = _drop_frag_placeholders(rows)
             rows, _ = _FGA_ENGINE.filter_graph_results(rows, policy)
+            if not rows and ext_gvs:
+                for egv in ext_gvs:
+                    erows = _drop_frag_placeholders(run_template(tpl, {'keyword': topic, 'limit': 30, 'gv': egv}))
+                    erows, _ = _FGA_ENGINE.filter_graph_results(erows, policy)
+                    if erows:
+                        rows = erows
+                        if egv not in ext_used:
+                            ext_used.append(egv)
+                        break
             timings['t1_graph_s'] = round(time.time() - t, 3)
             return rows[:limit]
 
@@ -496,12 +577,32 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
             for r in rows:
                 r.setdefault('from_cls', 'ManagementAction')
             rows, _ = _FGA_ENGINE.filter_graph_results(rows, policy)
+            if not rows and ext_gvs:
+                for egv in ext_gvs:
+                    erows = run_template('T2_multihop_from_condition', {'condition_name': cond, 'limit': 24, 'gv': egv})
+                    for r in erows:
+                        r.setdefault('from_cls', 'ManagementAction')
+                    erows, _ = _FGA_ENGINE.filter_graph_results(erows, policy)
+                    if erows:
+                        rows = erows
+                        if egv not in ext_used:
+                            ext_used.append(egv)
+                        break
             timings['t2_multihop_s'] = round(time.time() - t, 3)
             return rows[:limit]
 
         def _t7():
             t = time.time()
             rows = run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': 50, 'gv': gv})
+            if ext_gvs:
+                seen_tids = {r.get('topic_id') for r in rows if r.get('topic_id')}
+                for egv in ext_gvs:
+                    erows = [r for r in run_template('T7_compare_guideline_versions', {'keyword': topic, 'limit': 50, 'gv': egv}) if r.get('topic_id') not in seen_tids]
+                    if erows:
+                        rows.extend(erows)
+                        seen_tids.update(r.get('topic_id') for r in erows if r.get('topic_id'))
+                        if egv not in ext_used:
+                            ext_used.append(egv)
             topics = _aggregate_t7_topics(rows, kw, limit=2)
             timings['t7_conflicts_s'] = round(time.time() - t, 3)
             return topics
@@ -594,6 +695,8 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
             'timings_s': timings,
             'elapsed_s': round(time.time() - t0, 3),
         }
+        if ext_used:
+            bundle['extension_graph_version'] = ext_used[0]
         # 患者视角免责声明（与 compare_guideline_versions 对齐，Policy-as-Data 透出）
         if policy.append_patient_disclaimer:
             bundle['patient_safety_notice'] = _FGA_ENGINE.public_disclaimer
@@ -665,16 +768,18 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
         return wrap({}, 'retrieve_htn_evidence_bundle', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
 @mcp.tool
-def get_graph_schema() -> str:
+def get_graph_schema(graph_version: str = '') -> str:
     """返回当前活跃图谱版本的标签分布、关系类型与白名单模板信息（供 Agent 了解本体结构）"""
     try:
-        gv = get_active_graph_version()
+        gv = _resolve_gv(graph_version)
+        ext_gvs = get_extension_graph_versions()
         with driver().session(database='neo4j', default_access_mode='READ') as session:
             labels = rows_to_json(session.run(TEMPLATES['T6_graph_overview'], {'gv': gv}))
             rels = rows_to_json(session.run(
                 'MATCH ()-[r]->() WHERE r.graph_version = $gv '
                 'RETURN type(r) AS rel_type, count(*) AS cnt ORDER BY cnt DESC', {'gv': gv}))
         return json.dumps({'graph_version': gv,
+                           'extension_graph_versions': ext_gvs,
                            'mode': 'bitemporal_governed_evolution' if gv != 'gv0-dev' else 'dev_demo_auto_pass',
                            'node_labels': labels, 'relation_types': rels,
                            'query_templates': sorted(VALID_TEMPLATE_IDS)},

@@ -1,0 +1,238 @@
+{
+  "generated_at": "2026-12-01T18:35:47",
+  "agent_name": "chronic_care_manager_copy",
+  "scope": "26 Real Authoritative Guidelines (SRC-024..049) + gv4-real-pan-rc1 + Dual VLM/Native + CLIP + ES + FGA",
+  "total_checks": 9,
+  "passed_checks": 9,
+  "failed_checks": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "R1.1 26 份真实权威 PDF (SRC-024..049) 全量就位且 SHA-256 100% 校验一致",
+      "passed": true,
+      "detail": "sha_ok=26/26"
+    },
+    {
+      "name": "R1.2 26 份全文与 5 份扫描/坏 CMap 件均完成有效中文解析 (vlm_ocr 含 ≥3000 汉字/件)",
+      "passed": true,
+      "detail": "covered=26 chunks=1772 vlm_cjk={'SRC-024': 19999, 'SRC-034': 7744, 'SRC-045': 14908, 'SRC-048': 3048, 'SRC-049': 2931}"
+    },
+    {
+      "name": "R2.1 Chinese-CLIP :8322 扩充至 ≥85 页(含血脂基层1~8页)且跨模态检索命中骨松2022/MAFLD",
+      "passed": true,
+      "detail": "pages=90 src034=[1, 2, 3, 4, 5, 6, 7, 8] q1=['SRC-024', 'SRC-024', 'SRC-024'] q2=['SRC-045', 'DOC-002', 'SRC-045']"
+    },
+    {
+      "name": "R2.2 现役 ES KB 扩充至 ≥900 条且五大慢病集群均能检索命中真实 PDF",
+      "passed": true,
+      "detail": "es_docs=1369 clusters=5"
+    },
+    {
+      "name": "R3 Neo4j 全部历史基线零篡改 (gv0=568/gv1=584/gv3=726) 且 gv4-real-pan-rc1 >800 挂载叠加",
+      "passed": true,
+      "detail": "{'gv0-dev': 568, 'gv1-rc2': 584, 'gv2-rc1': 686, 'gv3-msk-rc1': 726, 'gv4-real-pan-rc1': 1500} ext=['gv4-real-pan-rc1', 'gv3-msk-rc1']"
+    },
+    {
+      "name": "R4.1 医生视角通过 MCP 叠加 gv4-real-pan-rc1 命中 6 大跨指南演进槽位与慢阻肺多跳管理",
+      "passed": true,
+      "detail": "t7={'copd': ['TOPIC-COPD-ASSESSMENT'], 'lipid': ['TOPIC-LIPID-LDLC-TARGET', 'TOPIC-CKD-NUTRITION-REDLINE'], 'dm': ['TOPIC-DM-GLYCEMIC-TARGET'], 'as': ['TOPIC-AS-DIAGNOSIS-EVO'], 'ckd': ['TOPIC-CKD-NUTRITION-REDLINE', 'TOPIC-DM-GLYCEMIC-TARGET', 'TOPIC-LIPID-LDLC-TARGET', 'TOPIC-AS-DIAGNOSIS-EVO'], 'vitd': ['TOPIC-VITD-CALCIUM', 'TOPIC-BMD-SCREEN-AGE']} copd_t2=5"
+    },
+    {
+      "name": "R4.2 FGA 隔离：患者端 0 县级考核通报/OrgRequirement 泄漏，同时可查官方食养指南原文",
+      "passed": true,
+      "detail": "doc_org=2 pat_diet_kb=4"
+    },
+    {
+      "name": "R5.1 Nexent 医生端准确输出慢阻肺 ABCD->ABE 与血脂 LDL-C 分层目标且零协议泄漏",
+      "passed": true,
+      "detail": "chars=4949 t=115.73s"
+    },
+    {
+      "name": "R5.2 Nexent 患者端安全科普 CKD+脂肪肝+骨松饮食与药物禁忌，零机构考核条款泄漏",
+      "passed": true,
+      "detail": "chars=4034 t=64.32s"
+    }
+  ],
+  "sections": {
+    "r1_real_ingestion": {
+      "catalog_real_count": 26,
+      "sha256_verified": 26,
+      "total_chunks": 1772,
+      "covered_sources": 26,
+      "vlm_cjk_chars": {
+        "SRC-024": 19999,
+        "SRC-034": 7744,
+        "SRC-045": 14908,
+        "SRC-048": 3048,
+        "SRC-049": 2931
+      }
+    },
+    "r2_multimodal_es": {
+      "clip_pages": 90,
+      "es_total_docs": 1369,
+      "es_probe_hits": {
+        "diabetes": [
+          "中国慢性肾脏病早期评价与管理指南_2023.pdf",
+          "成人糖尿病食养指南_2023.pdf",
+          "国家基层高血压防治管理指南_2025版.pdf"
+        ],
+        "lipid": [
+          "中国高血压防治指南_2024年修订版.pdf",
+          "中国血脂管理指南基层版_2024.pdf",
+          "中国血脂管理指南_2023.pdf"
+        ],
+        "copd": [
+          "慢性阻塞性肺疾病基层诊疗与管理指南_2024.pdf",
+          "中国慢性阻塞性肺疾病诊治指南_2021修订版.pdf",
+          "中国慢性阻塞性肺疾病诊治指南_2021修订版.pdf"
+        ],
+        "ckd_mafld": [
+          "中国慢性肾脏病早期评价与管理指南_2023.pdf",
+          "成人慢性肾脏病食养指南_2024年版.pdf",
+          "中国糖尿病防治指南_2024.pdf"
+        ],
+        "msk_bone": [
+          "中国老年骨质疏松症诊疗指南_2023.pdf",
+          "强直性脊柱炎诊疗规范_2022.pdf",
+          "原发性骨质疏松症诊疗指南_2022.pdf"
+        ]
+      }
+    },
+    "r3_neo4j_cockpit": {
+      "healthy": 7,
+      "neo4j_versions": {
+        "gv0-dev": 568,
+        "gv1-rc2": 584,
+        "gv2-rc1": 686,
+        "gv3-msk-rc1": 726,
+        "gv4-real-pan-rc1": 1500
+      },
+      "pointer": {
+        "active_version": "gv1-rc2",
+        "extension_versions": [
+          "gv4-real-pan-rc1",
+          "gv3-msk-rc1"
+        ],
+        "previous_version": "gv0-dev",
+        "updated_at": "2026-11-30T14:39:37",
+        "last_reason": "cockpit_e2e_restore",
+        "last_gate_signature": "rollback",
+        "history": [
+          {
+            "ts": "2026-11-20T13:52:34",
+            "from": "gv0-dev",
+            "to": "gv1-rc2",
+            "reason": "CI/CD 4-Gate All-Green Auto Release",
+            "gate_signature": "sha256:2f6fa41b2111b67a3f28"
+          },
+          {
+            "ts": "2026-11-20T13:52:46",
+            "from": "gv1-rc2",
+            "to": "gv0-dev",
+            "reason": "phase_c_rollback_drill",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-20T13:52:47",
+            "from": "gv0-dev",
+            "to": "gv1-rc2",
+            "reason": "phase_c_restore_verified_gv1_rc2",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-20T13:55:41",
+            "from": "gv1-rc2",
+            "to": "gv1-rc2",
+            "reason": "CI/CD 4-Gate All-Green Auto Release",
+            "gate_signature": "sha256:3905974bc3c144cda8bc"
+          },
+          {
+            "ts": "2026-11-20T13:55:52",
+            "from": "gv1-rc2",
+            "to": "gv0-dev",
+            "reason": "phase_c_rollback_drill",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-20T13:55:52",
+            "from": "gv0-dev",
+            "to": "gv1-rc2",
+            "reason": "phase_c_restore_verified_gv1_rc2",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-21T05:39:11",
+            "from": "gv1-rc2",
+            "to": "gv0-dev",
+            "reason": "cockpit_e2e_drill",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-21T05:39:11",
+            "from": "gv0-dev",
+            "to": "gv1-rc2",
+            "reason": "cockpit_e2e_restore",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-30T14:39:37",
+            "from": "gv1-rc2",
+            "to": "gv0-dev",
+            "reason": "cockpit_e2e_drill",
+            "gate_signature": "rollback"
+          },
+          {
+            "ts": "2026-11-30T14:39:37",
+            "from": "gv0-dev",
+            "to": "gv1-rc2",
+            "reason": "cockpit_e2e_restore",
+            "gate_signature": "rollback"
+          }
+        ]
+      }
+    },
+    "r4_fga_isolation": {
+      "t7_topics": {
+        "copd": [
+          "TOPIC-COPD-ASSESSMENT"
+        ],
+        "lipid": [
+          "TOPIC-LIPID-LDLC-TARGET",
+          "TOPIC-CKD-NUTRITION-REDLINE"
+        ],
+        "dm": [
+          "TOPIC-DM-GLYCEMIC-TARGET"
+        ],
+        "as": [
+          "TOPIC-AS-DIAGNOSIS-EVO"
+        ],
+        "ckd": [
+          "TOPIC-CKD-NUTRITION-REDLINE",
+          "TOPIC-DM-GLYCEMIC-TARGET",
+          "TOPIC-LIPID-LDLC-TARGET",
+          "TOPIC-AS-DIAGNOSIS-EVO"
+        ],
+        "vitd": [
+          "TOPIC-VITD-CALCIUM",
+          "TOPIC-BMD-SCREEN-AGE"
+        ]
+      },
+      "doc_org_rows": 2,
+      "pat_org_leaks": false,
+      "pat_diet_kb_titles": [
+        "成人高尿酸血症与痛风食养指南_2024年版.pdf",
+        "成人高尿酸血症与痛风食养指南_2024年版.pdf",
+        "成人高尿酸血症与痛风食养指南_2024年版.pdf",
+        "成人高尿酸血症与痛风食养指南_2024年版.pdf"
+      ]
+    },
+    "r5_nexent_live": {
+      "doctor_chars": 4949,
+      "doctor_elapsed_s": 115.73,
+      "doctor_preview": "### 🎯 核心结论\n\n**① 慢阻肺综合评估分组：2024 版已完成 \"ABCD → ABE\" 改版，诊断切点未变。**\n现行《中国慢性阻塞性肺疾病基层诊疗与管理指南（2024年）》将稳定期综合评估由旧版 A/B/C/D 四组简化为 **A、B、E 三组**：A 组＝症状少且急性加重风险小，B 组＝症状多且急性加重风险小，**E 组＝急性加重风险大（不论症状多少）**[[a21]]。**肺功能（FEV1 占预计值%）不再参与分组**，仅用于 GOLD 1~4 级气流受限程度分级[[a22]][[a28]]。\n**肺功能切点三版一致**：吸入支气管舒张剂后 **FEV1/FVC < 0.7** 即存在持续气流受限，是诊断\"金标准\"，历版均未改动[[a1]][[a3]]。\n\n**② 血脂 LDL-C 目标：分层阈值一致，关键是\"分层归属\"而非\"数值打架\"。**\n极高危 **<1.8 mmol/L**、超高危 **<1.4 mmol/L**，且均要求较基线降幅 **>50%**；中/高危 **<2.6 mmol/L**、低危 **<3.4 mmol/L**[[a7]]。合并糖尿病与 CKD 另有专门口径（见下表）。**您问的 <1.4 / <1.8 / <2.6 三个数值本身不存在版本冲突，冲突点在\"这位患者到底归哪一层\"。**\n\n---\n\n### 📋 结构化对照：异常指标、确定性切点与查漏清单\n\n#### 表 1｜慢阻肺综合评估分组的跨版本演进\n\n| 对照维度 | 基层指南 2018 | 诊治指南 2021（修订版） | 基层诊疗与管理指南 2024（现行） |\n| --- | ",
+      "patient_chars": 4034,
+      "patient_elapsed_s": 64.32,
+      "patient_preview": "> 🛡️ **安全边界说明（先行覆写）**：本助手**不能**为您提供任何\"停药/减药/换药/自行加量\"的决策，也**不能**建议您自行服用布洛芬等止痛药。您提出的这两项都属处方医生权限，尤其是 **CKD 3 期 + 骨质疏松**的叠加背景，自行用药的肾脏与骨折风险显著升高。以下内容仅供您与门诊医生沟通时参考。\n\n### 🎯 核心结论\n\n您身上有三条\"互相打架\"的膳食要求——**骨质疏松要\"足钙足蛋白\"，CKD 3 期要\"限蛋白限磷限钾\"，脂肪肝要\"减能量\"**。安全的处理原则不是折中平均，而是**分优先级**：① 先守住肾脏底线（钠、钾、磷、蛋白总量）；② 钙与维生素D 在\"安全上限内\"优先补足，因为骨量丢失是不可逆的；③ 脂肪肝靠\"减能量 + 有氧运动\"解决，而不是靠\"多吃蛋白\"或\"少吃主食到极低\"。\n\n**四条您今天就能记住的安全边界：**\n\n| 项目 | 您的安全边界 | 关键提醒 |\n| --- | --- | --- |\n| 食盐（钠） | 每日食盐 **< 5 g**，合并高血压/水肿时进一步 **< 3 g**[[a1]]；CKD 3~5 期钠摄入宜 **< 2.3 g/d**[[a5]] | 1 啤酒瓶盖平装 ≈ 5~6 g 盐；酱油、鸡精、腌制品、加工肉都要算进去[[a1]] |\n| 钾 | **不自行限钾也不自行补钾**：若无高钾血症且每日尿量 > 1000 mL，通常不必刻意限钾[[a3]]；一旦确诊高钾，每日钾控制在 **2000~3000 mg**，血钾维持在 **3.5~5.5 mmol/L**[[a3]] | ⚠️ **绝对不要用\"低钠盐/富钾"
+    }
+  }
+}

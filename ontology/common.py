@@ -45,8 +45,17 @@ PROJECT_ROOT = resolve_root()
 
 
 def norm_ws(s: Any) -> str:
-    """去除所有空白字符，兼容 None 输入。"""
-    return re.sub(r"\s+", "", str(s or ""))
+    """去除所有空白字符并统一 PDF 特殊连字符，兼容 None 输入。"""
+    txt = (
+        str(s or "")
+        .replace("\u2043", "-")
+        .replace("\u2011", "-")
+        .replace("\u2010", "-")
+        .replace("\u2012", "-")
+        .replace("\u2013", "-")
+        .replace("\u2212", "-")
+    )
+    return re.sub(r"\s+", "", txt)
 
 
 def norm_quote(s: Any) -> str:

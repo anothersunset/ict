@@ -406,6 +406,13 @@ def analyze_chronic_exam_report(
     has_cbc_mention = bool(hb is not None or re.search(r"(?<!未查)(?<!未做)(?<!漏检)(?<!缺)(?:血常规|白细胞|血小板|红细胞)", norm_text))
     has_urine_mention = bool(urine_protein is not None or urine_blood is not None or re.search(r"(?<!未查)(?<!未做)(?<!漏检)(?<!缺)尿常规", norm_text))
 
+    # 5.5 骨骼与风湿免疫扩展标志物轻量抽取
+    t_score = _extract_first_float(norm_text, [r"(?:DXA|腰椎|股骨颈|骨密度)?\s*(?:T[- ]?值|T[- ]?score|t_score)\s*[:：=,，]?\s*([-+]?\d+(?:\.\d+)?)"], -7.0, 4.0)
+    vit_d_25oh = _extract_first_float(norm_text, [r"(?:25[- ]?\(?OH\)?[- ]?D|25[- ]?羟维生素D|vit_d_25oh)\s*[:：=,，]?\s*(\d+(?:\.\d+)?)"], 1.0, 300.0)
+    rf_val = _extract_first_float(norm_text, [r"(?:类风湿因子|(?<![A-Za-z])RF(?![A-Za-z]))\s*[:：=,，]?\s*(\d+(?:\.\d+)?)"], 0.0, 5000.0)
+    anti_ccp_val = _extract_first_float(norm_text, [r"(?:抗环瓜氨酸肽抗体|抗[- ]?CCP|anti[_-]?ccp)\s*[:：=,，]?\s*(\d+(?:\.\d+)?)"], 0.0, 5000.0)
+    hla_b27_hit = bool(re.search(r"HLA[- ]?B27\s*[:：=,，]?\s*(?:阳性|\+|positive)", norm_text, flags=re.IGNORECASE))
+
     extracted: Dict[str, Any] = {
         k: v
         for k, v in {
@@ -438,6 +445,11 @@ def analyze_chronic_exam_report(
             "hemoglobin_g_l": hb,
             "fev1_fvc_ratio": fev1_fvc,
             "ecg_findings": ecg_abnormal_hits or ("已检(未见异常标注)" if has_ecg_mention else None),
+            "bmd_t_score": t_score,
+            "vit_d_25oh": vit_d_25oh,
+            "rf_iu_ml": rf_val,
+            "anti_ccp_u_ml": anti_ccp_val,
+            "hla_b27_positive": True if hla_b27_hit else None,
         }.items()
         if v is not None
     }
@@ -722,6 +734,24 @@ def analyze_chronic_exam_report(
         abnormal.append({"metric": "肺功能(FEV1/FVC)", "value": f"{fev1_fvc}", "level": "HIGH", "note": "<0.70 提示持续气流受限线索（慢阻肺筛查重点指标）"})
     elif re.search(r"(?:慢阻肺|COPD|长期吸烟|慢性咳嗽|咳痰|气短)", norm_text):
         _add_domain("copd_respiratory")
+
+    if t_score is not None or vit_d_25oh is not None:
+        _add_domain("osteoporosis_bone")
+        if t_score is not None and t_score <= -2.5:
+            abnormal.append({"metric": "DXA骨密度T值", "value": f"{t_score} SD", "level": "HIGH", "note": "≤-2.5 SD 提示骨质疏松范围（建议协同运行 msk_bone_rheum_analyzer）"})
+        elif t_score is not None and t_score < -1.0:
+            abnormal.append({"metric": "DXA骨密度T值", "value": f"{t_score} SD", "level": "BORDERLINE", "note": "-2.5 < T值 < -1.0 SD 提示骨量低下"})
+        if vit_d_25oh is not None and vit_d_25oh < 30.0:
+            abnormal.append({"metric": "25-羟维生素D", "value": f"{vit_d_25oh}", "level": "HIGH" if vit_d_25oh < 20.0 else "BORDERLINE", "note": "<20 ng/mL 缺乏；老年/骨松高危目标 ≥30 ng/mL"})
+    if rf_val is not None or anti_ccp_val is not None:
+        _add_domain("rheumatoid_arthritis")
+        if rf_val is not None and rf_val > 20.0:
+            abnormal.append({"metric": "类风湿因子(RF)", "value": f"{rf_val} IU/mL", "level": "HIGH", "note": "升高，建议结合 Anti-CCP/ESR/DAS28 评估"})
+        if anti_ccp_val is not None and anti_ccp_val > 20.0:
+            abnormal.append({"metric": "抗CCP抗体", "value": f"{anti_ccp_val} U/mL", "level": "HIGH", "note": "升高，提示风湿免疫专科进一步核查"})
+    if hla_b27_hit:
+        _add_domain("ankylosing_spondylitis")
+        abnormal.append({"metric": "HLA-B27", "value": "阳性(+)", "level": "HIGH", "note": "阳性提示脊柱关节炎筛查线索，建议结合炎性腰背痛评估"})
 
     if (sbp is not None and sbp >= 180) or (dbp is not None and dbp >= 110) or emergency_alerts:
         contraindications.append({

@@ -24,6 +24,8 @@ experiment_ingest/split_volumes/
 experiment_ingest/infographic_raw/
 experiment_ingest/e3x_index/*.npz
 assets/raw/
+assets/_collect/
+assets/parsed_ext/vlm_cache/
 deployment/tessdata/
 deployment/*.traineddata
 *.bin

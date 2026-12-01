@@ -92,6 +92,7 @@ def run_pipeline(
     use_llm: bool = False,
     dry_run: bool = False,
     commit_state: bool = False,
+    base_gv: Optional[str] = None,
     target_gv: Optional[str] = None,
     auto_promote: bool = False,
 ) -> Dict[str, Any]:
@@ -274,10 +275,11 @@ def run_pipeline(
             if commit_state and not dry_run:
                 save_cluster_store(cluster_path, ctx["cluster_store"])
 
-            # 跨指南冲突融合：优先对抽取候选检测，若跨来源不足则补充合并 delta/all_chunks 做全文档扫描
+            # 跨指南冲突融合：联合抽取候选与增量/全量原文块，防止候选引文截断漏掉多源数值阈值
             fusion_pool = list(ctx["candidates"])
-            if len({c.get("source_id") for c in fusion_pool if c.get("source_id")}) < 2 and ctx["all_chunks"]:
-                fusion_pool.extend(ctx["all_chunks"])
+            extra_chunks = ctx["all_chunks"] or ctx["delta_chunks"]
+            if extra_chunks:
+                fusion_pool.extend(extra_chunks)
             conf_res = detect_cross_guideline_conflicts(
                 fusion_pool,
                 root=root,
@@ -337,8 +339,9 @@ def run_pipeline(
                 from graph.neo4j.incremental_loader import apply_v2_delta_to_neo4j
                 sp = _stage_params(cfg, "s6_graph_apply_and_complete")
                 dst_gv = target_gv or rt.get("target_graph_version", "gv2-rc1")
+                src_base_gv = base_gv or rt.get("base_graph_version", "gv1-rc2")
                 load_rep = apply_v2_delta_to_neo4j(
-                    base_gv=rt.get("base_graph_version", "gv1-rc2"),
+                    base_gv=src_base_gv,
                     target_gv=dst_gv,
                     completed_candidates=ctx["completed_candidates"],
                     discovered_topics=ctx["discovered_topics"],

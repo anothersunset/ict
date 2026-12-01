@@ -397,6 +397,8 @@ def _write_active_pointer(root: Path, active_gv: str, prev_gv: Optional[str], re
         "last_gate_signature": sig,
         "history": history[-30:],
     }
+    if isinstance(cur.get("extension_versions"), list):
+        state["extension_versions"] = list(cur["extension_versions"])
     p.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     return state
 

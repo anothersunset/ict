@@ -1,28 +1,85 @@
 canonical_id,canonical_zh,canonical_en,class,parent_id,aliases,unit,notes
-IND-SBP,收缩压,Systolic blood pressure,HealthIndicator,,"高压;SBP;systolic",mmHg,核心诊断与达标血压指标
-IND-DBP,舒张压,Diastolic blood pressure,HealthIndicator,,"低压;DBP;diastolic",mmHg,核心诊断与达标血压指标
-IND-WT,体重,Body weight,HealthIndicator,,"体重值;weight",kg,体格与肥胖管理指标
-IND-BMI,体质指数,Body mass index,HealthIndicator,,"BMI值;体重指数;BMI",kg/m²,肥胖判定指标
-IND-HR,心率,Heart rate,HealthIndicator,,"脉搏;静息心率;pulse",次/分,心血管体格指标
-IND-WC,腰围,Waist circumference,HealthIndicator,,"腹围;waist circumference",cm,腹型肥胖判定指标
-IND-K,血钾,Serum potassium,HealthIndicator,,"血钾浓度;血清钾",mmol/L,继发筛查与低钾转诊指标
-MA-BP-MEAS,血压测量,Blood pressure measurement,ManagementAction,,"测量血压;诊室血压测量",,独立操作概念（严禁塌缩家庭血压监测）
-MA-HBPM,家庭血压监测,Home blood pressure monitoring,ManagementAction,MA-BP-MEAS,"家庭血压;居家血压监测;HBPM",,独立子概念（与血压测量呈上下位关系）
-MA-HBPM-GUIDE,家庭血压监测指导,HBPM guidance,ManagementAction,MA-FU-MGMT,"规范的家庭血压监测指导",,独立随访指导行为
-MA-FU-MGMT,随访管理,Follow-up management,ManagementAction,,"长期随访;随访评估;定期随访;每次随访评估",,常规随访管理行为（与年度评估解耦）
-MA-ANNUAL-ASSESS,年度评估,Annual comprehensive assessment,ManagementAction,MA-FU-MGMT,"全面年度评估;每年一次年度评估",,独立年度评估行为（修复 v0 误塌缩至随访评估 Bug）
-MA-REFERRAL,转诊,Referral,ManagementAction,,"转诊至上级医院;转诊至上级医疗卫生机构;双向转诊",,分级诊疗转诊行为
-MA-LIFE-GUIDE,生活方式指导,Lifestyle guidance,ManagementAction,,"健康生活方式指导;生活方式干预;健康教育和生活方式干预建议",,非药物核心管理行为
-MA-FIRST-ASSESS,首次评估,Initial assessment,ManagementAction,,"诊断后首次评估;初诊评估",,确诊后首诊评估
-BF-HIGH-SALT,高盐饮食,High sodium diet,BehaviorFactor,,"钠盐摄入过多;摄盐过多;高钠饮食;减少钠盐",,核心可干预膳食危险因素
-BF-OBESITY,超重或肥胖,Overweight or obesity,BehaviorFactor,,"超重;肥胖;超重肥胖;体重超标",,核心体格危险因素
-BF-ALCOHOL,过量饮酒,Excessive alcohol consumption,BehaviorFactor,,"长期过量饮酒;饮酒过量;酗酒;戒酒;限酒",,核心饮酒危险因素
-BF-SMOKING,吸烟,Smoking,BehaviorFactor,,"抽烟;戒烟;烟草使用;避免吸烟",,核心烟草危险因素
-BF-SEDENTARY,缺乏运动,Physical inactivity,BehaviorFactor,,"运动不足;久坐;缺乏规律运动",,核心运动行为因素
-POP-ADULT-HTN,成人高血压患者,Adult hypertensive patients,Population,,"确诊的高血压患者;已确诊的高血压患者;原发性高血压患者",,通用高血压人群（仅当原文无更细人群限定时使用）
-POP-ADULT-ALL,18周岁及以上成人,Adults aged 18 and over,Population,,"18岁及以上成人;辖区内常住成人",,全人群筛查对象
-POP-BP-CTRL,血压达标者,Controlled hypertensive patients,Population,POP-ADULT-HTN,"血压已达标者;达标高血压患者",,细分人群（严禁塌缩至成人高血压患者）
-POP-BP-UNCTRL,血压未达标者,Uncontrolled hypertensive patients,Population,POP-ADULT-HTN,"未达标高血压患者;血压控制未达标者",,细分人群（严禁塌缩至成人高血压患者）
-POP-PREG-HTN,妊娠和哺乳期女性高血压患者,Pregnant and lactating women with hypertension,Population,POP-ADULT-HTN,"妊娠和哺乳期女性;妊娠期高血压女性",,高危特殊人群（严禁塌缩至成人高血压患者）
-POP-ELDERLY-80,80岁及以上高龄老年人,Elderly aged 80 and over,Population,POP-ADULT-HTN,"≥80岁高血压患者;高龄老年高血压患者",,高龄特殊人群
-CC-HTN,高血压,Hypertension,ChronicCondition,,"高血压病;原发性高血压",,核心慢病主题
+IND-SBP,收缩压,Systolic blood pressure,HealthIndicator,,高压;SBP;systolic,mmHg,核心诊断与达标血压指标
+IND-DBP,舒张压,Diastolic blood pressure,HealthIndicator,,低压;DBP;diastolic,mmHg,核心诊断与达标血压指标
+IND-WT,体重,Body weight,HealthIndicator,,体重值;weight,kg,体格与肥胖管理指标
+IND-BMI,体质指数,Body mass index,HealthIndicator,,BMI值;体重指数;BMI,kg/m²,肥胖判定指标
+IND-HR,心率,Heart rate,HealthIndicator,,脉搏;静息心率;pulse,次/分,心血管体格指标
+IND-WC,腰围,Waist circumference,HealthIndicator,,腹围;waist circumference,cm,腹型肥胖判定指标
+IND-K,血钾,Serum potassium,HealthIndicator,,血钾浓度;血清钾,mmol/L,继发筛查与低钾转诊指标
+MA-BP-MEAS,血压测量,Blood pressure measurement,ManagementAction,,测量血压;诊室血压测量,,独立操作概念（严禁塌缩家庭血压监测）
+MA-HBPM,家庭血压监测,Home blood pressure monitoring,ManagementAction,MA-BP-MEAS,家庭血压;居家血压监测;HBPM,,独立子概念（与血压测量呈上下位关系）
+MA-HBPM-GUIDE,家庭血压监测指导,HBPM guidance,ManagementAction,MA-FU-MGMT,规范的家庭血压监测指导,,独立随访指导行为
+MA-FU-MGMT,随访管理,Follow-up management,ManagementAction,,长期随访;随访评估;定期随访;每次随访评估,,常规随访管理行为（与年度评估解耦）
+MA-ANNUAL-ASSESS,年度评估,Annual comprehensive assessment,ManagementAction,MA-FU-MGMT,全面年度评估;每年一次年度评估,,独立年度评估行为（修复 v0 误塌缩至随访评估 Bug）
+MA-REFERRAL,转诊,Referral,ManagementAction,,转诊至上级医院;转诊至上级医疗卫生机构;双向转诊,,分级诊疗转诊行为
+MA-LIFE-GUIDE,生活方式指导,Lifestyle guidance,ManagementAction,,健康生活方式指导;生活方式干预;健康教育和生活方式干预建议,,非药物核心管理行为
+MA-FIRST-ASSESS,首次评估,Initial assessment,ManagementAction,,诊断后首次评估;初诊评估,,确诊后首诊评估
+BF-HIGH-SALT,高盐饮食,High sodium diet,BehaviorFactor,,钠盐摄入过多;摄盐过多;高钠饮食;减少钠盐,,核心可干预膳食危险因素
+BF-OBESITY,超重或肥胖,Overweight or obesity,BehaviorFactor,,超重;肥胖;超重肥胖;体重超标,,核心体格危险因素
+BF-ALCOHOL,过量饮酒,Excessive alcohol consumption,BehaviorFactor,,长期过量饮酒;饮酒过量;酗酒;戒酒;限酒,,核心饮酒危险因素
+BF-SMOKING,吸烟,Smoking,BehaviorFactor,,抽烟;戒烟;烟草使用;避免吸烟,,核心烟草危险因素
+BF-SEDENTARY,缺乏运动,Physical inactivity,BehaviorFactor,,运动不足;久坐;缺乏规律运动,,核心运动行为因素
+POP-ADULT-HTN,成人高血压患者,Adult hypertensive patients,Population,,确诊的高血压患者;已确诊的高血压患者;原发性高血压患者,,通用高血压人群（仅当原文无更细人群限定时使用）
+POP-ADULT-ALL,18周岁及以上成人,Adults aged 18 and over,Population,,18岁及以上成人;辖区内常住成人,,全人群筛查对象
+POP-BP-CTRL,血压达标者,Controlled hypertensive patients,Population,POP-ADULT-HTN,血压已达标者;达标高血压患者,,细分人群（严禁塌缩至成人高血压患者）
+POP-BP-UNCTRL,血压未达标者,Uncontrolled hypertensive patients,Population,POP-ADULT-HTN,未达标高血压患者;血压控制未达标者,,细分人群（严禁塌缩至成人高血压患者）
+POP-PREG-HTN,妊娠和哺乳期女性高血压患者,Pregnant and lactating women with hypertension,Population,POP-ADULT-HTN,妊娠和哺乳期女性;妊娠期高血压女性,,高危特殊人群（严禁塌缩至成人高血压患者）
+POP-ELDERLY-80,80岁及以上高龄老年人,Elderly aged 80 and over,Population,POP-ADULT-HTN,≥80岁高血压患者;高龄老年高血压患者,,高龄特殊人群
+CC-HTN,高血压,Hypertension,ChronicCondition,,高血压病;原发性高血压,,核心慢病主题
+CC-OSTEOPOROSIS,骨质疏松症,Osteoporosis,ChronicCondition,,原发性骨质疏松症;重度骨质疏松症;骨松,,骨骼慢病扩展主题
+CC-OSTEOARTHRITIS,骨关节炎,Osteoarthritis,ChronicCondition,,膝骨关节炎;OA;退行性骨关节病,,骨骼慢病扩展主题
+CC-RA,类风湿关节炎,Rheumatoid arthritis,ChronicCondition,,RA;类风湿性关节炎,,风湿免疫慢病扩展主题
+CC-AS,强直性脊柱炎,Ankylosing spondylitis,ChronicCondition,,AS;脊柱关节炎,,风湿免疫慢病扩展主题
+IND-BMD-T,骨密度T值,BMD T-score,HealthIndicator,,T值;DXA骨密度T值;腰椎骨密度T值;股骨颈T值,SD,WHO 骨质疏松金标准指标
+IND-VITD-25OH,25-羟维生素D,25-hydroxyvitamin D,HealthIndicator,,血清25-羟维生素D;25(OH)D;25-(OH)D;维生素D,ng/mL,骨代谢维生素D指标(标准ng/mL)
+IND-CA,血钙,Serum calcium,HealthIndicator,,血清钙,mmol/L,高钙血症与补钙监测指标
+IND-RF,类风湿因子,Rheumatoid factor,HealthIndicator,,RF,IU/mL,RA 自身抗体指标
+IND-ANTI-CCP,抗环瓜氨酸肽抗体,Anti-CCP antibody,HealthIndicator,,Anti-CCP;抗CCP抗体,U/mL,RA 高特异性自身抗体指标
+IND-ESR,红细胞沉降率,ESR,HealthIndicator,,血沉;ESR,mm/h,炎症活动度指标
+IND-CRP,C反应蛋白,CRP,HealthIndicator,,CRP,mg/L,炎症活动度指标
+CC-AUTO-A8EFD2,化脓性关节炎,,ChronicCondition,CC-RA,,,V2非对称演化批准(PROP-TERM-A8EFD231)
+CC-AUTO-0DE4D6,慢性肾脏病,,ChronicCondition,,CKD;慢性肾病;非透析CKD;肾功能不全,,V2非对称演化批准(PROP-TERM-0DE4D6A1)
+CC-AUTO-7B42B4,椎体病理性骨折,,ChronicCondition,,,,V2非对称演化批准(PROP-TERM-7B42B493)
+CC-AUTO-596612,马尾综合征,,ChronicCondition,,,,V2非对称演化批准(PROP-TERM-59661200)
+CC-AUTO-38EBDF,高钙血症危象,,ChronicCondition,,,,V2非对称演化批准(PROP-TERM-38EBDFCC)
+IND-AUTO-6762F1,DAS28评分,,HealthIndicator,,,,V2非对称演化批准(PROP-TERM-6762F139)
+IND-AUTO-E7B721,OSTA指数,,HealthIndicator,IND-BMI,,,V2非对称演化批准(PROP-TERM-E7B721B2)
+IND-AUTO-508F80,eGFR,,HealthIndicator,,,,V2非对称演化批准(PROP-TERM-508F807D)
+IND-AUTO-14A80A,人类白细胞抗原B27,,HealthIndicator,,,,V2非对称演化批准(PROP-TERM-14A80A21)
+IND-AUTO-4D6A4F,晨僵持续时间,,HealthIndicator,,,,V2非对称演化批准(PROP-TERM-4D6A4FC4)
+IND-AUTO-42778A,血肌酐,,HealthIndicator,,,,V2非对称演化批准(PROP-TERM-42778A89)
+IND-AUTO-4A7876,身高缩短,,HealthIndicator,,,,V2非对称演化批准(PROP-TERM-4A7876D1)
+IND-AUTO-8D9A69,骨密度Z值,,HealthIndicator,IND-BMD-T,,,V2非对称演化批准(PROP-TERM-8D9A699A)
+MA-AUTO-DC249C,DAS28疾病活动度评估,,ManagementAction,MA-FU-MGMT,,,V2非对称演化批准(PROP-TERM-DC249C3B)
+MA-AUTO-1765C7,DXA骨密度筛查,,ManagementAction,,,,V2非对称演化批准(PROP-TERM-1765C793)
+CC-T2DM,2型糖尿病,Type 2 diabetes mellitus,ChronicCondition,,糖尿病;T2DM;2 型糖尿病,,内分泌代谢核心慢病
+CC-DYSLIPIDEMIA,血脂异常,Dyslipidemia,ChronicCondition,,高脂血症;ASCVD;高胆固醇血症;高甘油三酯血症,,内分泌与心血管代谢核心慢病
+CC-COPD,慢性阻塞性肺疾病,Chronic obstructive pulmonary disease,ChronicCondition,,慢阻肺;COPD,,慢性呼吸核心慢病
+CC-ASTHMA,支气管哮喘,Asthma,ChronicCondition,,哮喘;重度哮喘,,慢性呼吸核心慢病
+CC-MAFLD,代谢相关脂肪性肝病,MAFLD / MASLD,ChronicCondition,,脂肪肝;MAFLD;非酒精性脂肪性肝病;NAFLD,,消化代谢慢病
+CC-GOUT,高尿酸血症与痛风,Hyperuricemia and gout,ChronicCondition,,高尿酸血症;痛风,,代谢与风湿交叉慢病
+IND-HBA1C,糖化血红蛋白,HbA1c,HealthIndicator,,HbA1c;糖化,%,糖尿病长期血糖控制金标准指标
+IND-LDLC,低密度脂蛋白胆固醇,LDL-C,HealthIndicator,,LDL-C;低密度脂蛋白,mmol/L,ASCVD 降脂首要靶标指标
+IND-FEV1-FVC,FEV1/FVC比值,FEV1/FVC ratio,HealthIndicator,,FEV1/FVC;第一秒用力呼气容积/用力肺活量;一秒率,%,慢阻肺持续气流受限核心诊断指标
+IND-EGFR,估算肾小球滤过率,eGFR,HealthIndicator,,eGFR;肾小球滤过率,mL/(min·1.73m²),CKD 分期与肾损禁忌核心指标
+IND-UACR,尿白蛋白肌酐比值,UACR,HealthIndicator,,UACR;尿白蛋白/肌酐比值;尿微量白蛋白,mg/g,CKD 早期损伤筛查双指标之一
+BF-AUTO-6A79D3,不合理饮食,,BehaviorFactor,BF-HIGH-SALT,,,V2非对称演化批准(PROP-TERM-6A79D3BF)
+BF-AUTO-6225AD,不平衡膳食,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-6225AD30)
+BF-AUTO-823C40,不良生活习惯,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-823C4090)
+BF-AUTO-5886FC,主食摄入,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-5886FCEC)
+BF-AUTO-710353,乳制品摄入不足,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-7103536F)
+BF-AUTO-C890AD,低体重指数,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-C890AD91)
+BF-AUTO-0142DC,大量酒精摄入,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-0142DCBA)
+BF-AUTO-53338C,孕妇吸烟,,BehaviorFactor,BF-SMOKING,,,V2非对称演化批准(PROP-TERM-53338C94)
+BF-AUTO-E33655,户外活动不足,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-E336559D)
+BF-AUTO-1357D1,抑郁,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-1357D189)
+BF-AUTO-5A5E86,日照过少,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-5A5E861F)
+BF-AUTO-AC449B,焦虑,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-AC449B53)
+BF-AUTO-295DA6,焦虑抑郁,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-295DA643)
+BF-AUTO-BDB5B8,生命早期有害因素暴露,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-BDB5B835)
+BF-AUTO-6FD99F,睡眠不良,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-6FD99FD4)
+BF-AUTO-D42A26,糖尿病困扰,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-D42A26B5)
+BF-AUTO-74782C,缺乏体力活动,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-74782C4D)
+BF-AUTO-CDC7BB,缺乏光照,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-CDC7BB56)
+BF-AUTO-17BE75,药物依从性差,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-17BE750E)
+BF-AUTO-36EE90,营养不良,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-36EE90FB)

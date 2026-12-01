@@ -46,9 +46,9 @@ class TestEPICSkillAndWorkflow(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.catalog = build_all_epic_skills(ROOT)
 
-    def test_01_all_14_nexent_skill_zips_compliant(self) -> None:
-        self.assertEqual(self.catalog["total_skills"], 14)
-        self.assertEqual(self.catalog["medical_skills"], 6)
+    def test_01_all_15_nexent_skill_zips_compliant(self) -> None:
+        self.assertEqual(self.catalog["total_skills"], 15)
+        self.assertEqual(self.catalog["medical_skills"], 7)
         self.assertEqual(self.catalog["generic_skills"], 8)
         self.assertTrue(self.catalog["all_compliant"])
         for item in self.catalog["skills"]:
@@ -277,7 +277,7 @@ class TestEPICSkillAndWorkflow(unittest.TestCase):
             r_cat = s.get(f"{base}/api/skills/catalog", timeout=10)
             self.assertEqual(r_cat.status_code, 200)
             d_cat = r_cat.json()
-            self.assertEqual(d_cat["catalog"]["total_skills"], 14)
+            self.assertEqual(d_cat["catalog"]["total_skills"], 15)
             self.assertEqual(len(d_cat["domain_profiles"]), 4)
             self.assertEqual(len(d_cat["workflows"]), 4)
 

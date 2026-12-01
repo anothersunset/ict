@@ -1,0 +1,245 @@
+{
+  "generated_at": "2026-12-01T18:20:59",
+  "total_docs": 26,
+  "native_docs": 21,
+  "vlm_docs": 5,
+  "total_chunks": 1772,
+  "native_chunks": 1633,
+  "vlm_chunks": 139,
+  "docs": [
+    {
+      "source_id": "SRC-024",
+      "file_name": "原发性骨质疏松症诊疗指南_2022.pdf",
+      "track": "vlm_glm4v_flash",
+      "total_pages": 39,
+      "parsed_pages": 18,
+      "skipped_ref_pages": 0,
+      "chunks": 49
+    },
+    {
+      "source_id": "SRC-025",
+      "file_name": "中国老年骨质疏松症诊疗指南_2023.pdf",
+      "track": "native",
+      "total_pages": 21,
+      "parsed_pages": 14,
+      "skipped_ref_pages": 7,
+      "chunks": 52
+    },
+    {
+      "source_id": "SRC-026",
+      "file_name": "中国类风湿关节炎诊疗指南_2018.pdf",
+      "track": "native",
+      "total_pages": 10,
+      "parsed_pages": 7,
+      "skipped_ref_pages": 3,
+      "chunks": 27
+    },
+    {
+      "source_id": "SRC-027",
+      "file_name": "中国骨关节炎诊疗指南_2024.pdf",
+      "track": "native",
+      "total_pages": 16,
+      "parsed_pages": 10,
+      "skipped_ref_pages": 6,
+      "chunks": 33
+    },
+    {
+      "source_id": "SRC-028",
+      "file_name": "强直性脊柱炎诊断及治疗指南_2010_兜底.pdf",
+      "track": "native",
+      "total_pages": 3,
+      "parsed_pages": 3,
+      "skipped_ref_pages": 0,
+      "chunks": 11
+    },
+    {
+      "source_id": "SRC-029",
+      "file_name": "原发性骨质疏松症社区诊疗指导原则_兜底.pdf",
+      "track": "native",
+      "total_pages": 8,
+      "parsed_pages": 8,
+      "skipped_ref_pages": 0,
+      "chunks": 29
+    },
+    {
+      "source_id": "SRC-030",
+      "file_name": "成人高尿酸血症与痛风食养指南_2024年版.pdf",
+      "track": "native",
+      "total_pages": 74,
+      "parsed_pages": 74,
+      "skipped_ref_pages": 0,
+      "chunks": 139
+    },
+    {
+      "source_id": "SRC-031",
+      "file_name": "健康骨骼专项行动科普宣传核心信息_2018.pdf",
+      "track": "native",
+      "total_pages": 1,
+      "parsed_pages": 1,
+      "skipped_ref_pages": 0,
+      "chunks": 3
+    },
+    {
+      "source_id": "SRC-032",
+      "file_name": "中国糖尿病防治指南_2024.pdf",
+      "track": "native",
+      "total_pages": 124,
+      "parsed_pages": 84,
+      "skipped_ref_pages": 40,
+      "chunks": 258
+    },
+    {
+      "source_id": "SRC-033",
+      "file_name": "中国血脂管理指南_2023.pdf",
+      "track": "native",
+      "total_pages": 35,
+      "parsed_pages": 25,
+      "skipped_ref_pages": 10,
+      "chunks": 85
+    },
+    {
+      "source_id": "SRC-034",
+      "file_name": "中国血脂管理指南基层版_2024.pdf",
+      "track": "vlm_glm4v_flash",
+      "total_pages": 8,
+      "parsed_pages": 8,
+      "skipped_ref_pages": 0,
+      "chunks": 28
+    },
+    {
+      "source_id": "SRC-035",
+      "file_name": "成人糖尿病食养指南_2023.pdf",
+      "track": "native",
+      "total_pages": 64,
+      "parsed_pages": 62,
+      "skipped_ref_pages": 0,
+      "chunks": 128
+    },
+    {
+      "source_id": "SRC-036",
+      "file_name": "成人高脂血症食养指南_2023.pdf",
+      "track": "native",
+      "total_pages": 45,
+      "parsed_pages": 44,
+      "skipped_ref_pages": 0,
+      "chunks": 90
+    },
+    {
+      "source_id": "SRC-037",
+      "file_name": "慢性阻塞性肺疾病基层诊疗与管理指南_2024.pdf",
+      "track": "native",
+      "total_pages": 25,
+      "parsed_pages": 21,
+      "skipped_ref_pages": 4,
+      "chunks": 64
+    },
+    {
+      "source_id": "SRC-038",
+      "file_name": "慢性阻塞性肺疾病基层诊疗指南_2018.pdf",
+      "track": "native",
+      "total_pages": 15,
+      "parsed_pages": 14,
+      "skipped_ref_pages": 1,
+      "chunks": 42
+    },
+    {
+      "source_id": "SRC-039",
+      "file_name": "中国慢性阻塞性肺疾病诊治指南_2021修订版.pdf",
+      "track": "native",
+      "total_pages": 36,
+      "parsed_pages": 23,
+      "skipped_ref_pages": 13,
+      "chunks": 71
+    },
+    {
+      "source_id": "SRC-040",
+      "file_name": "支气管哮喘防治指南_2024.pdf",
+      "track": "native",
+      "total_pages": 41,
+      "parsed_pages": 30,
+      "skipped_ref_pages": 11,
+      "chunks": 104
+    },
+    {
+      "source_id": "SRC-041",
+      "file_name": "成人慢性肾脏病食养指南_2024年版.pdf",
+      "track": "native",
+      "total_pages": 69,
+      "parsed_pages": 68,
+      "skipped_ref_pages": 0,
+      "chunks": 148
+    },
+    {
+      "source_id": "SRC-042",
+      "file_name": "国家基本公共卫生服务规范_第三版_2017.pdf",
+      "track": "native",
+      "total_pages": 138,
+      "parsed_pages": 125,
+      "skipped_ref_pages": 0,
+      "chunks": 196
+    },
+    {
+      "source_id": "SRC-043",
+      "file_name": "强直性脊柱炎诊疗规范_2022.pdf",
+      "track": "native",
+      "total_pages": 8,
+      "parsed_pages": 7,
+      "skipped_ref_pages": 1,
+      "chunks": 22
+    },
+    {
+      "source_id": "SRC-044",
+      "file_name": "国家基层糖尿病防治管理指南_2025_网页转印版.pdf",
+      "track": "native",
+      "total_pages": 8,
+      "parsed_pages": 6,
+      "skipped_ref_pages": 2,
+      "chunks": 15
+    },
+    {
+      "source_id": "SRC-045",
+      "file_name": "代谢相关非酒精性脂肪性肝病防治指南_2024.pdf",
+      "track": "vlm_glm4v_flash",
+      "total_pages": 17,
+      "parsed_pages": 12,
+      "skipped_ref_pages": 0,
+      "chunks": 49
+    },
+    {
+      "source_id": "SRC-046",
+      "file_name": "中国慢性肾脏病早期评价与管理指南_2023.pdf",
+      "track": "native",
+      "total_pages": 29,
+      "parsed_pages": 21,
+      "skipped_ref_pages": 8,
+      "chunks": 77
+    },
+    {
+      "source_id": "SRC-047",
+      "file_name": "中国慢性肾脏病营养治疗临床实践指南_2021.pdf",
+      "track": "native",
+      "total_pages": 21,
+      "parsed_pages": 13,
+      "skipped_ref_pages": 8,
+      "chunks": 39
+    },
+    {
+      "source_id": "SRC-048",
+      "file_name": "地方基本公卫慢病考核方案_通化县_2023.pdf",
+      "track": "vlm_glm4v_flash",
+      "total_pages": 42,
+      "parsed_pages": 7,
+      "skipped_ref_pages": 0,
+      "chunks": 7
+    },
+    {
+      "source_id": "SRC-049",
+      "file_name": "地方基本公卫慢病考核_通许县_2023.pdf",
+      "track": "vlm_glm4v_flash",
+      "total_pages": 27,
+      "parsed_pages": 6,
+      "skipped_ref_pages": 0,
+      "chunks": 6
+    }
+  ]
+}

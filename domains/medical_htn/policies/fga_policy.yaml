@@ -31,6 +31,18 @@ public_sensitive_keywords:
   - 社区卫生服务中心还应
   - 村卫生室
   - 降压药种类保障
+  - 骨密度仪配备
+  - 双能X线骨密度仪
+  - 定量超声骨密度仪
+  - 基本药物目录保障
+  - 考核通报
+  - 绩效评价
+  - 绩效考核
+  - 督导考核
+  - 通化县
+  - 通许县
+  - 服务项目绩效
+  - 基本公共卫生服务规范
 
 public_disclaimer: "当前为患者/居民教育视图，已自动过滤机构配置与专业诊疗管理条款；所有健康建议仅供参考，请遵医嘱。"
 
@@ -102,7 +114,7 @@ roles:
       - BehaviorFactor
       - EvidenceFragment
     denied_entity_classes: [OrgRequirement]
-    allowed_doc_ids: [SRC-002, SRC-001, SRC-004, SRC-008, SRC-009]
+    allowed_doc_ids: [SRC-002, SRC-001, SRC-004, SRC-008, SRC-009, SRC-030, SRC-031, SRC-035, SRC-036, SRC-041]
     allow_write_ingest: false
     mask_pii_output: true
     append_patient_disclaimer: true

@@ -1,11 +1,11 @@
 {
   "base_url": "http://127.0.0.1:8400",
-  "verified_at": "2026-12-01T09:49:42",
+  "verified_at": "2026-12-01T18:36:08",
   "checks": {
     "static_and_security": "PASS (0 CDN, 0 secret, traversal blocked)",
     "health": {
       "healthy": "7/7",
-      "probe_ms": 84.8,
+      "probe_ms": 89.7,
       "active_gv": "gv1-rc2",
       "gv0_intact": true
     },
@@ -19,7 +19,7 @@
       "warm_state": "PAGE_HIT",
       "warm_hot_hit": true,
       "warm_l3_triggered": false,
-      "warm_s": 13.53
+      "warm_s": 5.1
     },
     "fga_6_scenarios": {
       "admin": {
@@ -61,23 +61,23 @@
     },
     "a2a_live": {
       "rest_verdict": "APPROVED",
-      "rest_task_id": "task_9ff90584272c",
+      "rest_task_id": "task_6322af78d53b",
       "jsonrpc_verdict": "BLOCKED",
-      "jsonrpc_task_id": "task_053baf727112"
+      "jsonrpc_task_id": "task_2922d43b7360"
     },
     "t7_and_switch": {
       "t7_top1": "TOPIC-BP-TARGET",
       "t7_cross_tenant_blocked": true,
       "switch_drill": "gv1-rc2->gv0-dev->gv1-rc2",
-      "switch_ms": 108.1
+      "switch_ms": 374.7
     },
     "nexent_and_audit": {
       "nexent_http": 200,
-      "nexent_latency_s": 3.37,
+      "nexent_latency_s": 6.94,
       "guardrail_triggered": true,
       "n_fga_logs": 25,
       "n_a2a_logs": 25,
-      "n_evo_logs": 16
+      "n_evo_logs": 12
     }
   }
 }
