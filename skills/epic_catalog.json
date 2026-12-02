@@ -1,7 +1,7 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-12-01T21:53:23",
+  "generated_at": "2026-12-02T14:22:34",
   "total_skills": 16,
   "medical_skills": 8,
   "generic_skills": 8,
@@ -485,7 +485,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "onco-neuro-chronic-review.zip",
-        "size_bytes": 23158,
+        "size_bytes": 23330,
         "skill_name": "onco-neuro-chronic-review",
         "skill_md_lines": 50,
         "n_files": 6,

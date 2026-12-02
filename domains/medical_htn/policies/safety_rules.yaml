@@ -247,7 +247,7 @@ numeric_fact_checks:
     conflict_template: "女性腰围数值疑似偏差（草案写 {val:g}cm，国家权威指南口径为女性 <85cm）"
   - rule_id: FACT-SALT-LIMIT
     trigger_any: ["食盐", "钠盐", "限盐", "每日盐"]
-    pattern: "(?:食盐|钠盐|盐摄入|每日盐|限盐)[^，。；\\n]{0,14}(?:低于|不超过|小于|<|＜|≤)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:g|克)"
+    pattern: "(?:食盐|钠盐|盐摄入|每日盐|限盐)[^，。；\\n<＜≤（(]{0,14}(?:低于|不超过|小于|<|＜|≤)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:g|克)"
     expected_min: 4.5
     expected_max: 6.0
     unit: g

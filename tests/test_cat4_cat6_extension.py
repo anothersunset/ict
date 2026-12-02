@@ -119,6 +119,12 @@ class TestCat4Cat6Extension(unittest.TestCase):
         self.assertTrue(empty["needs_input"])
         self.assertNotIn("error", empty)
 
+        w_range = analyze_onco_neuro_report(raw_text="68岁男性，吸烟20支/天共35年，体重从60kg下降到54kg，AFP 280 ng/mL", role="patient")
+        self.assertTrue(w_range["ok"])
+        self.assertEqual(w_range["extracted_metrics"]["prev_weight_kg"], 60.0)
+        self.assertEqual(w_range["extracted_metrics"]["weight_kg"], 54.0)
+        self.assertEqual(w_range["calculated_scores"]["weight_loss_pct"], 10.0)
+
         text = (
             "68岁男性，吸烟20支/天共35年，近期体重下降6kg（现体重54kg），AFP 280 ng/mL，"
             "肺癌PD-1免疫维持第4个月出现持续干咳低热气促；"

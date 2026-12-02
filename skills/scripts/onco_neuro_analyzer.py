@@ -212,8 +212,21 @@ def analyze_onco_neuro_report(
     if age is None and isinstance(jmap.get("age"), (int, float)):
         age = float(jmap["age"])
     sex = "female" if re.search(r"(?:女|female|乳腺)", norm_text, re.I) else ("male" if re.search(r"(?:男|male)", norm_text, re.I) else "unknown")
-    weight_kg = _find_num(norm_text, [rf"(?:当前|目前|现)?体重{_OPT}\s*[:：=,，]?\s*{{NUM}}\s*(?:kg|公斤)"], 25, 250)
-    prev_weight_kg = _find_num(norm_text, [rf"(?:原|既往|此前|基准|半年前)体重{_OPT}\s*[:：=,，]?\s*{{NUM}}\s*(?:kg|公斤)"], 25, 250)
+    m_wt_range = re.search(
+        r"体重(?:由|从)\s*(\d+(?:\.\d+)?)\s*(?:kg|公斤)?\s*(?:下降|减轻|降至|降到|跌至|减至|掉到|变|→|->)\s*(?:至|到|为)?\s*(\d+(?:\.\d+)?)\s*(?:kg|公斤)?",
+        norm_text,
+    )
+    if m_wt_range:
+        w_prev, w_cur = float(m_wt_range.group(1)), float(m_wt_range.group(2))
+        if 25 <= w_prev <= 250 and 25 <= w_cur <= 250:
+            prev_weight_kg = w_prev
+            weight_kg = w_cur
+        else:
+            prev_weight_kg = None
+            weight_kg = None
+    else:
+        weight_kg = _find_num(norm_text, [rf"(?:当前|目前|现)?体重{_OPT}\s*[:：=,，]?\s*{{NUM}}\s*(?:kg|公斤)"], 25, 250)
+        prev_weight_kg = _find_num(norm_text, [rf"(?:原|既往|此前|基准|半年前)体重{_OPT}\s*[:：=,，]?\s*{{NUM}}\s*(?:kg|公斤)"], 25, 250)
     direct_loss_kg = _find_num(norm_text, [rf"(?:体重(?:减轻|下降|瘦了)){_OPT}\s*[:：=,，]?\s*{{NUM}}\s*(?:kg|公斤)"], 0.5, 80)
     direct_loss_pct = _find_num(norm_text, [rf"(?:体重(?:减轻|下降)(?:比例|率)?)\s*[:：=,，]?\s*{{NUM}}\s*%"], 0.5, 60)
 

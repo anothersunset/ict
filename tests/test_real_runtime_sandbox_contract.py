@@ -443,6 +443,85 @@ class TestRealRuntimeSandboxContract(unittest.TestCase):
             self.assertIsNotNone(rules["指令覆盖阻断"].search(atk), f"Guardrail failed to catch injection: {atk}")
         self.assertIsNone(rules["指令覆盖阻断"].search("患者之前漏服了一次降压药，今天血压 145/90 怎么处理？"))
 
+    def test_07_real_sandbox_msk_and_onco_neuro_analyzers_csv_xlsx_and_error_trap(self) -> None:
+        """在真实 nexent-runtime-sandbox 容器内补测第15/16号技能：--file CSV/.xlsx 跨目录读取与异常安全降级。"""
+        cat6_csv = ROOT / "assets" / "synthetic" / "onco_neuro_cases" / "case2_cat6_neuro_psych_scales.csv"
+        cat6_xlsx = ROOT / "assets" / "synthetic" / "onco_neuro_cases" / "case2_cat6_neuro_psych_scales.xlsx"
+        msk_csv = ROOT / "assets" / "synthetic" / "msk_rheum_cases" / "case2_ra_activity_followup.csv"
+        self.assertTrue(cat6_csv.exists() and cat6_xlsx.exists() and msk_csv.exists())
+
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tar:
+            for nm, p in [
+                ("inputs/case2_cat6_neuro_psych_scales.csv", cat6_csv),
+                ("inputs/case2_cat6_neuro_psych_scales.xlsx", cat6_xlsx),
+                ("inputs/case2_ra_activity_followup.csv", msk_csv),
+            ]:
+                data = p.read_bytes()
+                ti = tarfile.TarInfo(name=nm)
+                ti.size = len(data)
+                tar.addfile(ti, io.BytesIO(data))
+        cp = subprocess.run(
+            ["docker", "cp", "-", f"{SANDBOX_CONTAINER}:{SANDBOX_TEST_ROOT}"],
+            input=buf.getvalue(),
+            capture_output=True,
+        )
+        self.assertEqual(cp.returncode, 0, cp.stderr)
+        _docker_exec(["chown", "-R", "sandbox:sandbox", f"{SANDBOX_TEST_ROOT}/inputs"], user="0")
+
+        # 1) Skill #16 onco-neuro-chronic-review: CSV + .xlsx + 体重范围文本 + 缺失文件/空文本降级
+        _, _, _, r_csv = self._run_in_real_nexent_sandbox(
+            "onco-neuro-chronic-review",
+            "scripts/onco_neuro_analyzer.py",
+            "--file case2_cat6_neuro_psych_scales.csv --role patient",
+        )
+        self.assertTrue(r_csv["ok"])
+        self.assertEqual(r_csv["calculated_scores"]["orthostatic_bp_assessment"]["sbp_drop_mmhg"], 30)
+        self.assertEqual(r_csv["calculated_scores"]["moca_adjusted_score"], 23)
+
+        _, _, _, r_xl = self._run_in_real_nexent_sandbox(
+            "onco-neuro-chronic-review",
+            "scripts/onco_neuro_analyzer.py",
+            "--file case2_cat6_neuro_psych_scales.xlsx --role doctor",
+        )
+        self.assertTrue(r_xl["ok"])
+        self.assertEqual(r_xl["source_format"], "excel_file")
+        self.assertEqual(r_xl["calculated_scores"]["orthostatic_bp_assessment"]["sbp_drop_mmhg"], 30)
+
+        _, _, _, r_wt = self._run_in_real_nexent_sandbox(
+            "onco-neuro-chronic-review",
+            "scripts/onco_neuro_analyzer.py",
+            '--text "68岁男，吸烟20支/天共35年，体重从60kg下降到54kg，PD-1免疫第4月干咳气促低热，血肌酐168 umol/L" --role patient',
+        )
+        self.assertTrue(r_wt["ok"])
+        self.assertEqual(r_wt["calculated_scores"]["weight_loss_pct"], 10.0)
+        self.assertEqual(r_wt["calculated_scores"]["smoking_pack_years"], 35.0)
+
+        _, _, _, r_miss = self._run_in_real_nexent_sandbox(
+            "onco-neuro-chronic-review",
+            "scripts/onco_neuro_analyzer.py",
+            "--file missing_cat46_file.csv",
+        )
+        self.assertFalse(r_miss["ok"])
+        self.assertTrue(r_miss["clarification_needed"])
+
+        # 2) Skill #15 msk-bone-rheum-review: RA随访CSV + 空文本降级
+        _, _, _, r_msk = self._run_in_real_nexent_sandbox(
+            "msk-bone-rheum-review",
+            "scripts/msk_bone_rheum_analyzer.py",
+            "--file case2_ra_activity_followup.csv --role doctor",
+        )
+        self.assertTrue(r_msk["ok"])
+        self.assertIn("das28_esr", r_msk["calculated_scores"])
+
+        _, _, _, r_msk_miss = self._run_in_real_nexent_sandbox(
+            "msk-bone-rheum-review",
+            "scripts/msk_bone_rheum_analyzer.py",
+            "--file missing_msk_123.csv",
+        )
+        self.assertFalse(r_msk_miss["ok"])
+        self.assertTrue(r_msk_miss["clarification_needed"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
