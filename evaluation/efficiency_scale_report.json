@@ -1,7 +1,7 @@
 {
   "benchmark": "V2 半自动化本体构建三尺度与全周期效率-成本-质量同尺对照基准",
-  "generated_at": "2026-11-20T22:37:00",
-  "benchmark_runtime_s": 0.51,
+  "generated_at": "2026-12-02T15:15:30",
+  "benchmark_runtime_s": 1.03,
   "calibration": {
     "manual_min_per_chunk_extract": 0.6,
     "manual_min_per_chunk_provenance": 0.3,
@@ -54,6 +54,11 @@
       "v2_vs_manual_machine": 3.73,
       "v2_vs_manual_human": 3.6,
       "v2_vs_v1_human": 10.93
+    },
+    "data_provenance": {
+      "machine_v1_v2": "measured_live",
+      "human_review_v2_packs": "measured_live",
+      "human_minutes_conversion": "calibrated_projection"
     }
   },
   "scale2_incremental_new_doc": {
@@ -75,23 +80,27 @@
       "skipped_unchanged": 362,
       "compute_saved_ratio": 0.8619,
       "machine_min": 9.33,
-      "decision_packs": 19,
+      "decision_packs": 25,
       "by_pack_type": {
-        "P1_CONFLICT_ARBITRATION": 6,
+        "P1_CONFLICT_ARBITRATION": 12,
         "P2_ONTOLOGY_PROPOSAL": 0,
         "P3_ER_GRAY_ZONE": 0,
         "P4_HIGH_IMPACT_BOUNDARY": 13
       },
       "audit_sample": 11,
-      "human_min": 15.42,
-      "human_hours": 0.26,
+      "human_min": 19.42,
+      "human_hours": 0.32,
       "est_llm_calls": 170,
       "api_cost_cny": 1.2
     },
     "speedup": {
       "v2_vs_v1_machine": 7.24,
-      "v2_vs_manual_human": 4.94,
-      "v2_vs_v1_human": 55.62
+      "v2_vs_manual_human": 3.92,
+      "v2_vs_v1_human": 44.16
+    },
+    "data_provenance": {
+      "delta_ingest_and_v2_packs": "measured_live",
+      "machine_total_and_human_minutes": "calibrated_projection"
     }
   },
   "scale3_full_5docs_420chunks": {
@@ -107,44 +116,48 @@
       "human_hours": 14.29
     },
     "v2": {
-      "machine_min": 67.55,
-      "real_post_stages_runtime_s": 0.23,
+      "machine_min": 67.56,
+      "real_post_stages_runtime_s": 0.479,
       "stage_runtimes_s": {
-        "s3_evolve": 0.003,
-        "s4_er": 0.072,
-        "s4_conflict": 0.112,
-        "s5_packs": 0.033,
-        "s6_complete": 0.009
+        "s3_evolve": 0.004,
+        "s4_er": 0.101,
+        "s4_conflict": 0.321,
+        "s5_packs": 0.038,
+        "s6_complete": 0.014
       },
       "er_input_entities": 1566,
       "er_populated_clusters": 324,
       "er_reduction_ratio": 0.7931,
-      "conflict_topics_discovered": 6,
-      "conflict_explicit_count": 2,
-      "decision_packs": 175,
+      "conflict_topics_discovered": 12,
+      "conflict_explicit_count": 6,
+      "decision_packs": 179,
       "by_pack_type": {
-        "P1_CONFLICT_ARBITRATION": 6,
-        "P2_ONTOLOGY_PROPOSAL": 20,
-        "P3_ER_GRAY_ZONE": 5,
+        "P1_CONFLICT_ARBITRATION": 12,
+        "P2_ONTOLOGY_PROPOSAL": 17,
+        "P3_ER_GRAY_ZONE": 6,
         "P4_HIGH_IMPACT_BOUNDARY": 144
       },
       "audit_sample": 71,
-      "compression_ratio": 0.932,
+      "compression_ratio": 0.9304,
       "completion": {
         "units_filled": 54,
         "populations_linked_grounded": 1,
         "populations_marked_unspecified": 30,
         "orphans_linked_to_condition": 5,
-        "std_codes_enriched": 537
+        "std_codes_enriched": 547
       },
-      "human_min": 134.42,
-      "human_hours": 2.24,
-      "est_llm_calls": 1131,
-      "api_cost_cny": 8.01
+      "human_min": 137.08,
+      "human_hours": 2.28,
+      "est_llm_calls": 1128,
+      "api_cost_cny": 7.99
     },
     "speedup": {
-      "v2_vs_manual_human": 3.26,
-      "v2_vs_v1_human": 6.38
+      "v2_vs_manual_human": 3.2,
+      "v2_vs_v1_human": 6.26
+    },
+    "data_provenance": {
+      "post_stages_2573_compression": "measured_live",
+      "machine_extract_420chunks_and_human_minutes": "calibrated_projection"
     }
   },
   "scale4_full_lifecycle": {
@@ -168,14 +181,92 @@
     },
     "v2": {
       "total_chunks_processed": 598,
-      "total_human_min": 203.68,
-      "total_human_hours": 3.39,
-      "total_api_cost_cny": 12.91
+      "total_human_min": 218.34,
+      "total_human_hours": 3.64,
+      "total_api_cost_cny": 12.89
     },
     "speedup": {
-      "v2_vs_manual_human": 3.57,
-      "v2_vs_v1_human": 29.48,
+      "v2_vs_manual_human": 3.33,
+      "v2_vs_v1_human": 27.5,
       "v2_vs_v1_compute_saved_pct": 83.55
+    },
+    "data_provenance": {
+      "local_revision_diff_and_inheritance": "measured_live",
+      "annual_lifecycle_rollup": "calibrated_projection"
+    }
+  },
+  "engineering_optimization_20261202": {
+    "kggen_v2_throughput": {
+      "baseline_20261120_10chunks": {
+        "s12_s": 76.16,
+        "s3_s": 20.39,
+        "total_s": 96.55,
+        "sec_per_chunk": 9.65,
+        "data_provenance": "measured_live"
+      },
+      "large_batch_cat4_cat6_52chunks_20261201": {
+        "chunks_processed": 52,
+        "s12_runtime_s": 89.58,
+        "s3_runtime_s": 15.57,
+        "total_runtime_s": 105.15,
+        "sec_per_chunk": 1.723,
+        "errors_count": 0,
+        "data_provenance": "measured_live"
+      },
+      "large_batch_real_pan_55chunks_20261201": {
+        "chunks_processed": 55,
+        "s12_runtime_s": 90.86,
+        "sec_per_chunk": 1.652,
+        "errors_count": 0,
+        "data_provenance": "measured_live"
+      },
+      "optimized_20261202_10chunks_cold": {
+        "max_workers": 8,
+        "s12_runtime_s": 9.7,
+        "s3_runtime_s": 2.56,
+        "cold_total_s": 12.26,
+        "cold_sec_per_chunk": 1.226,
+        "latency_p50_s": 4.99,
+        "latency_p95_s": 8.583,
+        "latency_max_s": 9.669,
+        "domain_range_mismatch": 11,
+        "errors_count": 0,
+        "speedup_vs_20261120": 7.88,
+        "data_provenance": "measured_live"
+      },
+      "optimized_20261202_10chunks_warm_cache": {
+        "runtime_s": 0.03,
+        "llm_calls": 0,
+        "cache_hits": 10,
+        "data_provenance": "measured_live"
+      }
+    },
+    "neo4j_unwind_evolution": {
+      "before_optimization_s6_gv4_to_gv5": {
+        "runtime_s": 54.911,
+        "target_nodes": 2353,
+        "target_rels": 3738,
+        "mode": "per_node_per_rel_http_tx",
+        "data_provenance": "measured_live"
+      },
+      "after_unwind_gv4_to_gv5_tmp": {
+        "runtime_s": 2.063,
+        "db_calls": 54,
+        "total_nodes_in_target": 2353,
+        "total_rels_in_target": 3738,
+        "speedup_vs_before": 26.62,
+        "cleaned_nodes": 2353,
+        "data_provenance": "measured_live"
+      },
+      "after_unwind_gv0_to_gv1_tmp": {
+        "runtime_s": 2.449,
+        "db_calls": 31,
+        "dst_total_nodes": 584,
+        "dst_total_rels": 1110,
+        "gate_decision": "PROMOTE_RELEASE",
+        "cleaned_nodes": 584,
+        "data_provenance": "measured_live"
+      }
     }
   }
 }

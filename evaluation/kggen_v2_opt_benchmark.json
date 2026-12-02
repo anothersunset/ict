@@ -1,0 +1,109 @@
+{
+  "benchmark": "KGGen-v2 T2 Optimization Live 10-Chunk Calibration",
+  "generated_at": "2026-12-02T15:11:26",
+  "chunks_input": 13,
+  "chunks_processed": 10,
+  "max_workers": 8,
+  "cold_stage12": {
+    "pipeline": "KGGen-v2 (3-Stage Decoupled + Hierarchical Anti-Collapse Terminology)",
+    "model": "deepseek-flash",
+    "max_workers": 8,
+    "kg_aware_el": false,
+    "n_anchors_pool": 0,
+    "chunks_input": 13,
+    "chunks_processed": 10,
+    "llm_calls": 20,
+    "prompt_tokens": 48541,
+    "completion_tokens": 9294,
+    "cache_hits": 0,
+    "cache_misses": 10,
+    "split_fallbacks": 0,
+    "latency_quantiles_s": {
+      "latency_p50_s": 4.99,
+      "latency_p95_s": 8.583,
+      "latency_max_s": 9.669
+    },
+    "errors": [],
+    "runtime_s": 9.7,
+    "n_emergent_oov": 10,
+    "validation_summary": {
+      "n_raw": 130,
+      "status_counts": {
+        "pass": 119,
+        "warn": 0,
+        "blocked": 11
+      },
+      "flag_counts": {
+        "RANGE-MISMATCH": 10,
+        "DOMAIN-MISMATCH": 1
+      },
+      "n_exact_canonical": 30,
+      "n_dedup_pass_total": 104,
+      "n_dedup_pass_entities": 63,
+      "n_dedup_pass_relations": 41
+    }
+  },
+  "stage3": {
+    "entities_before": 63,
+    "entities_after": 36,
+    "merged_entities": 21,
+    "pruned_entities": 6,
+    "relations_before": 41,
+    "relations_after": 28,
+    "dropped_or_merged_relations": 13,
+    "max_workers": 8,
+    "n_batches": 5,
+    "latency_quantiles_s": {
+      "latency_p50_s": 1.57,
+      "latency_p95_s": 1.892,
+      "latency_max_s": 2.553
+    },
+    "runtime_s": 2.56,
+    "llm_calls": 5,
+    "prompt_tokens": 6338,
+    "completion_tokens": 1260
+  },
+  "cold_total_s": 12.26,
+  "cold_sec_per_chunk": 1.226,
+  "warm_cache": {
+    "pipeline": "KGGen-v2 (3-Stage Decoupled + Hierarchical Anti-Collapse Terminology)",
+    "model": "deepseek-flash",
+    "max_workers": 8,
+    "kg_aware_el": false,
+    "n_anchors_pool": 0,
+    "chunks_input": 13,
+    "chunks_processed": 10,
+    "llm_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "cache_hits": 10,
+    "cache_misses": 0,
+    "split_fallbacks": 0,
+    "latency_quantiles_s": {
+      "latency_p50_s": 0.002,
+      "latency_p95_s": 0.003,
+      "latency_max_s": 0.004
+    },
+    "errors": [],
+    "runtime_s": 0.03,
+    "n_emergent_oov": 10,
+    "validation_summary": {
+      "n_raw": 130,
+      "status_counts": {
+        "pass": 119,
+        "warn": 0,
+        "blocked": 11
+      },
+      "flag_counts": {
+        "RANGE-MISMATCH": 10,
+        "DOMAIN-MISMATCH": 1
+      },
+      "n_exact_canonical": 30,
+      "n_dedup_pass_total": 104,
+      "n_dedup_pass_entities": 63,
+      "n_dedup_pass_relations": 41
+    }
+  },
+  "final_entities": 36,
+  "final_relations": 28
+}

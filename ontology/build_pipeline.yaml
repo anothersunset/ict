@@ -17,7 +17,7 @@ runtime:
 llm_policy:
   primary_provider: "deepseek"
   primary_model: "deepseek-flash"
-  max_workers: 4
+  max_workers: 8
   budget_guard:
     max_llm_calls_per_run: 300
     max_estimated_cost_cny: 15.0
@@ -33,6 +33,7 @@ stages:
       kg_aware_el: true
       top_k_anchors: 15
       enable_stage3_cluster: true
+      use_cache: true
   - id: s3_ontology_evolve
     desc: T3 非对称本体与词表自生长提案
     enabled: true

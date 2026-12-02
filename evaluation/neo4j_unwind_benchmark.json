@@ -1,0 +1,53 @@
+{
+  "benchmark": "Neo4j UNWIND + elementId O(1) Batch Evolution Benchmark",
+  "generated_at": "2026-12-02T15:14:21",
+  "bitemporal_clone_gv0_to_gv1_tmp": {
+    "dst_total_nodes": 584,
+    "dst_total_rels": 1110,
+    "parity_with_gv1_rc2": [
+      584,
+      1110
+    ],
+    "gate_decision": "PROMOTE_RELEASE",
+    "all_gates_passed": true,
+    "db_calls": 31,
+    "runtime_s": 2.449,
+    "cleaned_nodes": 584
+  },
+  "incremental_load_gv4_to_gv5_tmp": {
+    "base_nodes_inherited": 1500,
+    "base_rels_inherited": 2455,
+    "delta_entities_merged": 441,
+    "delta_fragments_merged": 441,
+    "delta_relations_merged": 211,
+    "total_nodes_in_target": 2353,
+    "total_rels_in_target": 3738,
+    "parity_with_gv5_all7_rc1": [
+      2353,
+      3738
+    ],
+    "db_calls": 54,
+    "runtime_s": 2.063,
+    "before_optimization_s6_runtime_s": 54.911,
+    "speedup_vs_before": 26.62,
+    "cleaned_nodes": 2353
+  },
+  "post_cleanup_version_counts": {
+    "gv0-dev": [
+      568,
+      1082
+    ],
+    "gv1-rc2": [
+      584,
+      1110
+    ],
+    "gv3-msk-rc1": 726,
+    "gv4-real-pan-rc1": 1500,
+    "gv5-all7-rc1": [
+      2353,
+      3738
+    ],
+    "gv1-bench-tmp": 0,
+    "gv5-bench-tmp": 0
+  }
+}

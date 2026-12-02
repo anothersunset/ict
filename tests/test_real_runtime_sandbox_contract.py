@@ -117,11 +117,14 @@ class TestRealRuntimeSandboxContract(unittest.TestCase):
         cls.catalog = build_all_epic_skills(ROOT)
         cls.zips_dir = ROOT / "skills" / "nexent_zips"
 
-        require_live = os.environ.get("HTN_REQUIRE_LIVE_E2E", "").strip() == "1"
+        run_flag = os.environ.get("RUN_LIVE_SANDBOX_CONTRACT", "").strip()
+        if run_flag == "0":
+            raise unittest.SkipTest("RUN_LIVE_SANDBOX_CONTRACT=0; skipping live container contract tests")
+        require_live = (os.environ.get("HTN_REQUIRE_LIVE_E2E", "").strip() == "1") or (run_flag == "1")
         docker_bin = shutil.which("docker")
         if not docker_bin:
             if require_live:
-                raise RuntimeError("docker CLI not found in PATH while HTN_REQUIRE_LIVE_E2E=1")
+                raise RuntimeError("docker CLI not found in PATH while live contract tests are required")
             raise unittest.SkipTest("docker CLI unavailable in current environment; skipping live container contract tests")
         probe_c = subprocess.run(
             [docker_bin, "inspect", "-f", "{{.State.Running}}", SANDBOX_CONTAINER],
@@ -131,7 +134,7 @@ class TestRealRuntimeSandboxContract(unittest.TestCase):
         )
         if probe_c.returncode != 0 or probe_c.stdout.strip().lower() != "true":
             if require_live:
-                raise RuntimeError(f"{SANDBOX_CONTAINER} is not running while HTN_REQUIRE_LIVE_E2E=1")
+                raise RuntimeError(f"{SANDBOX_CONTAINER} is not running while live contract tests are required")
             raise unittest.SkipTest(f"{SANDBOX_CONTAINER} not running; skipping live container contract tests")
 
         # Stage all 13 ZIPs + UTF-8 CSV + GB18030 CSV + real .xlsx inside real nexent-runtime-sandbox

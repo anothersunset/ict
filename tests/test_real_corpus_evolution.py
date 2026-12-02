@@ -23,22 +23,34 @@ if str(ROOT) not in sys.path:
 
 from graph.neo4j.bitemporal_evolution import AUTHORITY_MAP, load_source_catalog
 from mcp_server.fga_policy import PolicyEngine
+from ontology.common import read_jsonl
 from ontology.fusion.incremental_er_fusion import detect_cross_guideline_conflicts
 
 
 class TestRealCorpusEvolution(unittest.TestCase):
     def test_01_source_catalog_and_authority_map_cover_all_26_real_pdfs(self) -> None:
         cat = load_source_catalog(ROOT)
+        require_pdfs = os.environ.get("HTN_REQUIRE_LOCAL_PDFS", "").strip() == "1"
+        missing_pdfs = 0
         for num in range(24, 50):
             sid = f"SRC-{num:03d}"
             self.assertIn(sid, cat, f"Missing {sid} in source_catalog.csv")
             self.assertIn(sid, AUTHORITY_MAP, f"Missing {sid} in AUTHORITY_MAP")
+            exp_sha = (cat[sid].get("sha256") or "").strip().lower()
+            self.assertEqual(len(exp_sha), 64)
+            self.assertTrue(all(ch in "0123456789abcdef" for ch in exp_sha), f"Invalid hex SHA256 for {sid}")
             fn = cat[sid]["file_name"]
             pdf_p = ROOT / "assets" / "raw" / fn
-            self.assertTrue(pdf_p.exists(), f"Missing real PDF: {pdf_p}")
-            exp_sha = (cat[sid].get("sha256") or "").strip()
-            self.assertTrue(len(exp_sha) == 64)
-            self.assertEqual(hashlib.sha256(pdf_p.read_bytes()).hexdigest(), exp_sha, f"SHA mismatch {sid}")
+            if pdf_p.exists():
+                self.assertEqual(hashlib.sha256(pdf_p.read_bytes()).hexdigest(), exp_sha, f"SHA mismatch {sid}")
+            elif require_pdfs:
+                self.fail(f"Missing real PDF while HTN_REQUIRE_LOCAL_PDFS=1: {pdf_p}")
+            else:
+                missing_pdfs += 1
+        if missing_pdfs > 0:
+            parsed_p = ROOT / "assets" / "parsed_ext" / "real_chronic_guidelines_chunks.jsonl"
+            self.assertTrue(parsed_p.exists(), f"Missing tracked parsed chunks: {parsed_p}")
+            self.assertGreaterEqual(len(read_jsonl(parsed_p)), 1000)
 
     def test_02_real_cross_guideline_conflicts_detected(self) -> None:
         sample_chunks = [

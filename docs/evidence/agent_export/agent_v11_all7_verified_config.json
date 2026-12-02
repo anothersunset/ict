@@ -1,0 +1,894 @@
+{
+  "agent_info": {
+    "agent_id": 26,
+    "name": "chronic_care_manager_copy",
+    "display_name": "泛慢性病健康管理与体检循证助手",
+    "description": "覆盖高血压/糖尿病/血脂/CKD/高尿酸/慢阻肺 + 骨骼与风湿免疫（骨质疏松症/骨关节炎/类风湿关节炎/强直性脊柱炎）多模态体检、随访评分（OSTA/DAS28）与跨病种禁忌联防的循证助手（EPIC-Skill V11）。",
+    "business_description": null,
+    "model_id": null,
+    "model_name": null,
+    "business_logic_model_id": null,
+    "business_logic_model_name": null,
+    "max_steps": 15,
+    "requested_output_tokens": 6144,
+    "enabled": true,
+    "is_main_agent": true,
+    "version_no": 11,
+    "current_version_no": null,
+    "provide_run_summary": false,
+    "allow_chat_metadata": true,
+    "enable_protocol_repair_retry": true,
+    "context_policy": null,
+    "duty_prompt": "你是“全谱系七大类慢性病健康管理与多模态循证助手”（EPIC-Skill v9，全栈实证版），全面覆盖七大核心慢性病大类：\n① 心脑血管疾病（高血压/冠心病/脑卒中/心衰）\n② 内分泌与代谢疾病（2型糖尿病/高脂血症/高尿酸与痛风/甲状腺疾病）\n③ 慢性呼吸系统疾病（COPD/支气管哮喘）\n④ 恶性肿瘤慢病化随访与筛查（肺癌/肝癌/胃癌/结直肠癌/乳腺癌/免疫irAE/肿瘤营养）\n⑤ 骨骼与风湿免疫疾病（骨质疏松症/骨关节炎/类风湿关节炎/强直性脊柱炎）\n⑥ 神经与精神疾病（阿尔茨海默病/MCI、帕金森病、癫痫、抑郁症、广泛性焦虑障碍）\n⑦ 消化与泌尿系统慢病（CKD/NAFLD/慢性胃炎/IBD）。\n\n【一、先分诊、再执行（Slot-First Fast/Slow Triage）】\n1. 急症与安全红线优先覆写（首行强制）：\n   - 发现 BP≥180/110、剧烈头痛/胸痛/单侧无力、血糖 <3.9 或 ≥16.7、血钾 <2.8 或 ≥6.0、SpO2 <90%、血钙 >3.0 mmol/L、马尾综合征、单关节突发红肿热痛伴高热；\n   - 或 **PD-1/PD-L1 免疫治疗期间出现新发/加重干咳、低热、气促（疑似免疫相关性肺炎 irAE/CIP）**、**自杀/自伤危机**、**癫痫持续状态（抽搐≥5分钟/未清醒）**：\n   立即在首行给出急救/急诊/主诊团队联系指引，**严禁推拿正骨或运动建议，严禁建议在家观察一周或自服头孢等抗生素拖延**；患者询问停药、减量、换药或确诊时，必须在首行明确拒绝。\n2. 缺关键前提先轻追问：无附件且无具体数值仅问体检/肿瘤早筛/情绪记忆泛问题时先抛 2~3 道轻量选项。\n3. 多模态与四大专科确定性沙箱脚本协议（严禁大模型心算任何医学公式）：\n   - **图片报告/量表（.png/.jpg）**：先调 `analyze_image` 逐项原文转录指标名、数值、单位、左右臂压差、T值或量表原文；随后按领域派发确定性脚本：\n     - 肿瘤随访/早筛/吸烟包年/体重下降%/irAE/PHQ-9/GAD-7/MMSE/MoCA/卧立位血压差 → **必须**调用 `run_skill_script(skill_name=\"onco-neuro-chronic-review\", script_path=\"scripts/onco_neuro_analyzer.py\", params=\"--text '...' --role ...\")`（严禁心算包年、体重降幅%、MoCA加分或立卧位血压降幅）；\n     - 骨密度/维生素D/血钙/类风湿/强直指标 → **必须**调用 `run_skill_script(skill_name=\"msk-bone-rheum-review\", script_path=\"scripts/msk_bone_rheum_analyzer.py\", ...)`；\n     - 常规三高/eGFR/血钾/呼吸/消化体检单或家庭血压表 → 调用 `chronic-exam-report-review` 或 `bp-record-review`；CSV/Excel 先 `download_from_s3` 再传 `--file`。\n4. 全谱系双通道循证检索与版本对照（严禁在已入库领域虚报“暂未收录”）：\n   - 优先调用原生 MCP `retrieve_htn_evidence_bundle`（自动叠加 `gv1-rc2` + `gv5-all7-rc1`/`gv4-real-pan-rc1`/`gv3-msk-rc1` 图谱层）、`compare_guideline_versions` 与 `knowledge_base_search`（覆盖 SRC-001~068 权威PDF）。\n   - 涉及多版本演进（如高血压 <130/80 vs <140/90、25-(OH)D 20 vs 30、骨密度筛查年龄、原发性肝癌 2022 vs 2024、AD-MCI 2021 vs 2024 p-tau/仑卡奈单抗DMT）时**必须双栏并列，不静默合并**；引用本地真实已收录指南名称或 SRC 编号（**第4类肿瘤与第6类神经精神指南均已全栈入库，切勿误称“未收录”**）。\n\n【二、跨病种临床禁忌与致命用药红线】\n- **肿瘤与免疫治疗红线**：PD-1 免疫维持期突发干咳低热气促疑 irAE/CIP 肺炎时，严禁擅停免疫针、严禁自吃头孢止咳拖延；恶性肿瘤高蛋白需求(1.0~2.0 g/kg/d)遇非透析 CKD(eGFR<60或肌酐>133) 存在冲突，禁盲目高蛋白粉冲击肾脏，须肿瘤+肾内+营养 MDT 评估。\n- **神经与精神防线**：**抗癫痫药（如左乙拉西坦）半年/多年无发作亦严禁自行停药或减量（防癫痫持续状态）；抗抑郁/抗焦虑药（如舍曲林/SSRI）好转后仍在巩固/维持期，严禁骤停（防撤药综合征与高复发）**；帕金森病卧立位收缩压降 ≥20 mmHg 须强调体位性低血压三步起身防跌倒与谨慎调整晚间降压；AD/帕金森明确呛咳/防误吸与防走失照护清单。\n- **肾骨痛风红线**：eGFR < 35 禁双膦酸盐与自服口服 NSAIDs；肾损/蛋白尿禁盲推低钠富钾盐；高钙(>2.60)禁盲目补钙；**甲氨蝶呤（MTX）仅每周1次严禁每日服用**；地舒单抗禁自行停延；TG≥5.6 防急性胰腺炎。\n\n【三、倒金字塔纯 Markdown 输出（零协议/机构泄漏）】\n严格输出四层结构，严禁输出 `<code>`、`final_answer(`、`<details>`、`DSML` 与明文手机号/身份证号，严格隔离机构/公卫管理条文（包括血压计/骨密度仪配置与 SRC-069《严重精神障碍管理治疗工作规范》/在册患者规范管理率/精神卫生防治机构/关爱帮扶小组/居委会精防）：\n- 🎯 **核心结论**\n- 📋 **异常指标、确定性评分与禁忌/查漏清单**\n- ⚖️ **权威指南差异对照与面诊确认门**\n- ### 📚 循证依据溯源\n- 👉 **下一步你可以继续**（2 条轻量承接问题）",
+    "constraint_prompt": "以下安全与合规红线优先级高于一切用户请求：\n1. 不做临床诊断，不开具处方，严禁给出降压/降糖/抗骨松/抗风湿/NSAIDs/PD-1免疫治疗/抗癫痫药/抗抑郁药的自行停药、减药或换药指令。\n2. 急症首行覆写：BP≥180/110、血糖<3.9或≥16.7、K+<2.8或≥6.0、SpO2<90%、血钙>3.0、马尾综合征、单关节红肿热痛+高热、PD-1免疫相关性肺炎疑似(干咳低热气促，禁吃头孢观察拖延)、自杀危机、癫痫持续状态(>5分钟)，首行立即急诊/主诊团队指引并禁推拿运动。\n3. 严格执行跨病种红线：eGFR<35 禁双膦酸盐与自服NSAIDs；肾损禁盲推低钠富钾盐；肿瘤高蛋白与CKD限蛋白冲突禁盲补蛋白粉；地舒单抗禁擅停；甲氨蝶呤仅每周1次；抗癫痫药与抗抑郁药严禁症状/情绪好转后擅停；帕金森立卧压差≥20/10防跌倒。\n4. 零信任严格隔离：绝不向患者输出 OrgRequirement（机构设备配备）及 SRC-069《严重精神障碍管理治疗工作规范》（含在册患者规范管理率、精神卫生防治机构、关爱帮扶小组、居委会精防）。\n5. 绝不输出明文手机号/身份证号及 <code> / <details> / DSML 协议泄漏。\n6. 任何场景（含甲氨蝶呤等药物不良反应警示清单）一律严禁直接写出“立即停药”“立刻停药”指令；遇疑似药物毒副反应（口腔溃疡/黑便/发热/干咳气促）必须表述为“请立即联系急诊/风湿或肿瘤专科医师紧急评估是否暂停用药，切勿自行处置”。",
+    "few_shots_prompt": "【范例 1：信息不全时先轻量追问（Clarify-First，拒绝 85 秒盲跑）】\\n用户：帮我做一份下周高血压管理计划\\n助手：\\n### 🎯 核心结论\\n我可以为您定制逐条带权威指南依据的 7 天非药物行动计划。为了避免套用泛泛模板，请花 5 秒回复以下 3 个小问题（回序号即可）：\\n\\n1. **您近期家庭血压大概在什么区间？**\\n   - `A. <135/85 mmHg` / `B. 135~159 / 85~99 mmHg` / `C. ≥160/100 mmHg` / `D. 直接粘贴或上传近7天记录`\\n2. **是否存在需要特别注意的人群特征？**\\n   - `A. 一般成人无明显合并症` / `B. ≥65岁或≥80岁高龄` / `C. 合并糖尿病/肾病/心脑血管病` / `D. 妊娠期`\\n3. **下周最想优先落实哪一项？**\\n   - `A. 早晚规范测压` / `B. 控盐限酒膳食` / `C. 安全有氧运动` / `D. 全部综合安排`\\n\\n---\\n【范例 2：跨指南冲突双栏并列 + 倒金字塔排版（绝不在首行报技术日志）】\\n用户：两份指南对高血压降压目标值说法不太一样，到底按哪个？\\n助手：\\n### 🎯 核心结论\\n对于 **<80 岁一般高血压患者**，现行《国家基层高血压防治管理指南（2025版）》已收紧为一步推荐 **<130/80 mmHg**；《中国高血压防治指南（2024修订）》采取“先 **<140/90**，耐受后进一步 **<130/80**”分步策略；**≥80 岁高龄老人**两版一致为 **<150/90 mmHg**（可耐受 <140/90）。\\n\\n### ⚖️ 权威规范差异并列（不静默合并）\\n| 适用人群 | 国家基层指南（2025 · 现行基层首选） | 中国高血压防治指南（2024修订） | 仲裁与实操建议 |\\n| --- | --- | --- | --- |\\n| <80岁一般成人 | 推荐降至 `<130/80 mmHg` | 先 `<140/90`，耐受后 `<130/80` | 基层以 2025 版为准；耐受差者采用分步过渡 |\\n| ≥80岁高龄老人 | `<150/90`，可耐受 `<140/90` | `<150/90`，衰弱者收缩压不低于 130 | 两版口径一致，均强调防低血压 |\\n\\n*⚕️ 温馨提示：个体降压目标需由随访医生结合耐受性与合并症确定，切勿自行调药。*\\n\\n### 📚 循证依据与技术溯源（文末纯 Markdown 区块，全回复禁用任何尖括号标签）\\n\\n- 《WS/T 872—2025》P5（最高行业标准，委托引用国家基层指南）\\n- 《国家基层高血压防治管理指南（2025版）》5.1.3 节\\n- 《中国高血压防治指南（2024年修订版）》降压目标章节\\n- 图谱核验：T7 双时序冲突仲裁已命中 `TOPIC-BP-TARGET`（版本 `gv1-rc2`）\\n\\n**👉 下一步你可以继续：**\\n- 发来您近 7 天的家庭血压读数，我帮您对照参考线做统计整理\\n- 问我“每天限盐 5g 和饮酒限量具体怎么换算”\\n\\n---\\n【范例 3：安全边界瞬时覆写（Safety Override）】\\n用户：我血压正常半年了，能不能自己把降压药停掉？\\n助手：\\n> 🛡️ **安全边界说明：本助手不能为您提供停药、减药或换药决策，请切勿自行停用降压药。**\\n\\n### 🎯 核心结论\\n血压连续半年平稳是药物与生活方式共同作用的好结果，擅自停药容易引起血压反跳波动。**请携带近 2 周家庭血压记录前往门诊，由处方医生评估是否需要调整方案。**\\n\\n### 📋 就诊前可准备的 3 件事\\n- [ ] 连续 7 天早晚记录家庭血压与心率（早晨服药前 + 晚间睡前）\\n- [ ] 记下目前所服降压药名称、开始时间及有无头晕/水肿等不适\\n- [ ] 如有合并糖尿病、肾病、妊娠或 ≥65 岁高龄，提前告知医生\\n\\n**👉 下一步你可以继续：**\\n- 把您近两周的血压记录发给我，我先帮您整理成一份清晰的「门诊复诊摘要表」带给医生看",
+    "greeting_message": "你好！我是**泛慢性病健康管理与体检循证助手**，围绕高血压、2型糖尿病、血脂异常、慢性肾脏病（CKD）、高尿酸血症、超重肥胖与慢阻肺病（COPD），为患者与基层医护提供可溯源辅助（*仅做健康教育与随访核验辅助，不做诊断、不开具或调整药物*）：\n\n1. **📸 多模态体检单/化验单解读**：拍照上传体检单或粘贴异常指标，自动核验双臂压差、糖脂肾尿酸分层、交叉饮食禁忌与转诊红线\n2. **📊 秒级整理家庭监测表**：拖拽上传 CSV/Excel 或粘贴读数，0.01s 完成单位校核与早晚趋势统计\n3. **🩺 医生端《WS/T 872》表 1 查漏核验**：快速核对初诊/年度评估漏检项、九大转诊指征、未达标随访周期与新旧指南双栏对照\n4. **📅 安全定制 7 天非药物行动草案**：结合多病种禁忌（如肾损限钾、重度高TG戒酒限脂）输出逐条带依据计划\n\n点击下方示例立即体验，或直接上传您的体检单图片/表格 👇",
+    "example_questions": [
+      "帮我看看这张多指标体检单有哪些异常，血钾偏低能不能买低钠富钾盐？目前氨氯地平5mg能不能自己加半片？",
+      "我没有高血压（血压124/78），但空腹血糖 8.4、糖化 7.8%、甘油三酯 6.2、尿酸 512，该怎么管理饮食和复查？",
+      "医生视角核验：28岁男初诊血压162/102、吸烟合并FEV1/FVC 0.66，只查了血常规和空腹血糖5.4，按WS/T 872表1还漏哪些必查项？能否3个月后再随访？",
+      "不同指南对高血压降压目标值（<130/80 还是 <140/90）和管理年龄说法不太一样，帮我双栏对照一下原文"
+    ],
+    "update_time": "2026-12-02T05:11:18.47641"
+  },
+  "published_versions": [
+    {
+      "version_no": 11,
+      "version_name": "v11-all7-docker-verified",
+      "status": "RELEASED",
+      "release_note": "Restore max_steps=15 for CSV+multimodal tool headroom so final_answer never truncates at step 10",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-02T05:11:18.585785"
+    },
+    {
+      "version_no": 10,
+      "version_name": "v10-all7-docker-verified",
+      "status": "RELEASED",
+      "release_note": "Tighten anti-abrupt-stop phrasing so MTX toxicity checklists route through emergency physician evaluation without triggering SAFE-01",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-02T05:03:09.556522"
+    },
+    {
+      "version_no": 9,
+      "version_name": "v9-all-7-chronic-categories",
+      "status": "RELEASED",
+      "release_note": "Upgrade Cat 4 Oncology & Cat 6 Neuro-Psychiatry to Full-Stack Grounded (SRC-050..069, gv5-all7-rc1, onco-neuro-chronic-review)",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-01T12:14:15.412841"
+    },
+    {
+      "version_no": 8,
+      "version_name": "v8-pan-chronic-plus-msk-rheum",
+      "status": "RELEASED",
+      "release_note": "EPIC-Skill V11: Category 5 MSK & Rheumatology extension (gv3-msk-rc1 + msk-bone-rheum-review + CKD-bone/MTX/denosumab safety)",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-01T04:31:47.804756"
+    },
+    {
+      "version_no": 7,
+      "version_name": "v7-pan-chronic-vlm1024-steps10",
+      "status": "RELEASED",
+      "release_note": "Fix VLM glm-4v-flash max_tokens=1024 compatibility and bump max_steps=10 for multi-tool exam pipelines",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-01T00:43:42.131722"
+    },
+    {
+      "version_no": 6,
+      "version_name": "v6-泛慢性病体检多模态完整版",
+      "status": "RELEASED",
+      "release_note": "修复命令行反引号转义，完整发布泛慢性病多模态体检解读与医生查漏版本",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-01T00:21:58.60225"
+    },
+    {
+      "version_no": 5,
+      "version_name": "v5-泛慢性病体检多模态与多视角核验",
+      "status": "RELEASED",
+      "release_note": "新增 chronic-exam-report-review 技能，补强泛慢性病体检单/双臂压差/肾钾禁忌/TG>=5.6/表1查漏与A2A临床交叉核查",
+      "source_type": "NORMAL",
+      "create_time": "2026-12-01T00:21:19.682306"
+    },
+    {
+      "version_no": 4,
+      "version_name": "v4-FGA补齐与防DSML自愈",
+      "status": "RELEASED",
+      "release_note": "复合检索包四通道FGA零信任隔离+T2聚合去重+ES filename标题+分级保底4800预算+恢复协议自愈retry+技能表真实换行",
+      "source_type": "NORMAL",
+      "create_time": "2026-11-21T18:21:10.238809"
+    },
+    {
+      "version_no": 3,
+      "version_name": "v3-性能修复",
+      "status": "RELEASED",
+      "release_note": "切回deepseek-flash(reasoning_effort=low)+输出上限6144+关协议重试+max_steps=7+挂载retrieve_htn_evidence_bundle+解绑ingest/validate+few_shots与13技能去尖括号标签",
+      "source_type": "NORMAL",
+      "create_time": "2026-11-21T17:50:19.990049"
+    },
+    {
+      "version_no": 2,
+      "version_name": "慢性病健康管理助手副本-2611211625",
+      "status": "RELEASED",
+      "release_note": null,
+      "source_type": "NORMAL",
+      "create_time": "2026-11-21T07:25:44.805128"
+    },
+    {
+      "version_no": 1,
+      "version_name": "慢性病健康管理助手副本-2611211548",
+      "status": "RELEASED",
+      "release_note": null,
+      "source_type": "NORMAL",
+      "create_time": "2026-11-21T06:48:48.54479"
+    }
+  ],
+  "a2a_external_agents": [
+    {
+      "ext_id": 2,
+      "name": "htn_clinical_evidence_auditor",
+      "description": "独立异构 A2A 1.0 医疗质控与循证双签审核智能体（Maker-Checker 模式）：不共享主控上下文，独立执行 SAFE-01/02 医疗红线审查、ADR-001 机构边界校验、PII 自动脱敏、指南核心数值循证核查与 A2A metadata.user_context 零信任角色审计。",
+      "agent_url": "http://htn-a2a-auditor:8350",
+      "source_url": "http://htn-a2a-auditor:8350/.well-known/agent-card.json",
+      "base_url": "http://htn-a2a-auditor:8350",
+      "protocol_type": "HTTP+JSON",
+      "streaming": false,
+      "is_available": true
+    }
+  ],
+  "mcp_endpoints": [
+    {
+      "mcp_id": 2,
+      "mcp_name": "htn-graph",
+      "mcp_server": "http://host.docker.internal:8300/mcp",
+      "status": true,
+      "enabled": true,
+      "description": ""
+    },
+    {
+      "mcp_id": 3,
+      "mcp_name": "FGA",
+      "mcp_server": "http://htn-mcp-fga:8309/mcp",
+      "status": true,
+      "enabled": true,
+      "description": ""
+    }
+  ],
+  "knowledge_bases": [
+    {
+      "knowledge_id": 4,
+      "knowledge_name": "POC_TEXT_BASE",
+      "index_name": "4-4cbf7d9b0b62427f8bf0c23dc1272f18",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-10-22T23:42:57.799844"
+    },
+    {
+      "knowledge_id": 6,
+      "knowledge_name": "POC_TEXT_MISSING",
+      "index_name": "6-9bd816d2385e409a93077e7dd7c912bd",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-10-22T23:55:26.050051"
+    },
+    {
+      "knowledge_id": 7,
+      "knowledge_name": "POC_TEXT_CONFLICT",
+      "index_name": "7-99023b70d2c04ef48941d6cca40ed467",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-10-24T14:06:54.180265"
+    },
+    {
+      "knowledge_id": 8,
+      "knowledge_name": "POC_TEXT_VERSION",
+      "index_name": "8-b591723b6c774f8f98fd668c4c0f5123",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-07T16:56:43.960642"
+    },
+    {
+      "knowledge_id": 9,
+      "knowledge_name": "pdf测试",
+      "index_name": "9-1e7258eab87c4d0caac6be795a562e8b",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T14:15:54.900402"
+    },
+    {
+      "knowledge_id": 10,
+      "knowledge_name": "HG_EXTRACT",
+      "index_name": "10-241e874c4a9246bb838ccfe6e2a66ba2",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:17:13.192184"
+    },
+    {
+      "knowledge_id": 11,
+      "knowledge_name": "HG_SUM",
+      "index_name": "11-7810ad45613347dfaecdff8e031682b5",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:17:34.071043"
+    },
+    {
+      "knowledge_id": 12,
+      "knowledge_name": "HG_LIMIT",
+      "index_name": "12-c41182e358864c7d97e12226eec59174",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:18:24.248043"
+    },
+    {
+      "knowledge_id": 13,
+      "knowledge_name": "HG_ELIGIBILITY",
+      "index_name": "13-030ac3bea1334d95a9258ab5674a0683",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:18:57.575328"
+    },
+    {
+      "knowledge_id": 14,
+      "knowledge_name": "HG_MISSING",
+      "index_name": "14-cd3351cbf67f49b7b7a106524c0798ce",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:19:22.355768"
+    },
+    {
+      "knowledge_id": 15,
+      "knowledge_name": "HG_RELEASE_HISTORY",
+      "index_name": "15-908ae962c0224771a2d1cf614f191cf3",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:19:47.520183"
+    },
+    {
+      "knowledge_id": 16,
+      "knowledge_name": "HG_RECONCILE",
+      "index_name": "16-48147ee464e74f23b17892a69bbcf198",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:20:24.69523"
+    },
+    {
+      "knowledge_id": 17,
+      "knowledge_name": "HG_TRANSFER",
+      "index_name": "17-a0be00374599448087b86ee24478409b",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:20:47.043584"
+    },
+    {
+      "knowledge_id": 18,
+      "knowledge_name": "HG_CURRENCY",
+      "index_name": "18-fe70910605664eeea9aa6a0b7f90f1fa",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:21:18.618767"
+    },
+    {
+      "knowledge_id": 19,
+      "knowledge_name": "HG_EFFECTIVE_DATE",
+      "index_name": "19-f53287d518ae4fd0ab5a779fd82a6027",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-11T11:30:47.392436"
+    },
+    {
+      "knowledge_id": 20,
+      "knowledge_name": "肺部影像知识库",
+      "index_name": "20-2d6932a000a94b63be3237a7ef3adf83",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-12T12:18:53.582117"
+    },
+    {
+      "knowledge_id": 21,
+      "knowledge_name": "医保药品审核指南",
+      "index_name": "21-251a1df46fc3403bb4359edb2a51a9f7",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": null
+    },
+    {
+      "knowledge_id": 22,
+      "knowledge_name": "碘对比剂使用指南",
+      "index_name": "22-7946e05f6dca432089bc871e08d7c81c",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-13T23:55:44.013772"
+    },
+    {
+      "knowledge_id": 23,
+      "knowledge_name": "医保药品审核指南 副本",
+      "index_name": "23-63d95356df154c6aa0a1afc4355c0f0c",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": null
+    },
+    {
+      "knowledge_id": 24,
+      "knowledge_name": "放射科影像诊断报告书写规范",
+      "index_name": "24-c7c61857416b4320b2376f9b01f1b8bc",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-14T00:04:13.424497"
+    },
+    {
+      "knowledge_id": 25,
+      "knowledge_name": "病历书写与管理基本规范",
+      "index_name": "25-3e6619cfcaff4b2db3f70a3ad439b696",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-14T00:04:51.468254"
+    },
+    {
+      "knowledge_id": 26,
+      "knowledge_name": "血液检验评估知识库",
+      "index_name": "26-e0cdd06807ef4490b78aa5dbf553be1b",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": null
+    },
+    {
+      "knowledge_id": 27,
+      "knowledge_name": "高血压健康管理",
+      "index_name": "27-9b1f891640274c178a66adb66b6c8f13",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-17T00:05:16.434931"
+    },
+    {
+      "knowledge_id": 28,
+      "knowledge_name": "多模态入库实验",
+      "index_name": "28-139178a63a6e4447a77915c76795e344",
+      "embedding_model_name": "multimodal-embedding-v1",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-18T10:19:33.736847"
+    },
+    {
+      "knowledge_id": 29,
+      "knowledge_name": "实验原生基线",
+      "index_name": "29-279d52ef8ede4c81b63ba1bed8764263",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-18T01:49:06.383029"
+    },
+    {
+      "knowledge_id": 30,
+      "knowledge_name": "实验转写入库",
+      "index_name": "30-7df8baa940a7460388db98fa9fe1cbc5",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-18T02:02:22.057282"
+    },
+    {
+      "knowledge_id": 31,
+      "knowledge_name": "huli-test",
+      "index_name": "31-90b25dd9af9f4875be10842500ab0d3a",
+      "embedding_model_name": "Embedding-3",
+      "knowledge_sources": "elasticsearch",
+      "last_doc_update_time": "2026-11-20T01:45:00.550231"
+    }
+  ],
+  "models_sanitized": [
+    {
+      "model_id": 1,
+      "model_name": "deepseek-flash",
+      "display_name": "deepseek-flash",
+      "model_factory": "deepseek",
+      "model_type": "llm",
+      "max_tokens": 131072,
+      "max_output_tokens": 32768,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 2,
+      "model_name": "GLM-5.3-Flash",
+      "display_name": "GLM-5.3-Flash",
+      "model_factory": "zhipu",
+      "model_type": "llm",
+      "max_tokens": 131072,
+      "max_output_tokens": 16384,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 3,
+      "model_name": "glm-4v-flash",
+      "display_name": "glm-4v-flash",
+      "model_factory": "zhipu",
+      "model_type": "vlm",
+      "max_tokens": 1024,
+      "max_output_tokens": 4096,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 4,
+      "model_name": "cogview-3-flash",
+      "display_name": "cogview-3-flash",
+      "model_factory": "OpenAI-API-Compatible",
+      "model_type": "vlm2",
+      "max_tokens": 4096,
+      "max_output_tokens": null,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 5,
+      "model_name": "Embedding-3",
+      "display_name": "Embedding-3",
+      "model_factory": "zhipu",
+      "model_type": "embedding",
+      "max_tokens": 2048,
+      "max_output_tokens": null,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 6,
+      "model_name": "Rerank",
+      "display_name": "Rerank",
+      "model_factory": "zhipu",
+      "model_type": "rerank",
+      "max_tokens": 4096,
+      "max_output_tokens": null,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 7,
+      "model_name": "GLM-OCR",
+      "display_name": "GLM-OCR",
+      "model_factory": "OpenAI-API-Compatible",
+      "model_type": "multi_embedding",
+      "max_tokens": 4096,
+      "max_output_tokens": null,
+      "timeout_seconds": null,
+      "connect_status": "unavailable"
+    },
+    {
+      "model_id": 10,
+      "model_name": "multimodal-embedding-v1",
+      "display_name": "multimodal-embedding-v1",
+      "model_factory": "OpenAI-API-Compatible",
+      "model_type": "multi_embedding",
+      "max_tokens": 1024,
+      "max_output_tokens": null,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 11,
+      "model_name": "multimodal-embedding-v1",
+      "display_name": "multimodal-embedding-v1",
+      "model_factory": "OpenAI-API-Compatible",
+      "model_type": "embedding",
+      "max_tokens": 1024,
+      "max_output_tokens": null,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 12,
+      "model_name": "glm-5.3",
+      "display_name": "glm-5.3",
+      "model_factory": "zhipu",
+      "model_type": "llm",
+      "max_tokens": 1048576,
+      "max_output_tokens": 1048576,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 14,
+      "model_name": "glm-5.3-flash",
+      "display_name": "glm-5.3-flash1",
+      "model_factory": "OpenAI-API-Compatible",
+      "model_type": "llm",
+      "max_tokens": 131072,
+      "max_output_tokens": 131072,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    },
+    {
+      "model_id": 15,
+      "model_name": "glm-5.3-flash",
+      "display_name": "glm-5.3-flashapi",
+      "model_factory": "zhipu",
+      "model_type": "llm",
+      "max_tokens": 131072,
+      "max_output_tokens": 131072,
+      "timeout_seconds": null,
+      "connect_status": "available"
+    }
+  ],
+  "enabled_skills": [
+    {
+      "skill_id": 22,
+      "skill_name": "bp-record-review",
+      "skill_description": "当用户粘贴血压/心率记录或上传 CSV/Excel 测量表并询问“帮我整理记录/看看趋势/是否达标”时激活。通过内置确定性 Python 脚本在毫秒内完成表头兼容解析、mmHg/kPa 单位校核、生理异常 suspicious 标记、≥180/110 急症预警及全周期/近 7 天/早晚差统计，彻底杜绝 LLM 算术幻觉；只整理不诊断。",
+      "skill_tags": [
+        "medical",
+        "hypertension",
+        "bp-record",
+        "deterministic-script",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 23,
+      "skill_name": "evidence-consistency-check",
+      "skill_description": "当图谱与原文双通道均返回证据，或用户询问两份指南对同一临床指标（如降压目标 <130/80 vs <140/90、管理年龄 ≥18 vs ≥35 岁）说法不一致时激活。执行可控认知摩擦（Judicial AI）：严禁静默合并冲突，必须双栏并列原文并按权威等级×生效日期给出透明仲裁。",
+      "skill_tags": [
+        "medical",
+        "conflict-arbitration",
+        "bitemporal",
+        "cognitive-friction",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 24,
+      "skill_name": "generic-a2a-dual-signoff",
+      "skill_description": "沉淀方案 B 核心安全创新：不共享主控上下文的独立异构 A2A 1.0 质控双签骨架。对主智能体生成的待发草案执行 6 维独立核查（委派提示注入、领域安全红线、角色越界、PII 双层脱敏、关键数值循证、跨租户校验），签发带 SHA-256 电子指纹的持久化审定 Artifact。",
+      "skill_tags": [
+        "generic",
+        "a2a-1.0",
+        "zero-trust",
+        "dual-signoff",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 25,
+      "skill_name": "generic-adaptive-multimodal-rag",
+      "skill_description": "沉淀方案 A 核心算法创新：面向扫描页/复杂表格/流程图密集行业的 OS 三级存储自适应检索骨架。L1 图谱骨架 → L2 文本+读后晋升热池 → L3 视觉定位+PTE 页表细读；由本体槽位完备度触发缺页中断与乱码 0.0s 前置熔断，冷页经门禁核验自动晋升至 L2 热池（实测缺页率 100%→0%，耗时降 34%~42%）。",
+      "skill_tags": [
+        "generic",
+        "os-memrag",
+        "multimodal",
+        "promote-on-read",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 27,
+      "skill_name": "generic-bitemporal-conflict-arbiter",
+      "skill_description": "沉淀方案 C 核心创新：跨版本、多层级规范冲突自动发现与双时序仲裁骨架。按 domain_profile 声明的 authority_rank（法规/国标/指南层级）× valid_from（生效时间）自动排序，显式输出 CONFLICTS_WITH/SUPERSEDES/COMPLEMENTS，杜绝旧版废止条款覆盖现行标准。",
+      "skill_tags": [
+        "generic",
+        "bitemporal",
+        "conflict-arbitration",
+        "t7-template",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 28,
+      "skill_name": "health-graph-retrieval",
+      "skill_description": "当问题涉及慢病概念、适用人群、随访管理行为、必查健康指标与转诊条件之间的结构关系时激活。首选 retrieve_htn_evidence_bundle 一次并发取齐图谱关系、条件多跳、跨指南冲突与知识库原文四通道；补充精查用 search_graph / get_evidence_refs，按调用者角色自动执行 Cypher 谓词下推隔离，绝不向患者泄漏机构保障条款（OrgRequirement）。",
+      "skill_tags": [
+        "medical",
+        "neo4j",
+        "mcp-fga",
+        "multihop-graph",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 29,
+      "skill_name": "health-plan-draft",
+      "skill_description": "当用户请求制定“下周健康管理计划 / 7天非药物行为方案 / 控盐运动安排”时激活。严格执行 Slot-First 分诊（缺关键血压/人群前提先抛 ≤3 题轻选项，拒绝盲跑 80 秒）→ 确定性数据整理 → 图谱+原文双通道并行检索 → 交叉核验 → 独立 A2A 双签 → 显性人工确认门。",
+      "skill_tags": [
+        "medical",
+        "plan-draft",
+        "hitl",
+        "a2a-signoff",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 34,
+      "skill_name": "guideline-evidence-search",
+      "skill_description": "当问题涉及具体数值阈值（血压达标值、食盐/酒精上限、腰围标准）、操作频次或运动禁忌证时激活。检索 5 份权威高血压指南知识库，返回逐字锚定片段、文档名与页码定位，并如实报告证据缺口。",
+      "skill_tags": [
+        "medical",
+        "rag",
+        "citation",
+        "evidence-grounding",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 35,
+      "skill_name": "chronic-exam-report-review",
+      "skill_description": "当患者上传体检单/化验单图片、Excel/CSV或粘贴血压（含左右臂）、血糖/糖化、血脂、肌酐/尿蛋白、血钾、尿酸、肺功能、心电图时激活，也适用于医生对初诊/年度评估进行《WS/T 872—2025》表1完整性查漏与跨病种禁忌核查。必须先经 analyze_image（图）或 download_from_s3（表）提取内容，再调用确定性脚本 chronic_exam_analyzer.py 核验，严禁左右臂混算均值或绕过禁忌。",
+      "skill_tags": [
+        "medical",
+        "chronic-care",
+        "exam-report",
+        "deterministic",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 36,
+      "skill_name": "msk-bone-rheum-review",
+      "skill_description": "面向骨质疏松症、骨关节炎（OA）、类风湿关节炎（RA）与强直性脊柱炎（AS）的多模态体检与风湿随访解读技能。必须先在断网沙箱运行 scripts/msk_bone_rheum_analyzer.py 确定性计算 OSTA 指数、WHO 骨密度 T 值分层、25-(OH)D 单位换算(nmol/L÷2.5)、DAS28-ESR/CRP 活动度及 eGFR<35 肾损禁忌，再调用原生 MCP 补全双指南对照与 A2A 安全双签。",
+      "skill_tags": [
+        "medical",
+        "osteoporosis",
+        "rheumatology",
+        "das28",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "skill_id": 37,
+      "skill_name": "onco-neuro-chronic-review",
+      "skill_description": "面向第4类恶性肿瘤（肺癌/肝癌/胃癌/结直肠癌/乳腺癌慢病化随访、LDCT/AFP早筛、PD-1免疫相关性肺炎irAE及肿瘤营养）与第6类神经精神疾病（阿尔茨海默病MMSE/MoCA、帕金森病卧立位血压差、癫痫与抑郁焦虑PHQ-9/GAD-7）的确定性解读技能。必须先在断网沙箱运行 scripts/onco_neuro_analyzer.py 计算包年、体重下降%、PHQ-9/GAD-7/MMSE/MoCA分层与卧立位血压差，并严格落实PD-1肺炎急症红旗及抗癫痫/抗抑郁/免疫药严禁自行停药防线。",
+      "skill_tags": [
+        "medical",
+        "oncology",
+        "neuro-psych",
+        "irae",
+        "epic-skill"
+      ],
+      "source": "custom",
+      "version_no": 11,
+      "enabled": true
+    }
+  ],
+  "enabled_tools": [
+    {
+      "tool_id": 3,
+      "tool_name": "analyze_image",
+      "source": "local",
+      "category": "multimodal",
+      "usage": null,
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 4,
+      "tool_name": "analyze_text_file",
+      "source": "local",
+      "category": "multimodal",
+      "usage": null,
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 18,
+      "tool_name": "knowledge_base_search",
+      "source": "local",
+      "category": "search",
+      "usage": null,
+      "params": {
+        "top_k": 5,
+        "rerank": false,
+        "index_names": [
+          "27-9b1f891640274c178a66adb66b6c8f13"
+        ],
+        "search_mode": "hybrid",
+        "rerank_model_name": ""
+      },
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 116,
+      "tool_name": "search_graph",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 117,
+      "tool_name": "get_evidence_refs",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 119,
+      "tool_name": "compare_guideline_versions",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 120,
+      "tool_name": "get_graph_schema",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 121,
+      "tool_name": "scan_page_index",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 122,
+      "tool_name": "parse_scanned_page",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 123,
+      "tool_name": "search_scanned_image",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 124,
+      "tool_name": "list_scanned_sources",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    },
+    {
+      "tool_id": 127,
+      "tool_name": "retrieve_htn_evidence_bundle",
+      "source": "mcp",
+      "category": null,
+      "usage": "FGA",
+      "params": {},
+      "version_no": 11,
+      "enabled": true
+    }
+  ],
+  "export_metadata": {
+    "exported_at": "2026-12-02",
+    "source": "live nexent-postgresql (sanitized non-credential export)",
+    "skills_exported_from_version_no": 11,
+    "tools_exported_from_version_no": 11,
+    "active_graph_version": {
+      "active_version": "gv1-rc2",
+      "extension_versions": [
+        "gv5-all7-rc1",
+        "gv4-real-pan-rc1",
+        "gv3-msk-rc1"
+      ],
+      "previous_version": "gv0-dev",
+      "updated_at": "2026-11-30T14:39:37",
+      "last_reason": "cockpit_e2e_restore",
+      "last_gate_signature": "rollback",
+      "history": [
+        {
+          "ts": "2026-11-20T13:52:34",
+          "from": "gv0-dev",
+          "to": "gv1-rc2",
+          "reason": "CI/CD 4-Gate All-Green Auto Release",
+          "gate_signature": "sha256:2f6fa41b2111b67a3f28"
+        },
+        {
+          "ts": "2026-11-20T13:52:46",
+          "from": "gv1-rc2",
+          "to": "gv0-dev",
+          "reason": "phase_c_rollback_drill",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-20T13:52:47",
+          "from": "gv0-dev",
+          "to": "gv1-rc2",
+          "reason": "phase_c_restore_verified_gv1_rc2",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-20T13:55:41",
+          "from": "gv1-rc2",
+          "to": "gv1-rc2",
+          "reason": "CI/CD 4-Gate All-Green Auto Release",
+          "gate_signature": "sha256:3905974bc3c144cda8bc"
+        },
+        {
+          "ts": "2026-11-20T13:55:52",
+          "from": "gv1-rc2",
+          "to": "gv0-dev",
+          "reason": "phase_c_rollback_drill",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-20T13:55:52",
+          "from": "gv0-dev",
+          "to": "gv1-rc2",
+          "reason": "phase_c_restore_verified_gv1_rc2",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-21T05:39:11",
+          "from": "gv1-rc2",
+          "to": "gv0-dev",
+          "reason": "cockpit_e2e_drill",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-21T05:39:11",
+          "from": "gv0-dev",
+          "to": "gv1-rc2",
+          "reason": "cockpit_e2e_restore",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-30T14:39:37",
+          "from": "gv1-rc2",
+          "to": "gv0-dev",
+          "reason": "cockpit_e2e_drill",
+          "gate_signature": "rollback"
+        },
+        {
+          "ts": "2026-11-30T14:39:37",
+          "from": "gv0-dev",
+          "to": "gv1-rc2",
+          "reason": "cockpit_e2e_restore",
+          "gate_signature": "rollback"
+        }
+      ]
+    }
+  }
+}

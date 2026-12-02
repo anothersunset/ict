@@ -23,11 +23,13 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import re
+import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
@@ -37,6 +39,10 @@ import yaml
 
 ALLOWED_API_HOSTS = {"api.deepseek.com"}
 DS_ENDPOINT = "https://api.deepseek.com/v1/chat/completions"
+DEFAULT_MAX_WORKERS = 8
+MAX_WORKERS_CAP = 12
+DEFAULT_HTTP_TIMEOUT = 90
+CACHE_PROMPT_VERSION = "kggen_v2_p2"
 
 EXTRACT_CLASSES = [
     "ChronicCondition", "Population", "HealthIndicator",
@@ -109,6 +115,124 @@ def check_https_host(url: str) -> str:
     if p.scheme != "https" or p.hostname not in ALLOWED_API_HOSTS:
         raise ValueError(f"Forbidden outbound endpoint: {url}")
     return url
+
+
+def resolve_max_workers(max_workers: Optional[int] = None, default: int = DEFAULT_MAX_WORKERS) -> int:
+    """解析并限幅并发 worker 数（优先显式传参，其次环境变量 KGGEN_MAX_WORKERS，默认 8，上限 12）。"""
+    if max_workers is not None:
+        val = int(max_workers)
+    else:
+        env_w = os.environ.get("KGGEN_MAX_WORKERS", "").strip()
+        val = int(env_w) if env_w.isdigit() else int(default)
+    return max(1, min(val, MAX_WORKERS_CAP))
+
+
+def _latency_quantiles(latencies: List[float]) -> Dict[str, float]:
+    if not latencies:
+        return {"latency_p50_s": 0.0, "latency_p95_s": 0.0, "latency_max_s": 0.0}
+    s = sorted(float(x) for x in latencies)
+    n = len(s)
+    p50 = s[n // 2] if n % 2 == 1 else (s[n // 2 - 1] + s[n // 2]) / 2.0
+    p95_idx = min(n - 1, max(0, int(0.95 * (n - 1))))
+    return {
+        "latency_p50_s": round(p50, 3),
+        "latency_p95_s": round(s[p95_idx], 3),
+        "latency_max_s": round(s[-1], 3),
+    }
+
+
+def _try_repair_truncated_json(raw: str) -> Optional[Dict[str, Any]]:
+    """当输出在数组尾部因 max_tokens 被截断时，从顶层数组字段中抢救已完整闭合的 JSON 对象。"""
+    t = (raw or "").strip()
+    if not t:
+        return None
+    if "```" in t:
+        m = re.search(r"```(?:json)?\s*([\s\S]*?)(?:```|$)", t, re.I)
+        if m:
+            t = m.group(1).strip()
+    try:
+        parsed = parse_llm_json(t)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+
+    recovered: Dict[str, List[Dict[str, Any]]] = {}
+    for key in ("entities", "relations", "merge_into", "prune"):
+        m_arr = re.search(rf'"{key}"\s*:\s*\[', t)
+        if not m_arr:
+            continue
+        pos = m_arr.end()
+        items: List[Dict[str, Any]] = []
+        n = len(t)
+        in_str = False
+        esc = False
+        depth = 0
+        obj_start = -1
+        while pos < n:
+            ch = t[pos]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+            else:
+                if ch == '"':
+                    in_str = True
+                elif ch == "{":
+                    if depth == 0:
+                        obj_start = pos
+                    depth += 1
+                elif ch == "}":
+                    if depth > 0:
+                        depth -= 1
+                        if depth == 0 and obj_start != -1:
+                            snippet = t[obj_start : pos + 1]
+                            try:
+                                obj = json.loads(snippet)
+                                if isinstance(obj, dict):
+                                    items.append(obj)
+                            except Exception:
+                                pass
+                            obj_start = -1
+                elif ch == "]" and depth == 0:
+                    break
+            pos += 1
+        if items:
+            recovered[key] = items
+    return recovered if recovered else None
+
+
+def _split_chunk_for_fallback(chunk: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """按句末标点或换行符将过长 chunk 二分，供截断/JSON失败时自动降级拆块重试。"""
+    txt = (chunk.get("text") or "").strip()
+    n = len(txt)
+    if n < 60:
+        return [chunk]
+    mid = n // 2
+    lo = int(n * 0.30)
+    hi = int(n * 0.70)
+    best_split = -1
+    best_dist = n
+    for idx in range(lo, hi):
+        if txt[idx] in ("\n", "。", "；", ".", ";"):
+            dist = abs(idx - mid)
+            if dist < best_dist:
+                best_dist = dist
+                best_split = idx + 1
+    if best_split <= 0 or best_split >= n - 10:
+        best_split = mid
+    p1 = txt[:best_split].strip()
+    p2 = txt[best_split:].strip()
+    parts: List[Dict[str, Any]] = []
+    for p in (p1, p2):
+        if p:
+            sub = dict(chunk)
+            sub["text"] = p
+            parts.append(sub)
+    return parts or [chunk]
 
 
 def parse_llm_json(raw: str) -> Dict[str, Any]:
@@ -198,27 +322,45 @@ STAGE2_SYSTEM = """你是顶级临床医学知识图谱工程师，执行 KGGen-
 
 
 class DeepSeekExtractorClient:
-    """带思考模型截断自愈、Token 成本计量与 SSRF 边界校验的 DeepSeek HTTP 客户端。"""
+    """带线程隔离 Session、锁保护计量、JSON 截断自愈与 SSRF 边界校验的 DeepSeek HTTP 客户端。"""
 
-    def __init__(self, root: Path = PROJECT_ROOT, model: str = "deepseek-flash"):
+    def __init__(self, root: Path = PROJECT_ROOT, model: str = "deepseek-flash", default_timeout: int = DEFAULT_HTTP_TIMEOUT):
         self.key = read_ds_key(root)
         self.model = model
         self.url = check_https_host(DS_ENDPOINT)
-        self.session = requests.Session()
-        self.session.trust_env = False
+        self.default_timeout = int(default_timeout)
+        self._local = threading.local()
+        self._lock = threading.Lock()
         self.total_calls = 0
         self.prompt_tokens = 0
         self.completion_tokens = 0
 
-    def chat_json(self, system: str, user: str, max_tokens: int = 4096, temperature: float = 0.1) -> Dict[str, Any]:
+    def _get_session(self) -> requests.Session:
+        sess = getattr(self._local, "session", None)
+        if sess is None:
+            sess = requests.Session()
+            sess.trust_env = False
+            self._local.session = sess
+        return sess
+
+    def chat_json(
+        self,
+        system: str,
+        user: str,
+        max_tokens: int = 4096,
+        temperature: float = 0.1,
+        timeout: Optional[int] = None,
+    ) -> Dict[str, Any]:
         if not self.key:
             raise RuntimeError("DEEPSEEK_API_KEY not found in env or deployment/.env")
-        cur_max = max(max_tokens, 3600)
+        cur_max = max(int(max_tokens), 3600)
+        eff_timeout = int(timeout or self.default_timeout)
         last_err: Optional[Exception] = None
         for attempt in range(3):
             try:
-                self.total_calls += 1
-                payload = {
+                with self._lock:
+                    self.total_calls += 1
+                payload: Dict[str, Any] = {
                     "model": self.model,
                     "temperature": temperature,
                     "max_tokens": cur_max,
@@ -229,30 +371,44 @@ class DeepSeekExtractorClient:
                 }
                 if "flash" in (self.model or "").lower():
                     payload["thinking"] = {"type": "disabled"}
-                r = self.session.post(
+                r = self._get_session().post(
                     self.url,
                     headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
                     json=payload,
-                    timeout=150,
+                    timeout=eff_timeout,
                     allow_redirects=False,
                 )
                 r.raise_for_status()
                 body = r.json()
                 usage = body.get("usage") or {}
-                self.prompt_tokens += int(usage.get("prompt_tokens") or 0)
-                self.completion_tokens += int(usage.get("completion_tokens") or 0)
+                with self._lock:
+                    self.prompt_tokens += int(usage.get("prompt_tokens") or 0)
+                    self.completion_tokens += int(usage.get("completion_tokens") or 0)
                 choice = body["choices"][0]
                 content = (choice.get("message") or {}).get("content") or ""
-                if not content.strip() and choice.get("finish_reason") == "length":
-                    cur_max = min(cur_max * 2, 16384)
-                    last_err = RuntimeError(f"empty_content_finish_length_at_{cur_max}")
+                finish_reason = choice.get("finish_reason") or ""
+                if finish_reason == "length":
+                    repaired = _try_repair_truncated_json(content) if content.strip() else None
+                    if repaired is not None:
+                        return repaired
+                    cur_max = min(cur_max + 2048, 8192)
+                    last_err = RuntimeError(f"truncated finish_reason=length at max_tokens={cur_max}")
                     continue
-                return parse_llm_json(content)
+                if not content.strip():
+                    last_err = RuntimeError("empty_response_content")
+                    continue
+                try:
+                    return parse_llm_json(content)
+                except Exception as parse_exc:
+                    repaired = _try_repair_truncated_json(content)
+                    if repaired is not None:
+                        return repaired
+                    raise parse_exc
             except Exception as exc:
                 last_err = exc
-                cur_max = min(cur_max + 2048, 16384)
-                time.sleep(1.5 * (attempt + 1))
-        raise RuntimeError(f"DeepSeek JSON call failed after 3 attempts: {last_err}")
+                cur_max = min(cur_max + 2048, 8192)
+                time.sleep(0.8 * (attempt + 1))
+        raise RuntimeError(f"DeepSeek JSON call failed after 3 attempts (truncated={ 'length' in str(last_err) or 'JSON' in str(last_err) }): {last_err}")
 
 
 def load_active_kg_anchors(
@@ -407,22 +563,31 @@ def _build_stage2_prompt(
     entities: List[Dict[str, Any]],
     extra_conditions: Optional[List[str]] = None,
 ) -> str:
-    ent_lines = [f"- {e['name']} ({e['cls']})" for e in entities]
+    ent_lines = [f"- [{e['cls']}] {e['name']}" for e in entities]
     present_cc = {e["name"] for e in entities if e["cls"] == "ChronicCondition"}
     ch_text = norm_ws(chunk.get("text") or "")
     for cond_name in (extra_conditions or ["高血压"]):
         if cond_name not in present_cc and norm_ws(cond_name) in ch_text:
-            ent_lines.insert(0, f"- {cond_name} (ChronicCondition) [领域主题锚点，仅当原文管理行为明确归属该疾病时使用]")
+            ent_lines.insert(0, f"- [ChronicCondition] {cond_name} (领域主题锚点，仅当原文管理行为明确归属该疾病时使用)")
             present_cc.add(cond_name)
     if "高血压" not in present_cc and not any(e["cls"] == "ChronicCondition" for e in entities):
-        ent_lines.insert(0, "- 高血压 (ChronicCondition) [文档全局主题锚点，仅当原文管理行为归属高血压管理时使用]")
+        ent_lines.insert(0, "- [ChronicCondition] 高血压 (文档全局主题锚点，仅当原文管理行为归属高血压管理时使用)")
+    domain_range_guard = (
+        "【合法 [Domain类别] → [Range类别] 端点白名单（违反将被直接拦截丢弃）】\n"
+        "- INVOLVES_INDICATOR: from=[ManagementAction] → to=[HealthIndicator]\n"
+        "- INCLUDES_ACTION: from=[ChronicCondition|ManagementAction] → to=[ManagementAction]\n"
+        "- TARGETS_FACTOR: from=[Recommendation|ManagementAction] → to=[BehaviorFactor]\n"
+        "- APPLIES_TO: from=[Recommendation|ManagementAction] → to=[Population]\n"
+        "严禁将 Recommendation 连向 HealthIndicator，严禁将 HealthIndicator 或 BehaviorFactor 作为 from 起点！\n\n"
+    )
     return (
-        "【已抽取实体清单（from/to 必须严格从此清单选取）】\n" + "\n".join(ent_lines) + "\n\n"
-        f"【原文片段】（chunk_id={chunk['chunk_id']}, page={chunk['page']}, section={chunk.get('section_no','')} {chunk.get('section_title','')}）\n"
-        f"{chunk['text']}\n\n"
-        "【输出 JSON 格式】\n"
-        '{"relations": [{"type": "关系类型", "from": "起点实体精确名", "to": "终点实体精确名", "condition_note": "适用条件或空", "quote": "原文逐字片段", "confidence": 0.9}]}\n'
-        '若无明确直接关系，输出 {"relations": []}。'
+        "【已抽取实体清单（from/to 必须严格选取下方实体精确名，并核对其 [类别] 标签）】\n" + "\n".join(ent_lines) + "\n\n"
+        + domain_range_guard
+        + f"【原文片段】（chunk_id={chunk['chunk_id']}, page={chunk['page']}, section={chunk.get('section_no','')} {chunk.get('section_title','')}）\n"
+        + f"{chunk['text']}\n\n"
+        + "【输出 JSON 格式】\n"
+        + '{"relations": [{"type": "关系类型", "from": "起点实体精确名", "to": "终点实体精确名", "condition_note": "适用条件或空", "quote": "原文逐字片段", "confidence": 0.9}]}\n'
+        + '若无明确直接关系，输出 {"relations": []}。'
     )
 
 
@@ -624,16 +789,20 @@ def validate_and_dedup_v2(
 def extract_chunks_kggen_v2(
     chunks: List[Dict[str, Any]],
     root: Path = PROJECT_ROOT,
-    max_workers: int = 4,
+    max_workers: Optional[int] = None,
     model: str = "deepseek-flash",
     kg_aware_el: bool = False,
     top_k_anchors: int = 15,
     anchors_override: Optional[List[Dict[str, str]]] = None,
+    use_cache: bool = True,
+    cache_dir: Optional[Path] = None,
+    client_override: Optional[Any] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """对给定 chunk 列表执行完整 KGGen-v2 三阶段抽取与校验（可选开启 V2 KG-Aware EL 锚点反哺）。"""
+    """对给定 chunk 列表执行完整 KGGen-v2 三阶段抽取与校验（支持内容哈希缓存、并发乱序保序回填与拆块自愈）。"""
     from ontology.common import content_fingerprint, soft_semantic_key
 
     t0 = time.time()
+    eff_workers = resolve_max_workers(max_workers)
     schema = yaml.safe_load((root / "ontology" / "schema" / "ontology_schema.yaml").read_text(encoding="utf-8"))
     exact_terms, terms_desc = load_terms_v2(root)
     known_conditions = sorted(
@@ -641,7 +810,7 @@ def extract_chunks_kggen_v2(
         | {"高血压", "骨质疏松症", "骨关节炎", "类风湿关节炎", "强直性脊柱炎"},
         key=lambda x: -len(x),
     )
-    client = DeepSeekExtractorClient(root=root, model=model)
+    client = client_override if client_override is not None else DeepSeekExtractorClient(root=root, model=model)
 
     anchors_pool: List[Dict[str, str]] = []
     if kg_aware_el:
@@ -653,80 +822,170 @@ def extract_chunks_kggen_v2(
     chunks_by_id = {c["chunk_id"]: c for c in chunks}
     corpus_text = "\n".join(c.get("text", "") for c in chunks)
 
-    def process_one(ch: Dict[str, Any]) -> Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Optional[str]]:
+    eff_cache_dir: Optional[Path] = None
+    if use_cache:
+        eff_cache_dir = cache_dir if cache_dir is not None else (root / "ontology" / "state" / "extract_cache")
+        eff_cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def _run_stage12_single(sub_ch: Dict[str, Any], ch_anchors: Optional[List[Dict[str, str]]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        s1_prompt = _build_stage1_prompt(sub_ch, schema, terms_desc, kg_anchors=ch_anchors)
+        s1_data = client.chat_json(STAGE1_SYSTEM, s1_prompt, max_tokens=4096)
+        ents_out = s1_data.get("entities") or []
+        rels_out: List[Dict[str, Any]] = []
+        if ents_out:
+            s2_prompt = _build_stage2_prompt(sub_ch, ents_out, extra_conditions=known_conditions)
+            s2_data = client.chat_json(STAGE2_SYSTEM, s2_prompt, max_tokens=4096)
+            rels_out = s2_data.get("relations") or []
+        return ents_out, rels_out
+
+    def process_one(ch: Dict[str, Any]) -> Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Optional[str], float, bool, bool]:
+        t_ch = time.time()
+        cid = ch["chunk_id"]
+        ch_anchors = retrieve_chunk_anchors(ch.get("text", ""), anchors_pool, top_k=top_k_anchors) if kg_aware_el else None
+        cache_path: Optional[Path] = None
+        if eff_cache_dir is not None:
+            key_obj = {
+                "v": CACHE_PROMPT_VERSION,
+                "model": model,
+                "kg_aware_el": kg_aware_el,
+                "chunk_id": cid,
+                "text": ch.get("text") or "",
+                "anchors": sorted((a["cls"], a["name"]) for a in (ch_anchors or [])),
+            }
+            ckey = hashlib.sha256(json.dumps(key_obj, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:24]
+            cache_path = eff_cache_dir / f"{ckey}.json"
+            if cache_path.exists():
+                try:
+                    cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                    if isinstance(cached, dict) and "entities" in cached and "relations" in cached:
+                        return cid, cached["entities"], cached["relations"], None, round(time.time() - t_ch, 3), True, False
+                except Exception:
+                    pass
+
+        used_split = False
         try:
-            ch_anchors = retrieve_chunk_anchors(ch.get("text", ""), anchors_pool, top_k=top_k_anchors) if kg_aware_el else None
-            s1_prompt = _build_stage1_prompt(ch, schema, terms_desc, kg_anchors=ch_anchors)
-            s1_data = client.chat_json(STAGE1_SYSTEM, s1_prompt, max_tokens=4096)
-            ents = s1_data.get("entities") or []
-            rels: List[Dict[str, Any]] = []
-            if ents:
-                s2_prompt = _build_stage2_prompt(ch, ents, extra_conditions=known_conditions)
-                s2_data = client.chat_json(STAGE2_SYSTEM, s2_prompt, max_tokens=4096)
-                rels = s2_data.get("relations") or []
-            return ch["chunk_id"], ents, rels, None
+            try:
+                ents, rels = _run_stage12_single(ch, ch_anchors)
+            except Exception as primary_exc:
+                # 仅在超长 chunk (>=120 字符) 且截断/解析失败时二分降级重试
+                if len((ch.get("text") or "").strip()) >= 120:
+                    halves = _split_chunk_for_fallback(ch)
+                    if len(halves) > 1:
+                        used_split = True
+                        merged_ents: List[Dict[str, Any]] = []
+                        seen_ent_keys = set()
+                        merged_rels: List[Dict[str, Any]] = []
+                        seen_rel_keys = set()
+                        for sub in halves:
+                            s_anchors = retrieve_chunk_anchors(sub.get("text", ""), anchors_pool, top_k=top_k_anchors) if kg_aware_el else None
+                            sub_e, sub_r = _run_stage12_single(sub, s_anchors)
+                            for e_item in sub_e:
+                                ek = (str(e_item.get("cls") or ""), norm_ws(str(e_item.get("name") or "")))
+                                if ek not in seen_ent_keys:
+                                    seen_ent_keys.add(ek)
+                                    merged_ents.append(e_item)
+                            for r_item in sub_r:
+                                rk = (str(r_item.get("type") or ""), norm_ws(str(r_item.get("from") or "")), norm_ws(str(r_item.get("to") or "")))
+                                if rk not in seen_rel_keys:
+                                    seen_rel_keys.add(rk)
+                                    merged_rels.append(r_item)
+                        ents, rels = merged_ents, merged_rels
+                    else:
+                        raise primary_exc
+                else:
+                    raise primary_exc
+
+            if cache_path is not None:
+                cache_path.write_text(
+                    json.dumps({"chunk_id": cid, "entities": ents, "relations": rels}, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+            return cid, ents, rels, None, round(time.time() - t_ch, 3), False, used_split
         except Exception as exc:
-            return ch["chunk_id"], [], [], str(exc)[:200]
+            return cid, [], [], str(exc)[:200], round(time.time() - t_ch, 3), False, used_split
 
     raw_cands: List[Dict[str, Any]] = []
     errors: List[Dict[str, str]] = []
     e_seq = 0
     r_seq = 0
+    ordered_results: List[Optional[Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], Optional[str], float, bool, bool]]] = [None] * len(valid_chunks)
 
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        for cid, ents, rels, err in pool.map(process_one, valid_chunks):
-            ch = chunks_by_id[cid]
-            if err:
-                errors.append({"chunk_id": cid, "error": err})
-                continue
-            mod = ch.get("modality") or ("table" if "TBL" in cid else ("vlm_scan" if ("VLM" in cid or "SCAN" in cid) else "text"))
-            for e in ents:
-                e_seq += 1
-                nm_str = str(e.get("name") or "").strip()
-                cls_str = str(e.get("cls") or "").strip()
-                in_known = (norm_ws(nm_str) in exact_terms) or ((cls_str, norm_ws(nm_str)) in anchor_keys)
-                rec = {
-                    "candidate_id": f"KGG2-E{e_seq:04d}",
-                    "kind": "entity",
-                    "cls": cls_str,
-                    "name": nm_str,
-                    "props": e.get("props") or {},
-                    "quote": e.get("quote", ""),
-                    "chunk_id": cid,
-                    "page": ch["page"],
-                    "section_no": ch.get("section_no", ""),
-                    "section_path": ch.get("section_path", ""),
-                    "source_id": ch.get("source_id", ""),
-                    "modality": mod,
-                    "confidence": float(e.get("confidence") or 0.8),
-                    "is_emergent": bool(e.get("is_emergent")) or (not in_known and cls_str != "Recommendation"),
-                    "kg_anchor_matched": in_known,
-                    "model": f"{model}:kggen_v2{'_el' if kg_aware_el else ''}",
-                }
-                rec["content_fingerprint"] = content_fingerprint(rec)
-                rec["soft_semantic_key"] = soft_semantic_key(rec)
-                raw_cands.append(rec)
-            for rel in rels:
-                r_seq += 1
-                rec_r = {
-                    "candidate_id": f"KGG2-R{r_seq:04d}",
-                    "kind": "relation",
-                    "rel_type": rel.get("type", ""),
-                    "from": rel.get("from", ""),
-                    "to": rel.get("to", ""),
-                    "condition_note": rel.get("condition_note", ""),
-                    "quote": rel.get("quote", ""),
-                    "chunk_id": cid,
-                    "page": ch["page"],
-                    "section_no": ch.get("section_no", ""),
-                    "source_id": ch.get("source_id", ""),
-                    "modality": mod,
-                    "confidence": float(rel.get("confidence") or 0.8),
-                    "model": f"{model}:kggen_v2{'_el' if kg_aware_el else ''}",
-                }
-                rec_r["content_fingerprint"] = content_fingerprint(rec_r)
-                rec_r["soft_semantic_key"] = soft_semantic_key(rec_r)
-                raw_cands.append(rec_r)
+    if valid_chunks:
+        with ThreadPoolExecutor(max_workers=eff_workers) as pool:
+            fut_to_idx = {pool.submit(process_one, ch): idx for idx, ch in enumerate(valid_chunks)}
+            for fut in as_completed(fut_to_idx):
+                idx = fut_to_idx[fut]
+                ordered_results[idx] = fut.result()
+
+    chunk_latencies: List[float] = []
+    cache_hits = 0
+    cache_misses = 0
+    split_fallbacks = 0
+
+    for item in ordered_results:
+        if item is None:
+            continue
+        cid, ents, rels, err, dt_ch, from_cache, used_split = item
+        chunk_latencies.append(dt_ch)
+        if from_cache:
+            cache_hits += 1
+        elif not err:
+            cache_misses += 1
+        if used_split:
+            split_fallbacks += 1
+
+        ch = chunks_by_id[cid]
+        if err:
+            errors.append({"chunk_id": cid, "error": err})
+            continue
+        mod = ch.get("modality") or ("table" if "TBL" in cid else ("vlm_scan" if ("VLM" in cid or "SCAN" in cid) else "text"))
+        for e in ents:
+            e_seq += 1
+            nm_str = str(e.get("name") or "").strip()
+            cls_str = str(e.get("cls") or "").strip()
+            in_known = (norm_ws(nm_str) in exact_terms) or ((cls_str, norm_ws(nm_str)) in anchor_keys)
+            rec = {
+                "candidate_id": f"KGG2-E{e_seq:04d}",
+                "kind": "entity",
+                "cls": cls_str,
+                "name": nm_str,
+                "props": e.get("props") or {},
+                "quote": e.get("quote", ""),
+                "chunk_id": cid,
+                "page": ch["page"],
+                "section_no": ch.get("section_no", ""),
+                "section_path": ch.get("section_path", ""),
+                "source_id": ch.get("source_id", ""),
+                "modality": mod,
+                "confidence": float(e.get("confidence") or 0.8),
+                "is_emergent": bool(e.get("is_emergent")) or (not in_known and cls_str != "Recommendation"),
+                "kg_anchor_matched": in_known,
+                "model": f"{model}:kggen_v2{'_el' if kg_aware_el else ''}",
+            }
+            rec["content_fingerprint"] = content_fingerprint(rec)
+            rec["soft_semantic_key"] = soft_semantic_key(rec)
+            raw_cands.append(rec)
+        for rel in rels:
+            r_seq += 1
+            rec_r = {
+                "candidate_id": f"KGG2-R{r_seq:04d}",
+                "kind": "relation",
+                "rel_type": rel.get("type", ""),
+                "from": rel.get("from", ""),
+                "to": rel.get("to", ""),
+                "condition_note": rel.get("condition_note", ""),
+                "quote": rel.get("quote", ""),
+                "chunk_id": cid,
+                "page": ch["page"],
+                "section_no": ch.get("section_no", ""),
+                "source_id": ch.get("source_id", ""),
+                "modality": mod,
+                "confidence": float(rel.get("confidence") or 0.8),
+                "model": f"{model}:kggen_v2{'_el' if kg_aware_el else ''}",
+            }
+            rec_r["content_fingerprint"] = content_fingerprint(rec_r)
+            rec_r["soft_semantic_key"] = soft_semantic_key(rec_r)
+            raw_cands.append(rec_r)
 
     dedup_pass, details = validate_and_dedup_v2(raw_cands, chunks_by_id, schema, exact_terms, corpus_text=corpus_text)
     for row in dedup_pass:
@@ -739,6 +998,7 @@ def extract_chunks_kggen_v2(
     meta = {
         "pipeline": f"KGGen-v2 (3-Stage Decoupled + {'KG-Aware EL + ' if kg_aware_el else ''}Hierarchical Anti-Collapse Terminology)",
         "model": model,
+        "max_workers": eff_workers,
         "kg_aware_el": kg_aware_el,
         "n_anchors_pool": len(anchors_pool),
         "chunks_input": len(chunks),
@@ -746,6 +1006,10 @@ def extract_chunks_kggen_v2(
         "llm_calls": client.total_calls,
         "prompt_tokens": client.prompt_tokens,
         "completion_tokens": client.completion_tokens,
+        "cache_hits": cache_hits,
+        "cache_misses": cache_misses,
+        "split_fallbacks": split_fallbacks,
+        "latency_quantiles_s": _latency_quantiles(chunk_latencies),
         "errors": errors,
         "runtime_s": round(time.time() - t0, 2),
         "n_emergent_oov": len(emergent_oov),
@@ -1021,18 +1285,21 @@ def consolidate_kggen_stage3(
     dedup_cands: List[Dict[str, Any]],
     root: Path = PROJECT_ROOT,
     model: str = "deepseek-flash",
+    max_workers: Optional[int] = None,
+    client_override: Optional[Any] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     执行 KGGen Stage 3 分批（按章节簇）并行迭代实体聚类与图谱精炼。
-    设计亮点：按章节前缀将实体切分为 ≤15 条的小批次并行聚类，天然扩展至千级候选且杜绝思考 token 耗尽。
+    设计亮点：按文档+章节前缀将实体切分为 ≤16 条的小批次并发聚类，按索引保序汇总。
     """
     t0 = time.time()
+    eff_workers = resolve_max_workers(max_workers)
     ents = [c for c in dedup_cands if c["kind"] == "entity"]
 
     # 按文档+章节号前两段分组，并将任意单簇严格切分为 ≤16 条的子批，防止多文档空节号塌缩成超大 JSON
     by_sec: Dict[str, List[Dict[str, Any]]] = {}
     for e in ents:
-        doc_id = str(e.get("doc_id") or "DOC")
+        doc_id = str(e.get("doc_id") or e.get("source_id") or "DOC")
         sec = str(e.get("section_no") or "0")
         parts = sec.split(".")
         bucket = f"{doc_id}:{'.'.join(parts[:2]) if len(parts) >= 2 else parts[0]}"
@@ -1052,9 +1319,10 @@ def consolidate_kggen_stage3(
     if cur_batch:
         batches.append(cur_batch)
 
-    client = DeepSeekExtractorClient(root=root, model=model)
+    client = client_override if client_override is not None else DeepSeekExtractorClient(root=root, model=model)
 
-    def cluster_batch(batch: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def cluster_batch(batch: List[Dict[str, Any]]) -> Tuple[Dict[str, Any], float]:
+        tb = time.time()
         catalog = [
             {
                 "id": e["candidate_id"],
@@ -1066,16 +1334,30 @@ def consolidate_kggen_stage3(
             for e in batch
         ]
         user_p = f"【本章节簇待精炼实体清单（共 {len(catalog)} 条，请简洁输出 JSON）】\n{json.dumps(catalog, ensure_ascii=False)}"
-        return client.chat_json(STAGE3_CLUSTER_SYSTEM, user_p, max_tokens=6000, temperature=0.0)
+        res = client.chat_json(STAGE3_CLUSTER_SYSTEM, user_p, max_tokens=6000, temperature=0.0)
+        return res, round(time.time() - tb, 3)
+
+    ordered_plans: List[Optional[Dict[str, Any]]] = [None] * len(batches)
+    batch_latencies: List[float] = []
+    if batches:
+        with ThreadPoolExecutor(max_workers=eff_workers) as pool:
+            fut_to_idx = {pool.submit(cluster_batch, batch): idx for idx, batch in enumerate(batches)}
+            for fut in as_completed(fut_to_idx):
+                idx = fut_to_idx[fut]
+                sub_plan, dt_b = fut.result()
+                ordered_plans[idx] = sub_plan
+                batch_latencies.append(dt_b)
 
     merged_plan: Dict[str, List[Dict[str, Any]]] = {"merge_into": [], "prune": []}
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for sub_plan in pool.map(cluster_batch, batches):
+    for sub_plan in ordered_plans:
+        if sub_plan:
             merged_plan["merge_into"].extend(sub_plan.get("merge_into") or [])
             merged_plan["prune"].extend(sub_plan.get("prune") or [])
 
     consolidated, stats = apply_cluster_plan(dedup_cands, merged_plan, root=root)
+    stats["max_workers"] = eff_workers
     stats["n_batches"] = len(batches)
+    stats["latency_quantiles_s"] = _latency_quantiles(batch_latencies)
     stats["runtime_s"] = round(time.time() - t0, 2)
     stats["llm_calls"] = client.total_calls
     stats["prompt_tokens"] = client.prompt_tokens

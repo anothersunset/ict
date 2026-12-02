@@ -208,18 +208,25 @@ def run_pipeline(
                 s2_summary = {"mode": "offline_reuse_sample", "n_candidates": len(cands)}
             else:
                 target_chunks = ctx["delta_chunks"]
+                eff_w = int(llm_cfg.get("max_workers", 8))
                 cands, meta = extract_chunks_kggen_v2(
                     target_chunks,
                     root=root,
-                    max_workers=int(llm_cfg.get("max_workers", 4)),
+                    max_workers=eff_w,
                     model=str(llm_cfg.get("primary_model", "deepseek-flash")),
                     kg_aware_el=bool(sp.get("kg_aware_el", True)),
                     top_k_anchors=int(sp.get("top_k_anchors", 15)),
+                    use_cache=bool(sp.get("use_cache", True)),
                 )
                 tracker.record_llm_usage(meta.get("llm_calls", 0), meta.get("prompt_tokens", 0), meta.get("completion_tokens", 0))
                 tracker.check_budget()
                 if sp.get("enable_stage3_cluster", True) and any(c.get("kind") == "entity" for c in cands):
-                    cands, c_stats = consolidate_kggen_stage3(cands, root=root, model=str(llm_cfg.get("primary_model", "deepseek-flash")))
+                    cands, c_stats = consolidate_kggen_stage3(
+                        cands,
+                        root=root,
+                        model=str(llm_cfg.get("primary_model", "deepseek-flash")),
+                        max_workers=eff_w,
+                    )
                     tracker.record_llm_usage(c_stats.get("llm_calls", 0), c_stats.get("prompt_tokens", 0), c_stats.get("completion_tokens", 0))
                     meta["stage3_cluster_stats"] = {k: v for k, v in c_stats.items() if k != "cluster_plan"}
                 s2_summary = {k: v for k, v in meta.items() if k not in ("all_validated", "emergent_oov")}
@@ -240,6 +247,7 @@ def run_pipeline(
                 use_llm=(use_llm and not dry_run),
                 model=str(llm_cfg.get("primary_model", "deepseek-flash")),
                 out_path=run_dir / "ontology_proposals.jsonl",
+                max_workers=int(llm_cfg.get("max_workers", 8)),
             )
             tracker.record_llm_usage(p_summary.get("llm_calls", 0), p_summary.get("prompt_tokens", 0), p_summary.get("completion_tokens", 0))
             ctx["proposals"] = proposals

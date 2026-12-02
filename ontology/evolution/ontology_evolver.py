@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -175,6 +176,8 @@ def discover_ontology_proposals(
     model: str = "deepseek-flash",
     max_proposals: int = 25,
     out_path: Optional[Path] = None,
+    max_workers: Optional[int] = None,
+    client_override: Optional[Any] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     从抽取候选与校验记录中发现非对称本体/术语演化提案：
@@ -248,15 +251,18 @@ def discover_ontology_proposals(
     llm_calls = 0
     prompt_tokens = 0
     completion_tokens = 0
+    eff_workers = 1
     if use_llm and qualified:
-        from ontology.extraction.kggen_v2_extractor import DeepSeekExtractorClient
-        client = DeepSeekExtractorClient(root=root, model=model)
+        from ontology.extraction.kggen_v2_extractor import DeepSeekExtractorClient, resolve_max_workers
+        client = client_override if client_override is not None else DeepSeekExtractorClient(root=root, model=model)
+        eff_workers = resolve_max_workers(max_workers)
 
     seed_by_id = {r["canonical_id"]: r for r in seed_rows if r.get("canonical_id")}
-    proposals: List[Dict[str, Any]] = []
-    for idx, g in enumerate(qualified, 1):
-        top_seeds = _rank_seed_candidates(g["name"], g["cls"], seed_rows, top_k=3)
-        if client is not None:
+    top_seeds_list = [_rank_seed_candidates(g["name"], g["cls"], seed_rows, top_k=3) for g in qualified]
+    verdicts: List[Optional[Dict[str, Any]]] = [None] * len(qualified)
+
+    if client is not None and qualified:
+        def _classify_item(item_g: Dict[str, Any], t_seeds: List[Tuple[float, Dict[str, str]]]) -> Dict[str, Any]:
             cand_desc = [
                 {
                     "canonical_id": r["canonical_id"],
@@ -265,19 +271,32 @@ def discover_ontology_proposals(
                     "aliases": r.get("aliases", ""),
                     "sim": sim,
                 }
-                for sim, r in top_seeds
+                for sim, r in t_seeds
             ]
             user_p = (
-                f"【涌现 OOV 临床概念】name={g['name']}, cls={g['cls']}, 出现频次={g['count']}, 来源={sorted(g['sources'])}\n"
-                f"【原文示例引文】{json.dumps(g['quotes'][:2], ensure_ascii=False)}\n"
+                f"【涌现 OOV 临床概念】name={item_g['name']}, cls={item_g['cls']}, 出现频次={item_g['count']}, 来源={sorted(item_g['sources'])}\n"
+                f"【原文示例引文】{json.dumps(item_g['quotes'][:2], ensure_ascii=False)}\n"
                 f"【同类别 Top-3 现有规范种子词】{json.dumps(cand_desc, ensure_ascii=False)}"
             )
             try:
-                verdict = client.chat_json(OOV_PAIRWISE_SYSTEM, user_p, max_tokens=2048, temperature=0.0)
+                return client.chat_json(OOV_PAIRWISE_SYSTEM, user_p, max_tokens=2048, temperature=0.0)
             except Exception:
-                verdict = _heuristic_classify_oov(g["name"], g["cls"], top_seeds, seed_by_id=seed_by_id)
-        else:
-            verdict = _heuristic_classify_oov(g["name"], g["cls"], top_seeds, seed_by_id=seed_by_id)
+                return _heuristic_classify_oov(item_g["name"], item_g["cls"], t_seeds, seed_by_id=seed_by_id)
+
+        with ThreadPoolExecutor(max_workers=eff_workers) as pool:
+            fut_to_idx = {
+                pool.submit(_classify_item, g, top_seeds_list[i]): i
+                for i, g in enumerate(qualified)
+            }
+            for fut in as_completed(fut_to_idx):
+                verdicts[fut_to_idx[fut]] = fut.result()
+
+    proposals: List[Dict[str, Any]] = []
+    for idx, g in enumerate(qualified):
+        top_seeds = top_seeds_list[idx]
+        verdict = verdicts[idx] if verdicts[idx] is not None else _heuristic_classify_oov(
+            g["name"], g["cls"], top_seeds, seed_by_id=seed_by_id
+        )
 
         action = verdict.get("action") or "ADD_AS_NEW_ROOT"
         if action not in ("MERGE_AS_ALIAS", "ADD_AS_SUBCONCEPT", "ADD_AS_NEW_ROOT"):
@@ -289,6 +308,10 @@ def discover_ontology_proposals(
             adr001_warning = "ADR-001 提示：名称含机构保障关键词，请确认类别是否应为 OrgRequirement"
 
         prop_id = f"PROP-TERM-{sha256_text(g['cls'] + '|' + g['name'], 8).upper()}"
+        proposed_cid = ""
+        if action != "MERGE_AS_ALIAS":
+            proposed_cid = _gen_canonical_id(g["cls"], g["name"], existing_ids)
+            existing_ids.add(proposed_cid)
         proposals.append({
             "proposal_id": prop_id,
             "layer": "terminology_v2",
@@ -296,7 +319,7 @@ def discover_ontology_proposals(
             "action": action,
             "cls": g["cls"],
             "term_zh": g["name"],
-            "proposed_canonical_id": "" if action == "MERGE_AS_ALIAS" else _gen_canonical_id(g["cls"], g["name"], existing_ids),
+            "proposed_canonical_id": proposed_cid,
             "target_canonical_id": verdict.get("target_canonical_id") or "",
             "target_canonical_zh": verdict.get("target_canonical_zh") or "",
             "confidence": float(verdict.get("confidence") or 0.8),

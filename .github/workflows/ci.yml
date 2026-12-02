@@ -31,5 +31,9 @@ jobs:
           python3 scripts/collab/ci_guardrails.py
 
       - name: Run offline unit test suite
+        # Offline GitHub Actions runs without local PDFs (assets/raw/ gitignored) or Docker sandbox.
+        # Full local regression sets: HTN_REQUIRE_LIVE_E2E=1 HTN_RUN_LIVE_E2E=1 HTN_REQUIRE_LOCAL_PDFS=1 RUN_LIVE_SANDBOX_CONTRACT=1
+        env:
+          RUN_LIVE_SANDBOX_CONTRACT: "0"
         run: |
           python3 -m unittest discover -s tests -p "test_*.py" -v

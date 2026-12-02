@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import unittest
@@ -116,17 +117,25 @@ class TestBusinessValueAndCrossIndustry(unittest.TestCase):
         self.assertTrue(ok_honest)
 
     def test_04_gov_pdf_asset_registration_and_delta_skip(self):
-        self.assertTrue(GOV_PDF_PATH.exists())
-        meta, chunks = ingest_gov_pdf(GOV_PDF_PATH)
-        self.assertEqual(meta["asset_id"], "GOV-BID-2026-DOC-0001")
-        self.assertEqual(meta["n_pages"], 3)
-        self.assertGreater(meta["total_chars"], 3000)
+        require_pdfs = os.environ.get("HTN_REQUIRE_LOCAL_PDFS", "").strip() == "1"
+        if GOV_PDF_PATH.exists():
+            meta, chunks = ingest_gov_pdf(GOV_PDF_PATH)
+            self.assertEqual(meta["asset_id"], "GOV-BID-2026-DOC-0001")
+            self.assertEqual(meta["n_pages"], 3)
+            self.assertGreater(meta["total_chars"], 3000)
+        elif require_pdfs:
+            self.fail(f"Missing local PDF while HTN_REQUIRE_LOCAL_PDFS=1: {GOV_PDF_PATH}")
+        else:
+            # 干净仓库 / GitHub CI（不含 .gitignore 中的 assets/raw/*.pdf）回退至随库追踪的政务真实示例分块
+            chunks = read_jsonl(PROJECT_ROOT / "domains" / "gov_affairs" / "corpus" / "gov_chunks.jsonl")
+            self.assertGreaterEqual(len(chunks), 3)
+        expected_n = len(chunks)
         with tempfile.TemporaryDirectory() as td:
             mp = Path(td) / "gov_test_manifest.json"
             r1 = run_delta_ingest(root=PROJECT_ROOT, manifest_path=mp, mode="incremental", chunks_override=chunks, commit_manifest=True)
             r2 = run_delta_ingest(root=PROJECT_ROOT, manifest_path=mp, mode="incremental", chunks_override=chunks, commit_manifest=True)
-            self.assertEqual(r1["report"]["counts"]["ADDED"], 3)
-            self.assertEqual(r2["report"]["counts"]["UNCHANGED"], 3)
+            self.assertEqual(r1["report"]["counts"]["ADDED"], expected_n)
+            self.assertEqual(r2["report"]["counts"]["UNCHANGED"], expected_n)
             self.assertEqual(r2["report"]["compute_saved_ratio"], 1.0)
 
     def test_05_enterprise_roi_ledger_invariants(self):

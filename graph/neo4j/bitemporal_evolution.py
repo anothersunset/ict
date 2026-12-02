@@ -23,10 +23,15 @@ import datetime
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+
+PROTECTED_VERSIONS = {"gv0-dev", "gv1-rc2"}
+CLONE_BATCH_SIZE = 500
+DELETE_BATCH_SIZE = 1000
 
 
 def resolve_root() -> Path:
@@ -307,6 +312,7 @@ class Neo4jHttpClient:
         self.pw = self._read_neo4j_pw()
         self.http = requests.Session()
         self.http.trust_env = False
+        self.query_count = 0
 
     def _read_neo4j_pw(self) -> str:
         pw = os.environ.get("NEO4J_PASSWORD")
@@ -320,6 +326,7 @@ class Neo4jHttpClient:
         return ""
 
     def run(self, statement: str, parameters: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+        self.query_count += 1
         r = self.http.post(
             self.url,
             auth=("neo4j", self.pw),
@@ -333,6 +340,42 @@ class Neo4jHttpClient:
         res = body["results"][0]
         cols = res.get("columns", [])
         return [dict(zip(cols, row["row"])) for row in res.get("data", [])]
+
+
+def chunked_rows(rows: List[Any], batch_size: int = CLONE_BATCH_SIZE) -> List[List[Any]]:
+    step = max(1, int(batch_size))
+    return [rows[i : i + step] for i in range(0, len(rows), step)]
+
+
+def ensure_neo4j_indexes(db: Any) -> None:
+    """幂等创建高频寻址索引，避免全库扫描。"""
+    for stmt in (
+        "CREATE INDEX guideline_clause_id IF NOT EXISTS FOR (c:GuidelineClause) ON (c.clause_id)",
+        "CREATE INDEX graph_version_ver IF NOT EXISTS FOR (v:GraphVersion) ON (v.graph_version)",
+    ):
+        db.run(stmt)
+
+
+def _delete_version_nodes_batched(db: Any, gv: str, batch_size: int = DELETE_BATCH_SIZE) -> int:
+    """分批执行 DETACH DELETE，避免单事务内存尖峰。"""
+    total = 0
+    lim = max(1, int(batch_size))
+    while True:
+        res = db.run(
+            "MATCH (n) WHERE n.graph_version = $gv WITH n LIMIT $lim DETACH DELETE n RETURN count(*) AS c",
+            {"gv": gv, "lim": lim},
+        )
+        c = int((res[0] if res else {}).get("c") or 0)
+        total += c
+        if c < lim:
+            break
+    return total
+
+
+def batched_delete_version(db: Any, gv: str, batch_size: int = DELETE_BATCH_SIZE) -> int:
+    if gv in PROTECTED_VERSIONS:
+        raise ValueError(f"安全红线：禁止删除受保护基线版本 {gv}")
+    return _delete_version_nodes_batched(db, gv, batch_size=batch_size)
 
 
 def load_source_catalog(root: Path = PROJECT_ROOT) -> Dict[str, Dict[str, str]]:
@@ -391,49 +434,52 @@ def build_bitemporal_version(
     dst_gv: str = "gv1-rc2",
     root: Path = PROJECT_ROOT,
     inject_bad_mutation: bool = False,
+    db_override: Optional[Any] = None,
+    batch_size: int = CLONE_BATCH_SIZE,
 ) -> Dict[str, Any]:
     """
-    从 src_gv（只读，绝不改动！）克隆并演化出双时序候选版本 dst_gv：
+    从 src_gv（只读，绝不改动！）通过 UNWIND + elementId O(1) 批处理克隆并演化出双时序候选版本 dst_gv：
       - 消费人工审核结果（17 条 approve/edit/reject）；
       - 修复 5 份 GuidelineDocument 元数据并注入 authority_rank + 双时序字段；
       - 物化 6 大跨指南循证对照主题的 GuidelineClause + CONFLICTS_WITH/SUPERSEDES/COMPLEMENTS 子图；
       - 若 inject_bad_mutation=True：模拟一次“坏审核/违规污染”候选版（删关键节点+注入违规剂量节点），
         供受控演化 CI/CD 门禁执行负向阻断与回滚演练！
     """
-    if dst_gv == src_gv:
-        raise ValueError("禁止覆盖基线版本 src_gv，必须写入独立新版本名")
+    if dst_gv == src_gv or dst_gv == "gv0-dev":
+        raise ValueError("禁止覆盖基线版本，必须写入独立版本名")
 
+    t0 = time.time()
     ingested_at = datetime.datetime.now().isoformat(timespec="seconds")
     grounding = verify_clause_grounding(root)
     assert grounding["grounded_in_corpus"] == grounding["total_clauses"], f"存在未锚定条款: {grounding['missing']}"
 
-    db = Neo4jHttpClient(root)
+    db = db_override if db_override is not None else Neo4jHttpClient(root)
     catalog = load_source_catalog(root)
     reviewed = load_review_decisions(root)
+    ensure_neo4j_indexes(db)
 
-    # 0) 幂等清理目标候选版本（不动 src_gv！）
-    db.run("MATCH (n) WHERE n.graph_version = $gv DETACH DELETE n", {"gv": dst_gv})
+    # 0) 幂等分批清理目标候选版本（不动 src_gv！）
+    _delete_version_nodes_batched(db, dst_gv, batch_size=DELETE_BATCH_SIZE)
 
-    # 1) 克隆全部节点（全参数绑定 + 标签白名单断言）
+    # 1) 分标签批处理 UNWIND 克隆全部节点（直返 src_eid -> new_eid 映射，零 AllNodesScan）
     nodes = db.run(
         "MATCH (n) WHERE n.graph_version = $src "
         "RETURN elementId(n) AS eid, labels(n) AS labels, properties(n) AS props",
         {"src": src_gv},
     )
-    eid_map: Dict[str, str] = {}
+    node_groups: Dict[Tuple[str, ...], List[Dict[str, Any]]] = {}
+    src_doc_by_eid: Dict[str, str] = {}
     docs_fixed = 0
     for nd in nodes:
         labels = [lb for lb in nd["labels"] if lb in VALID_NODE_LABELS]
         if not labels:
             continue
-        label_expr = ":".join(labels)
         props = dict(nd["props"])
         orig_doc_id = props.get("doc_id")
         props["graph_version"] = dst_gv
         props["prev_version"] = src_gv
         props["ingested_at"] = ingested_at
 
-        # 消费审核决定
         cid = props.get("candidate_id") or ""
         rev = reviewed.get(cid, {})
         props["review_action"] = rev.get("action", "inherit")
@@ -441,7 +487,6 @@ def build_bitemporal_version(
         if rev.get("action") == "reject":
             props["review_status"] = "rejected_v1"
 
-        # 修复 GuidelineDocument 历史元数据缺陷 + 注入双时序与权威层级
         if "GuidelineDocument" in labels and orig_doc_id in catalog:
             cat = catalog[orig_doc_id]
             auth = AUTHORITY_MAP.get(orig_doc_id, {"authority_rank": 5, "authority_label": "其他", "valid_from": cat.get("publish_date", ""), "publish_year": 2024})
@@ -458,23 +503,42 @@ def build_bitemporal_version(
             props["authority_label"] = auth["authority_label"]
             docs_fixed += 1
 
-        # 唯一约束键加版本后缀，实现多版本物理共存与秒级回滚
+        if "GuidelineDocument" in labels and orig_doc_id:
+            src_doc_by_eid[nd["eid"]] = str(orig_doc_id)
+
         for uk in ("frag_id", "doc_id"):
             if props.get(uk):
                 props[uk] = f"{props[uk]}@{dst_gv}"
 
-        created = db.run(
-            f"CREATE (m:{label_expr}) SET m = $props RETURN elementId(m) AS new_eid",
-            {"props": props},
-        )
-        eid_map[nd["eid"]] = created[0]["new_eid"]
+        node_groups.setdefault(tuple(labels), []).append({"src_eid": nd["eid"], "props": props})
 
-    # 2) 克隆全部边（关系类型严格白名单校验 + 全参数绑定）
+    eid_map: Dict[str, str] = {}
+    doc_eid_by_src: Dict[str, str] = {}
+    for ltuple, rows in node_groups.items():
+        for lb in ltuple:
+            assert lb in VALID_NODE_LABELS
+        label_expr = ":".join(ltuple)
+        for batch in chunked_rows(rows, batch_size):
+            created_rows = db.run(
+                f"UNWIND $rows AS row "
+                f"CREATE (m:{label_expr}) SET m = row.props "
+                f"RETURN row.src_eid AS src_eid, elementId(m) AS new_eid",
+                {"rows": batch},
+            )
+            for cr in created_rows:
+                seid = cr["src_eid"]
+                neid = cr["new_eid"]
+                eid_map[seid] = neid
+                if seid in src_doc_by_eid:
+                    doc_eid_by_src[src_doc_by_eid[seid]] = neid
+
+    # 2) 按关系类型分组 UNWIND + elementId O(1) 克隆全部边
     rels = db.run(
         "MATCH (a)-[r]->(b) WHERE a.graph_version = $src AND b.graph_version = $src "
         "RETURN elementId(a) AS ae, elementId(b) AS be, type(r) AS rt, properties(r) AS props",
         {"src": src_gv},
     )
+    rel_groups: Dict[str, List[Dict[str, Any]]] = {}
     n_rels_cloned = 0
     for rl in rels:
         rt = rl["rt"]
@@ -486,17 +550,26 @@ def build_bitemporal_version(
         rprops = dict(rl["props"])
         rprops["graph_version"] = dst_gv
         rprops["ingested_at"] = ingested_at
-        db.run(
-            f"MATCH (a), (b) WHERE elementId(a) = $na AND elementId(b) = $nb "
-            f"CREATE (a)-[e:{rt}]->(b) SET e = $props",
-            {"na": na, "nb": nb, "props": rprops},
-        )
+        rel_groups.setdefault(rt, []).append({"na": na, "nb": nb, "props": rprops})
         n_rels_cloned += 1
 
-    # 3) 物化 6 大跨指南双时序循证对照子图（GuidelineClause + CONFLICTS_WITH / SUPERSEDES / COMPLEMENTS + PART_OF）
-    n_clauses = 0
-    n_cross_rels = 0
+    for rt, rrows in rel_groups.items():
+        assert rt in VALID_REL_TYPES
+        for batch in chunked_rows(rrows, batch_size):
+            db.run(
+                f"UNWIND $rows AS row "
+                f"MATCH (a) WHERE elementId(a) = row.na "
+                f"MATCH (b) WHERE elementId(b) = row.nb "
+                f"CREATE (a)-[e:{rt}]->(b) SET e = row.props",
+                {"rows": batch},
+            )
+
+    # 3) UNWIND 批量物化 6 大跨指南双时序循证对照子图
+    clause_rows: List[Dict[str, Any]] = []
+    cross_rel_groups: Dict[str, List[Dict[str, Any]]] = {}
+    raw_cross_specs: List[Tuple[str, str, str, str, str]] = []
     rel_type_counts: Dict[str, int] = {}
+
     for topic in CROSS_GUIDELINE_TOPICS:
         for cl in topic["clauses"]:
             sid = cl["source_id"]
@@ -525,33 +598,65 @@ def build_bitemporal_version(
                 "graph_version": dst_gv,
                 "review_status": "verified_bitemporal",
             }
-            db.run("CREATE (c:GuidelineClause) SET c = $props", {"props": cl_props})
-            # 关联所属 GuidelineDocument
-            db.run(
-                "MATCH (c:GuidelineClause {clause_id: $cid}), (d:GuidelineDocument {doc_id: $did}) "
-                "CREATE (c)-[:PART_OF {graph_version: $gv, ingested_at: $ts}]->(d)",
-                {"cid": cl_props["clause_id"], "did": f"{sid}@{dst_gv}", "gv": dst_gv, "ts": ingested_at},
-            )
-            n_clauses += 1
-
+            clause_rows.append({"clause_id": cl_props["clause_id"], "sid": sid, "props": cl_props})
         for from_id, rtype, to_id, diff_note in topic["relations"]:
             assert rtype in VALID_REL_TYPES
-            db.run(
-                f"MATCH (a:GuidelineClause {{clause_id: $aid}}), (b:GuidelineClause {{clause_id: $bid}}) "
-                f"CREATE (a)-[:{rtype} {{graph_version: $gv, topic_id: $tid, diff_note: $note, ingested_at: $ts}}]->(b)",
-                {
-                    "aid": f"{from_id}@{dst_gv}",
-                    "bid": f"{to_id}@{dst_gv}",
-                    "gv": dst_gv,
-                    "tid": topic["topic_id"],
-                    "note": diff_note,
-                    "ts": ingested_at,
-                },
-            )
-            n_cross_rels += 1
-            rel_type_counts[rtype] = rel_type_counts.get(rtype, 0) + 1
+            raw_cross_specs.append((rtype, f"{from_id}@{dst_gv}", f"{to_id}@{dst_gv}", topic["topic_id"], diff_note))
 
-    # 4) （仅负向演练模式）故意注入“坏审核事故”：误删 5 个核心管理行为 + 注入违规药物剂量节点
+    clause_eid_map: Dict[str, str] = {}
+    for batch in chunked_rows(clause_rows, batch_size):
+        res_cl = db.run(
+            "UNWIND $rows AS row CREATE (c:GuidelineClause) SET c = row.props "
+            "RETURN row.clause_id AS cid, elementId(c) AS new_eid",
+            {"rows": batch},
+        )
+        for item in res_cl:
+            clause_eid_map[item["cid"]] = item["new_eid"]
+    n_clauses = len(clause_rows)
+
+    part_of_rows = [
+        {
+            "na": clause_eid_map[cr["clause_id"]],
+            "nb": doc_eid_by_src[cr["sid"]],
+            "props": {"graph_version": dst_gv, "ingested_at": ingested_at},
+        }
+        for cr in clause_rows
+        if cr["clause_id"] in clause_eid_map and cr["sid"] in doc_eid_by_src
+    ]
+    for batch in chunked_rows(part_of_rows, batch_size):
+        db.run(
+            "UNWIND $rows AS row "
+            "MATCH (c) WHERE elementId(c) = row.na "
+            "MATCH (d) WHERE elementId(d) = row.nb "
+            "CREATE (c)-[r:PART_OF]->(d) SET r = row.props",
+            {"rows": batch},
+        )
+
+    n_cross_rels = 0
+    for rtype, fc, tc, tid, note in raw_cross_specs:
+        na, nb = clause_eid_map.get(fc), clause_eid_map.get(tc)
+        if not na or not nb:
+            continue
+        cross_rel_groups.setdefault(rtype, []).append({
+            "na": na,
+            "nb": nb,
+            "props": {"graph_version": dst_gv, "topic_id": tid, "diff_note": note, "ingested_at": ingested_at},
+        })
+        n_cross_rels += 1
+        rel_type_counts[rtype] = rel_type_counts.get(rtype, 0) + 1
+
+    for rtype, crows in cross_rel_groups.items():
+        assert rtype in VALID_REL_TYPES
+        for batch in chunked_rows(crows, batch_size):
+            db.run(
+                f"UNWIND $rows AS row "
+                f"MATCH (a) WHERE elementId(a) = row.na "
+                f"MATCH (b) WHERE elementId(b) = row.nb "
+                f"CREATE (a)-[e:{rtype}]->(b) SET e = row.props",
+                {"rows": batch},
+            )
+
+    # 4) （仅负向演练模式）故意注入“坏审核事故”
     bad_mutations = []
     if inject_bad_mutation:
         db.run(
@@ -597,18 +702,18 @@ def build_bitemporal_version(
         "cross_guideline_relations": {"total": n_cross_rels, "by_type": rel_type_counts},
         "clause_grounding_check": grounding,
         "bad_mutations_injected": bad_mutations,
+        "db_calls": getattr(db, "query_count", 0),
+        "runtime_s": round(time.time() - t0, 3),
         "built_at": ingested_at,
     }
 
 
 def delete_graph_version(gv: str, root: Path = PROJECT_ROOT) -> int:
-    """安全清理临时/被门禁拦截的候选图谱版本（严禁删除 gv0-dev 基线）。"""
-    if gv == "gv0-dev":
-        raise ValueError("安全红线：禁止删除基线版本 gv0-dev")
+    """安全清理临时/被门禁拦截的候选图谱版本（严禁删除 gv0-dev 与 gv1-rc2 受保护基线）。"""
+    if gv in PROTECTED_VERSIONS:
+        raise ValueError(f"安全红线：禁止删除受保护基线版本 {gv}")
     db = Neo4jHttpClient(root)
-    cnt = db.run("MATCH (n) WHERE n.graph_version = $gv RETURN count(n) AS c", {"gv": gv})[0]["c"]
-    db.run("MATCH (n) WHERE n.graph_version = $gv DETACH DELETE n", {"gv": gv})
-    return int(cnt)
+    return batched_delete_version(db, gv)
 
 
 if __name__ == "__main__":

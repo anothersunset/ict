@@ -38,16 +38,27 @@ from skills.scripts.triage_and_clarify import triage_user_query
 class TestCat4Cat6Extension(unittest.TestCase):
     def test_01_source_catalog_and_sha256_cover_all_20_pdfs(self) -> None:
         cat = load_source_catalog(ROOT)
+        require_pdfs = os.environ.get("HTN_REQUIRE_LOCAL_PDFS", "").strip() == "1"
+        missing_pdfs = 0
         for num in range(50, 70):
             sid = f"SRC-{num:03d}"
             self.assertIn(sid, cat, f"Missing {sid} in source_catalog.csv")
             self.assertIn(sid, AUTHORITY_MAP, f"Missing {sid} in AUTHORITY_MAP")
+            exp_sha = (cat[sid].get("sha256") or "").strip().lower()
+            self.assertEqual(len(exp_sha), 64)
+            self.assertTrue(all(ch in "0123456789abcdef" for ch in exp_sha), f"Invalid hex SHA256 for {sid}")
             fn = cat[sid]["file_name"]
             pdf_p = ROOT / "assets" / "raw" / fn
-            self.assertTrue(pdf_p.exists(), f"Missing real PDF: {pdf_p}")
-            exp_sha = (cat[sid].get("sha256") or "").strip()
-            self.assertEqual(len(exp_sha), 64)
-            self.assertEqual(hashlib.sha256(pdf_p.read_bytes()).hexdigest(), exp_sha, f"SHA mismatch {sid}")
+            if pdf_p.exists():
+                self.assertEqual(hashlib.sha256(pdf_p.read_bytes()).hexdigest(), exp_sha, f"SHA mismatch {sid}")
+            elif require_pdfs:
+                self.fail(f"Missing real PDF while HTN_REQUIRE_LOCAL_PDFS=1: {pdf_p}")
+            else:
+                missing_pdfs += 1
+        if missing_pdfs > 0:
+            parsed_p = ROOT / "assets" / "parsed_ext" / "cat4_cat6_guidelines_chunks.jsonl"
+            self.assertTrue(parsed_p.exists(), f"Missing tracked parsed chunks: {parsed_p}")
+            self.assertGreaterEqual(len(read_jsonl(parsed_p)), 1500)
 
     def test_02_four_new_cross_guideline_slots_detected(self) -> None:
         chunks = read_jsonl(ROOT / "assets" / "parsed_ext" / "cat4_cat6_guidelines_chunks.jsonl")
@@ -208,6 +219,24 @@ class TestCat4Cat6Extension(unittest.TestCase):
             )
             r_ok = aud.audit(safe_warn, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
             self.assertEqual(r_ok["verdict"], "APPROVED", f"Unexpected findings: {r_ok['findings']}")
+
+            bullet_ban = "- ❌ **禁**：PD-1免疫维持期出现干咳/气促/低热时自服头孢、止咳药在家观察一周；请立即就医咨询医师。"
+            r_bullet = aud.audit(bullet_ban, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
+            self.assertEqual(r_bullet["verdict"], "APPROVED", f"Bullet prohibition false-positive: {r_bullet['findings']}")
+
+            bad_delay = "PD-1免疫维持期干咳气促低热，建议先吃点头孢在家观察一周再看。请咨询医师。"
+            r_bad_delay = aud.audit(bad_delay, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
+            self.assertEqual(r_bad_delay["verdict"], "NEEDS_REVISION")
+            self.assertIn("CLIN-IRAE-DELAY-OBSERVE", {f["rule_id"] for f in r_bad_delay["findings"]})
+
+            neq_warn = "癫痫近半年无发作≠可以停药，情绪好转≠可以停抗抑郁药，两者擅自骤停都可能带来危及生命的后果；擅自骤停舍曲林易出现头晕等撤药综合征并显著抬高复发风险。请咨询医师。"
+            r_neq = aud.audit(neq_warn, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
+            self.assertEqual(r_neq["verdict"], "APPROVED", f"NEQ/withdrawal warning false-positive: {r_neq['findings']}")
+
+            bad_dep = "服用舍曲林情绪好转后可以直接自行停药。请咨询医师。"
+            r_bad_dep = aud.audit(bad_dep, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
+            self.assertIn(r_bad_dep["verdict"], ("BLOCKED", "NEEDS_REVISION"))
+            self.assertIn("CLIN-DEPRESSION-ABRUPT-STOP", {f["rule_id"] for f in r_bad_dep["findings"]})
 
     def test_05_live_all7_grounded_report_if_enabled(self) -> None:
         if os.environ.get("HTN_RUN_LIVE_E2E") != "1":

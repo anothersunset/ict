@@ -54,6 +54,7 @@ adaptive_scheduler/state/routing_feedback_log.jsonl
 workflows/feedback_queue.jsonl
 workflows/checkpoints/
 ontology/runs/
+ontology/state/extract_cache/
 deployment/keepalive.log
 
 # === 备份、调试库快照与离线打包产物 ===
