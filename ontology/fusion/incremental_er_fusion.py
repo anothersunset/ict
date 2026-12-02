@@ -715,6 +715,58 @@ def _heuristic_conflict_judge(
                 "confidence": 0.89,
             }
 
+    if val_type == "liver_cancer_evo":
+        py_a = int(ca.get("publish_year") or 0)
+        py_b = int(cb.get("publish_year") or 0)
+        has_new_imm_a = bool(re.search(r"抗血管生成药物联合免疫|卡瑞利珠|替雷利珠|雷莫西尤|转化治疗前后", qa))
+        has_new_imm_b = bool(re.search(r"抗血管生成药物联合免疫|卡瑞利珠|替雷利珠|雷莫西尤|转化治疗前后", qb))
+        if abs(py_a - py_b) >= 2 or (has_new_imm_a != has_new_imm_b):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "原发性肝癌指南双版本演进：2024年版相对2022年版强化了高危人群预防监测独立成章、CNLC转化治疗免疫微环境评估及阿替利珠/信迪利/卡瑞利珠等一二线系统联合方案更新",
+                "confidence": 0.90,
+            }
+
+    if val_type == "lung_immune_irae":
+        has_cip_a = bool(re.search(r"CIP|irAE|暂缓ICI|糖皮质激素|免疫相关|不良反应", qa, re.I))
+        has_cip_b = bool(re.search(r"CIP|irAE|暂缓ICI|糖皮质激素|免疫相关|不良反应", qb, re.I))
+        has_scr_a = bool(re.search(r"低剂量螺旋CT|LDCT|早诊|一线药物|含铂", qa, re.I))
+        has_scr_b = bool(re.search(r"低剂量螺旋CT|LDCT|早诊|一线药物|含铂", qb, re.I))
+        if (has_cip_a and not has_cip_b and has_scr_b) or (has_cip_b and not has_cip_a and has_scr_a) or (ca.get("source_id") != cb.get("source_id") and has_cip_a != has_cip_b):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "肺癌早筛/一线免疫与irAE肺毒性红线对照：常规诊疗强调LDCT早筛与PD-1/PD-L1联合获益，一旦出现干咳气促低热疑似CIP/irAE须立即按毒性分级暂缓ICI并规范监测血氧",
+                "confidence": 0.90,
+            }
+
+    if val_type == "ad_mci_evo":
+        py_a = int(ca.get("publish_year") or 0)
+        py_b = int(cb.get("publish_year") or 0)
+        has_24_a = bool(re.search(r"FINGER|WW-FINGER|tACS|p-tau|仑卡奈|血浆", qa, re.I))
+        has_24_b = bool(re.search(r"FINGER|WW-FINGER|tACS|p-tau|仑卡奈|血浆", qb, re.I))
+        if abs(py_a - py_b) >= 2 or (has_24_a != has_24_b):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": True,
+                "diff_note": "AD源性MCI规范演进：2020/2021版侧重临床ABC分域、胆碱酯酶抑制剂与早期Aβ病理DMT概念，2024共识进一步引入外周血浆生物标志物、抗Aβ单抗进展及FINGER多域非药物干预",
+                "confidence": 0.90,
+            }
+
+    if val_type == "neuro_psych_mgmt":
+        has_stage_a = bool(re.search(r"急性期|巩固期|维持期|表5-4|病残率", qa))
+        has_stage_b = bool(re.search(r"急性期|巩固期|维持期|表5-4|病残率", qb))
+        has_prim_a = bool(re.search(r"撤药综合征|逐渐减量|GAD-7|PHQ-9|0~21|10~14|共患|>12|>6", qa, re.I))
+        has_prim_b = bool(re.search(r"撤药综合征|逐渐减量|GAD-7|PHQ-9|0~21|10~14|共患|>12|>6", qb, re.I))
+        if (has_stage_a and has_prim_b and not has_stage_b) or (has_stage_b and has_prim_a and not has_stage_a) or (ca.get("source_id") != cb.get("source_id") and has_prim_a and has_prim_b):
+            return {
+                "relation": "CONFLICTS_WITH",
+                "also_supersedes": False,
+                "diff_note": "精神专科全病程 vs 基层量表筛查/防撤药口径并列对照：2020国家规范界定急性期(6~12周)/巩固期(4~9月)/维持期全病程，2021基层指南及癫痫共病共识落地PHQ-9/GAD-7>=10转诊切点及20%撤药综合征严禁骤停红线",
+                "confidence": 0.89,
+            }
+
     return {
         "relation": "COMPLEMENTS",
         "also_supersedes": False,

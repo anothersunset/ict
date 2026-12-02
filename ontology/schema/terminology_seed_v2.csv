@@ -83,3 +83,38 @@ BF-AUTO-74782C,缺乏体力活动,,BehaviorFactor,,,,V2非对称演化批准(PRO
 BF-AUTO-CDC7BB,缺乏光照,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-CDC7BB56)
 BF-AUTO-17BE75,药物依从性差,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-17BE750E)
 BF-AUTO-36EE90,营养不良,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-36EE90FB)
+CC-LUNG-CANCER,肺癌,Lung cancer,ChronicCondition,,原发性肺癌;非小细胞肺癌;NSCLC;小细胞肺癌;SCLC,,第4类恶性肿瘤核心慢病
+CC-LIVER-CANCER,原发性肝癌,Primary liver cancer,ChronicCondition,,肝癌;肝细胞癌;HCC,,第4类恶性肿瘤核心慢病
+CC-GASTRIC-CANCER,胃癌,Gastric cancer,ChronicCondition,,胃恶性肿瘤,,第4类恶性肿瘤核心慢病
+CC-CRC,结直肠癌,Colorectal cancer,ChronicCondition,,大肠癌;结肠癌;直肠癌,,第4类恶性肿瘤核心慢病
+CC-BREAST-CANCER,乳腺癌,Breast cancer,ChronicCondition,,乳腺恶性肿瘤,,第4类恶性肿瘤核心慢病
+CC-AD,阿尔茨海默病,Alzheimer disease,ChronicCondition,,AD;老年期痴呆;阿尔茨海默病源性轻度认知障碍;轻度认知障碍;MCI,,第6类神经退行性核心慢病
+CC-PD,帕金森病,Parkinson disease,ChronicCondition,,PD;原发性帕金森病;帕金森病体位性低血压,,第6类神经退行性核心慢病
+CC-EPILEPSY,癫痫,Epilepsy,ChronicCondition,,癫痫发作;癫痫持续状态,,第6类神经系统核心慢病
+CC-DEPRESSION,抑郁症,Depressive disorder,ChronicCondition,,抑郁障碍;抑郁,,第6类精神卫生核心慢病
+CC-GAD,广泛性焦虑障碍,Generalized anxiety disorder,ChronicCondition,,焦虑症;焦虑障碍;GAD,,第6类精神卫生核心慢病
+IND-AFP,甲胎蛋白,Alpha-fetoprotein,HealthIndicator,,AFP;血清甲胎蛋白,ng/mL,肝癌早筛与随访核心指标
+IND-PHQ9,PHQ-9抑郁评分,PHQ-9 score,HealthIndicator,,PHQ-9,分,基层抑郁障碍筛查与严重度量化量表
+IND-GAD7,GAD-7焦虑评分,GAD-7 score,HealthIndicator,,GAD-7,分,基层广泛性焦虑障碍筛查与量化量表
+IND-MMSE,简易精神状态检查MMSE,MMSE score,HealthIndicator,,MMSE;简易智能精神状态检查量表,分,痴呆/认知损害初筛量表
+IND-MOCA,蒙特利尔认知评估MoCA,MoCA score,HealthIndicator,,MoCA;蒙特利尔认知评估量表,分,MCI 早期高敏感认知评估量表
+BF-AUTO-2974BC,一次大量进食,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-2974BCFC)
+BF-AUTO-2FC772,体重减轻,,BehaviorFactor,BF-OBESITY,,,V2非对称演化批准(PROP-TERM-2FC772A9)
+BF-AUTO-89A681,便秘,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-89A68183)
+BF-AUTO-72CECD,咖啡摄入,,BehaviorFactor,BF-AUTO-5886FC,,,V2非对称演化批准(PROP-TERM-72CECDFF)
+BF-AUTO-E69D3C,家庭支持系统差,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-E69D3C46)
+BF-AUTO-8C6D42,强迫性购物,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-8C6D4291)
+BF-AUTO-94869C,强迫性过度用药,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-94869CA6)
+BF-AUTO-87C5D8,强迫性进食,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-87C5D8AA)
+BF-AUTO-BB3A9A,微量营养素不足,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-BB3A9AD2)
+BF-AUTO-ABDCDC,性欲亢进,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-ABDCDC0B)
+BF-AUTO-E22F0B,病理性药物渴求,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-E22F0B97)
+BF-AUTO-1D9E18,病理性赌博,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-1D9E189B)
+BF-AUTO-9FF94A,胸部放疗史,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-9FF94ADB)
+BF-AUTO-29AF48,能量摄入不足,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-29AF4860)
+BF-AUTO-199E21,自杀观念,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-199E21B0)
+BF-AUTO-72310B,自罪自责,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-72310B7E)
+BF-AUTO-9C7050,蛋白质摄入不足,,BehaviorFactor,BF-SEDENTARY,,,V2非对称演化批准(PROP-TERM-9C705039)
+BF-AUTO-48540F,门静脉癌栓,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-48540F7F)
+BF-AUTO-4CDF5A,饮食结构失衡,,BehaviorFactor,,,,V2非对称演化批准(PROP-TERM-4CDF5A48)
+BF-AUTO-DE7E2D,高糖饮食,,BehaviorFactor,BF-HIGH-SALT,,,V2非对称演化批准(PROP-TERM-DE7E2D88)

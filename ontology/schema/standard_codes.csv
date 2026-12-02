@@ -34,3 +34,18 @@ IND-LDLC,低密度脂蛋白胆固醇,HealthIndicator,LOINC,2089-1,Cholesterol in
 IND-FEV1-FVC,FEV1/FVC比值,HealthIndicator,LOINC,19926-5,FEV1/FVC
 IND-EGFR,估算肾小球滤过率,HealthIndicator,LOINC,62238-1,Glomerular filtration rate/1.73 sq M.predicted
 IND-UACR,尿白蛋白肌酐比值,HealthIndicator,LOINC,14959-1,Microalbumin/Creatinine [Mass Ratio] in Urine
+CC-LUNG-CANCER,肺癌,ChronicCondition,ICD-10,C34,Malignant neoplasm of bronchus and lung
+CC-LIVER-CANCER,原发性肝癌,ChronicCondition,ICD-10,C22.0,Liver cell carcinoma
+CC-GASTRIC-CANCER,胃癌,ChronicCondition,ICD-10,C16,Malignant neoplasm of stomach
+CC-CRC,结直肠癌,ChronicCondition,ICD-10,C18,Malignant neoplasm of colon
+CC-BREAST-CANCER,乳腺癌,ChronicCondition,ICD-10,C50,Malignant neoplasm of breast
+CC-AD,阿尔茨海默病,ChronicCondition,ICD-10,G30,Alzheimer disease
+CC-PD,帕金森病,ChronicCondition,ICD-10,G20,Parkinson disease
+CC-EPILEPSY,癫痫,ChronicCondition,ICD-10,G40,Epilepsy and recurrent seizures
+CC-DEPRESSION,抑郁症,ChronicCondition,ICD-10,F32,Depressive episode
+CC-GAD,广泛性焦虑障碍,ChronicCondition,ICD-10,F41.1,Generalized anxiety disorder
+IND-AFP,甲胎蛋白,HealthIndicator,LOINC,1834-1,Alpha-1-Fetoprotein [Mass/volume] in Serum or Plasma
+IND-PHQ9,PHQ-9抑郁评分,HealthIndicator,LOINC,44261-6,Patient Health Questionnaire 9 item (PHQ-9) total score
+IND-GAD7,GAD-7焦虑评分,HealthIndicator,LOINC,70274-6,Generalized anxiety disorder 7 item (GAD-7) total score
+IND-MMSE,简易精神状态检查MMSE,HealthIndicator,LOINC,72107-6,Mini-Mental State Examination [MMSE]
+IND-MOCA,蒙特利尔认知评估MoCA,HealthIndicator,LOINC,72172-0,Montreal Cognitive Assessment [MoCA]

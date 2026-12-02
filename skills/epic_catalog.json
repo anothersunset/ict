@@ -1,11 +1,11 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-12-01T18:36:52",
-  "total_skills": 15,
-  "medical_skills": 7,
+  "generated_at": "2026-12-01T21:53:23",
+  "total_skills": 16,
+  "medical_skills": 8,
   "generic_skills": 8,
-  "nexent_compliant_count": 15,
+  "nexent_compliant_count": 16,
   "all_compliant": true,
   "skills": [
     {
@@ -190,7 +190,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "guideline-evidence-search.zip",
-        "size_bytes": 14475,
+        "size_bytes": 15453,
         "skill_name": "guideline-evidence-search",
         "skill_md_lines": 42,
         "n_files": 5,
@@ -316,7 +316,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "health-plan-draft.zip",
-        "size_bytes": 58579,
+        "size_bytes": 59557,
         "skill_name": "health-plan-draft",
         "skill_md_lines": 55,
         "n_files": 9,
@@ -439,6 +439,59 @@
         "bundled_scripts": [
           "msk-bone-rheum-review/scripts/msk_bone_rheum_analyzer.py",
           "msk-bone-rheum-review/scripts/response_formatter.py"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "onco-neuro-chronic-review",
+      "legacy_name": "onco_neuro_chronic_review",
+      "display_zh": "恶性肿瘤慢病随访与神经精神量表照护解析",
+      "category": "medical",
+      "skill_type": "agent_skill",
+      "tags": [
+        "medical",
+        "oncology",
+        "neuro-psych",
+        "irae",
+        "epic-skill"
+      ],
+      "description": "面向第4类恶性肿瘤（肺癌/肝癌/胃癌/结直肠癌/乳腺癌慢病化随访、LDCT/AFP早筛、PD-1免疫相关性肺炎irAE及肿瘤营养）与第6类神经精神疾病（阿尔茨海默病MMSE/MoCA、帕金森病卧立位血压差、癫痫与抑郁焦虑PHQ-9/GAD-7）的确定性解读技能。必须先在断网沙箱运行 scripts/onco_neuro_analyzer.py 计算包年、体重下降%、PHQ-9/GAD-7/MMSE/MoCA分层与卧立位血压差，并严格落实PD-1肺炎急症红旗及抗癫痫/抗抑郁/免疫药严禁自行停药防线。",
+      "schema": {
+        "role": {
+          "type": "string",
+          "required": false,
+          "default": "patient",
+          "description": "Audience perspective: patient, doctor, or nurse",
+          "description_zh": "输出视角（patient 患者家属白话版 / doctor 临床医生随访版 / nurse 护理照护版）"
+        }
+      },
+      "triage_contract": {
+        "safety_override": "发现PD-1/免疫治疗期间新发干咳气促低热(疑似irAE肺炎)、自杀自伤倾向、或癫痫持续状态(≥5分钟/未清醒)时首行急症覆写并严禁建议在家观察等待。",
+        "clarify_if_missing": "若仅泛问肿瘤筛查或情绪记忆不佳且缺少数值，先返 3 题轻追问引导补全吸烟史/AFP/量表或卧立位血压。",
+        "hitl_gate": "只做量表分值换算、体位性低血压计算、照护安全核对与双指南对比，不做癌症或精神疾病确诊，严禁建议自行停用抗癫痫药、抗抑郁药或免疫针。",
+        "next_actions": [
+          "生成带肿瘤/神经精神随访重点及禁擅停红线的一页式复诊准备清单",
+          "针对肿瘤高蛋白与非透析CKD限蛋白冲突预约肿瘤+肾内+营养MDT联合评估"
+        ]
+      },
+      "bundled_scripts": [
+        "onco_neuro_analyzer.py",
+        "response_formatter.py"
+      ],
+      "zip_file": "skills/nexent_zips/onco-neuro-chronic-review.zip",
+      "zip_name": "onco-neuro-chronic-review.zip",
+      "package_dir": "skills/epic_packages/onco-neuro-chronic-review",
+      "nexent_validation": {
+        "ok": true,
+        "zip_name": "onco-neuro-chronic-review.zip",
+        "size_bytes": 23158,
+        "skill_name": "onco-neuro-chronic-review",
+        "skill_md_lines": 50,
+        "n_files": 6,
+        "bundled_scripts": [
+          "onco-neuro-chronic-review/scripts/onco_neuro_analyzer.py",
+          "onco-neuro-chronic-review/scripts/response_formatter.py"
         ],
         "issues": []
       }
@@ -650,7 +703,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-evidence-trace.zip",
-        "size_bytes": 21086,
+        "size_bytes": 22064,
         "skill_name": "generic-evidence-trace",
         "skill_md_lines": 45,
         "n_files": 6,

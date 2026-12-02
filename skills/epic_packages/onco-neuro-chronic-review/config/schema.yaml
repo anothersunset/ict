@@ -1,0 +1,6 @@
+role:
+  type: string
+  required: false
+  default: patient
+  description: 'Audience perspective: patient, doctor, or nurse'
+  description_zh: 输出视角（patient 患者家属白话版 / doctor 临床医生随访版 / nurse 护理照护版）

@@ -268,6 +268,26 @@ fusion_policy:
       keywords: [慢性肾脏病, CKD, 低蛋白饮食, 蛋白质摄入, 透析, 限钾, 尿白蛋白, UACR, "0.6"]
       value_type: ckd_nutrition_threshold
       desc: 非透析 CKD 3~5 期限制蛋白(0.6~0.8 g/kg/d)与透析期高蛋白(1.0~1.2 g/kg/d)及 UACR+eGFR 联合筛查对照。
+    - id: SLOT-LIVER-CANCER-EVO
+      topic_name: 原发性肝癌诊疗指南演进(2022 vs 2024 预防早筛、转化治疗与系统抗肿瘤更新)
+      keywords: [原发性肝癌, 肝癌, 肝细胞癌, CNLC, 转化治疗, TACE, 甲胎蛋白, AFP, 门静脉癌栓, 乙肝]
+      value_type: liver_cancer_evo
+      desc: 2022版 vs 2024版国家卫健委《原发性肝癌诊疗指南》在CNLC分期、高危人群AFP+超声监测与抗血管+免疫转化/一线系统方案上的演进对照。
+    - id: SLOT-LUNG-IMMUNE-IRAE
+      topic_name: 肺癌早筛(LDCT)与免疫检查点抑制剂肺毒性(CIP/irAE)协同与红线处置
+      keywords: [肺癌, NSCLC, 低剂量螺旋CT, LDCT, 免疫治疗, PD-1, PD-L1, 免疫相关, 肺炎, CIP, irAE, 暂缓, 糖皮质激素]
+      value_type: lung_immune_irae
+      desc: 2022肺癌诊疗指南(LDCT早筛与化疗免疫一线)与2024免疫应用/2023不良反应共识在CIP肺毒性早期识别、暂缓ICI及氧饱监测上的互补与安全对照。
+    - id: SLOT-AD-MCI-EVO
+      topic_name: 阿尔茨海默病源性MCI诊疗演进(2020/2021 vs 2024 生物标志物与DMT多维干预)
+      keywords: [阿尔茨海默, 轻度认知障碍, MCI, MMSE, MoCA, DMT, 生物标志物, Aβ, 单抗, 胆碱酯酶, 多奈哌齐, FINGER]
+      value_type: ad_mci_evo
+      desc: 2020国家规范/2021 AD-MCI共识与2024更新版在认知筛查(MMSE/MoCA)、抗Aβ单抗DMT进展及多域联合非药物干预上的演进对照。
+    - id: SLOT-DEPRESSION-ANXIETY-MGMT
+      topic_name: 抑郁焦虑基层量表筛查(PHQ-9/GAD-7)、全病程维持与癫痫共病禁骤停对照
+      keywords: [抑郁, 广泛性焦虑, PHQ-9, GAD-7, 急性期, 巩固期, 维持期, 撤药综合征, 逐渐减量, 停药, 自杀, 癫痫共患]
+      value_type: neuro_psych_mgmt
+      desc: 2020国家精神障碍规范(三期全病程)与2021基层指南(PHQ-9/GAD-7切点、20%撤药综合征防骤停)及2020癫痫共患病筛查的多维联动对照。
   non_functional_slots:
     - 随访评估检查项
     - 生活方式干预维度

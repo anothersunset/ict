@@ -1,6 +1,7 @@
 {
   "active_version": "gv1-rc2",
   "extension_versions": [
+    "gv5-all7-rc1",
     "gv4-real-pan-rc1",
     "gv3-msk-rc1"
   ],

@@ -65,7 +65,7 @@ def run_all() -> Dict[str, Any]:
     with cat_path.open(encoding="utf-8-sig") as f:
         real_rows = [
             r for r in csv.DictReader(f)
-            if r.get("source_id", "").startswith("SRC-") and int(r["source_id"].split("-")[1]) >= 24
+            if r.get("source_id", "").startswith("SRC-") and 24 <= int(r["source_id"].split("-")[1]) <= 49
         ]
     sha_ok = 0
     for r in real_rows:

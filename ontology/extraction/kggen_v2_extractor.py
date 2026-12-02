@@ -1029,22 +1029,26 @@ def consolidate_kggen_stage3(
     t0 = time.time()
     ents = [c for c in dedup_cands if c["kind"] == "entity"]
 
-    # 按章节号前两段分组（如 5 / 8.1 / 8.2 / 8.3 / 8.4），并把过小的单节合并成 ≤15 条的均衡簇
+    # 按文档+章节号前两段分组，并将任意单簇严格切分为 ≤16 条的子批，防止多文档空节号塌缩成超大 JSON
     by_sec: Dict[str, List[Dict[str, Any]]] = {}
     for e in ents:
+        doc_id = str(e.get("doc_id") or "DOC")
         sec = str(e.get("section_no") or "0")
         parts = sec.split(".")
-        bucket = ".".join(parts[:2]) if len(parts) >= 2 else parts[0]
+        bucket = f"{doc_id}:{'.'.join(parts[:2]) if len(parts) >= 2 else parts[0]}"
         by_sec.setdefault(bucket, []).append(e)
 
+    max_batch = 16
     batches: List[List[Dict[str, Any]]] = []
     cur_batch: List[Dict[str, Any]] = []
     for sec_key in sorted(by_sec.keys()):
         grp = by_sec[sec_key]
-        if cur_batch and len(cur_batch) + len(grp) > 16:
-            batches.append(cur_batch)
-            cur_batch = []
-        cur_batch.extend(grp)
+        for start in range(0, len(grp), max_batch):
+            sub = grp[start : start + max_batch]
+            if cur_batch and len(cur_batch) + len(sub) > max_batch:
+                batches.append(cur_batch)
+                cur_batch = []
+            cur_batch.extend(sub)
     if cur_batch:
         batches.append(cur_batch)
 

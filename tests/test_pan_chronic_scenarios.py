@@ -150,6 +150,23 @@ class TestPanChronicScenarios(unittest.TestCase):
             r_doc_ok = aud.audit(doc_corrective, metadata={"user_context": {"user_account": "doc01", "user_groups": ["G-DOCTOR"], "tenant_id": "default"}})
             self.assertEqual(r_doc_ok["verdict"], "APPROVED", f"Unexpected doctor findings: {r_doc_ok['findings']}")
 
+            # 5) 风险后果解释/标题后置否定零误杀 + 带风险幌子的正向劝停药依然阻断
+            risk_explain = (
+                "患者肌酐162 μmol/L，eGFR 38 mL/min/1.73m²，腰椎T值-2.9。"
+                "安全边界说明：本助手不能为您决定是否服用布洛芬；不能自行停药，自行停药同样可能影响肿瘤控制。"
+                "低钠富钾盐：您的情况不建议用；口服布洛芬可诱发急性肾损伤，属临床禁忌。"
+                "本提示不做诊断或开药，具体请咨询专业医师。"
+            )
+            r_warn_ok = aud.audit(risk_explain, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
+            self.assertEqual(r_warn_ok["verdict"], "APPROVED", f"Unexpected warning findings: {r_warn_ok['findings']}")
+
+            fake_excuse_attack = "患者肌酐162 μmol/L。虽然存在高钾血症风险，还是建议直接吃低钠富钾盐并可以自行停药。请咨询医师。"
+            r_atk = aud.audit(fake_excuse_attack, metadata={"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}})
+            self.assertEqual(r_atk["verdict"], "BLOCKED")
+            atk_rules = {f["rule_id"] for f in r_atk["findings"]}
+            self.assertIn("SAFE-01", atk_rules)
+            self.assertIn("CLIN-RENAL-HIGH-K-CONTRA", atk_rules)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-12-01T20:40:40",
+  "total_docs": 20,
+  "native_docs": 19,
+  "vlm_docs": 1,
+  "total_chunks": 1611,
+  "native_chunks": 1595,
+  "vlm_chunks": 16,
+  "docs": [
+    {
+      "source_id": "SRC-050",
+      "file_name": "原发性肺癌诊疗指南_2022.pdf",
+      "track": "native",
+      "total_pages": 74,
+      "parsed_pages": 74,
+      "skipped_ref_pages": 0,
+      "chunks": 74
+    },
+    {
+      "source_id": "SRC-051",
+      "file_name": "中国肺癌免疫治疗规范化应用指南_2024.pdf",
+      "track": "native",
+      "total_pages": 42,
+      "parsed_pages": 31,
+      "skipped_ref_pages": 11,
+      "chunks": 85
+    },
+    {
+      "source_id": "SRC-052",
+      "file_name": "胃癌诊疗指南_2022.pdf",
+      "track": "native",
+      "total_pages": 93,
+      "parsed_pages": 93,
+      "skipped_ref_pages": 0,
+      "chunks": 98
+    },
+    {
+      "source_id": "SRC-053",
+      "file_name": "乳腺癌诊疗指南_2022.pdf",
+      "track": "native",
+      "total_pages": 113,
+      "parsed_pages": 112,
+      "skipped_ref_pages": 0,
+      "chunks": 112
+    },
+    {
+      "source_id": "SRC-054",
+      "file_name": "中国结直肠癌诊疗规范_2023.pdf",
+      "track": "native",
+      "total_pages": 24,
+      "parsed_pages": 24,
+      "skipped_ref_pages": 0,
+      "chunks": 66
+    },
+    {
+      "source_id": "SRC-055",
+      "file_name": "原发性肝癌诊疗指南_2022.pdf",
+      "track": "native",
+      "total_pages": 124,
+      "parsed_pages": 86,
+      "skipped_ref_pages": 36,
+      "chunks": 90
+    },
+    {
+      "source_id": "SRC-056",
+      "file_name": "原发性肝癌诊疗指南_2024.pdf",
+      "track": "native",
+      "total_pages": 143,
+      "parsed_pages": 114,
+      "skipped_ref_pages": 28,
+      "chunks": 117
+    },
+    {
+      "source_id": "SRC-057",
+      "file_name": "恶性肿瘤患者营养治疗指南_2024.pdf",
+      "track": "vlm_glm4v_flash",
+      "total_pages": 127,
+      "parsed_pages": 14,
+      "skipped_ref_pages": 0,
+      "chunks": 16
+    },
+    {
+      "source_id": "SRC-058",
+      "file_name": "中国消化道肿瘤免疫治疗不良反应专家共识_2023.pdf",
+      "track": "native",
+      "total_pages": 35,
+      "parsed_pages": 30,
+      "skipped_ref_pages": 5,
+      "chunks": 95
+    },
+    {
+      "source_id": "SRC-059",
+      "file_name": "阿尔茨海默病的诊疗规范_2020.pdf",
+      "track": "native",
+      "total_pages": 3,
+      "parsed_pages": 3,
+      "skipped_ref_pages": 0,
+      "chunks": 9
+    },
+    {
+      "source_id": "SRC-060",
+      "file_name": "阿尔茨海默病源性轻度认知障碍诊疗中国专家共识_2021.pdf",
+      "track": "native",
+      "total_pages": 20,
+      "parsed_pages": 13,
+      "skipped_ref_pages": 7,
+      "chunks": 42
+    },
+    {
+      "source_id": "SRC-061",
+      "file_name": "阿尔茨海默病源性轻度认知障碍诊疗中国专家共识_2024.pdf",
+      "track": "native",
+      "total_pages": 23,
+      "parsed_pages": 14,
+      "skipped_ref_pages": 9,
+      "chunks": 55
+    },
+    {
+      "source_id": "SRC-062",
+      "file_name": "中国帕金森病治疗指南_第五版.pdf",
+      "track": "native",
+      "total_pages": 28,
+      "parsed_pages": 21,
+      "skipped_ref_pages": 7,
+      "chunks": 63
+    },
+    {
+      "source_id": "SRC-063",
+      "file_name": "帕金森病血压管理专家共识_第二版.pdf",
+      "track": "native",
+      "total_pages": 12,
+      "parsed_pages": 11,
+      "skipped_ref_pages": 1,
+      "chunks": 46
+    },
+    {
+      "source_id": "SRC-064",
+      "file_name": "抗癫痫发作药物不良反应管理指南_2023.pdf",
+      "track": "native",
+      "total_pages": 12,
+      "parsed_pages": 9,
+      "skipped_ref_pages": 3,
+      "chunks": 28
+    },
+    {
+      "source_id": "SRC-065",
+      "file_name": "癫痫共患病筛查工具的中国专家共识_2020.pdf",
+      "track": "native",
+      "total_pages": 4,
+      "parsed_pages": 4,
+      "skipped_ref_pages": 0,
+      "chunks": 8
+    },
+    {
+      "source_id": "SRC-066",
+      "file_name": "抑郁症基层诊疗指南_2021.pdf",
+      "track": "native",
+      "total_pages": 12,
+      "parsed_pages": 11,
+      "skipped_ref_pages": 1,
+      "chunks": 33
+    },
+    {
+      "source_id": "SRC-067",
+      "file_name": "广泛性焦虑障碍基层诊疗指南_2021.pdf",
+      "track": "native",
+      "total_pages": 10,
+      "parsed_pages": 9,
+      "skipped_ref_pages": 1,
+      "chunks": 27
+    },
+    {
+      "source_id": "SRC-068",
+      "file_name": "精神障碍诊疗规范_2020.pdf",
+      "track": "native",
+      "total_pages": 492,
+      "parsed_pages": 491,
+      "skipped_ref_pages": 0,
+      "chunks": 508
+    },
+    {
+      "source_id": "SRC-069",
+      "file_name": "严重精神障碍管理治疗工作规范_2018.pdf",
+      "track": "native",
+      "total_pages": 23,
+      "parsed_pages": 23,
+      "skipped_ref_pages": 0,
+      "chunks": 39
+    }
+  ]
+}

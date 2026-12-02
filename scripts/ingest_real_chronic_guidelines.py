@@ -317,7 +317,7 @@ def run_ingestion() -> Dict[str, Any]:
     with CATALOG_PATH.open(encoding="utf-8-sig") as f:
         rows = [
             r for r in csv.DictReader(f)
-            if r.get("source_id", "").startswith("SRC-") and int(r["source_id"].split("-")[1]) >= 24
+            if r.get("source_id", "").startswith("SRC-") and 24 <= int(r["source_id"].split("-")[1]) <= 49
         ]
     assert len(rows) == 26, f"Expected 26 real sources SRC-024..049, got {len(rows)}"
 

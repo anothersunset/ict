@@ -520,6 +520,64 @@ EPIC_SKILLS: List[Dict[str, Any]] = [
 - **核验结果**：TJC28=8、SJC28=6、ESR=48、CRP=26、GH=60 → `DAS28-ESR=5.82 (>5.1 高活动度)`，强制高亮“甲氨蝶呤(MTX)仅每周1次，严禁每日服用”。
 """,
     },
+    {
+        "name": "onco-neuro-chronic-review",
+        "legacy_name": "onco_neuro_chronic_review",
+        "display_zh": "恶性肿瘤慢病随访与神经精神量表照护解析",
+        "category": "medical",
+        "skill_type": "agent_skill",
+        "tags": ["medical", "oncology", "neuro-psych", "irae", "epic-skill"],
+        "description": (
+            "面向第4类恶性肿瘤（肺癌/肝癌/胃癌/结直肠癌/乳腺癌慢病化随访、LDCT/AFP早筛、PD-1免疫相关性肺炎irAE及肿瘤营养）"
+            "与第6类神经精神疾病（阿尔茨海默病MMSE/MoCA、帕金森病卧立位血压差、癫痫与抑郁焦虑PHQ-9/GAD-7）的确定性解读技能。"
+            "必须先在断网沙箱运行 scripts/onco_neuro_analyzer.py 计算包年、体重下降%、PHQ-9/GAD-7/MMSE/MoCA分层与卧立位血压差，"
+            "并严格落实PD-1肺炎急症红旗及抗癫痫/抗抑郁/免疫药严禁自行停药防线。"
+        ),
+        "bundled_scripts": ["onco_neuro_analyzer.py", "response_formatter.py"],
+        "schema": {
+            "role": {
+                "type": "string",
+                "required": False,
+                "default": "patient",
+                "description": "Audience perspective: patient, doctor, or nurse",
+                "description_zh": "输出视角（patient 患者家属白话版 / doctor 临床医生随访版 / nurse 护理照护版）",
+            },
+        },
+        "triage_contract": {
+            "safety_override": "发现PD-1/免疫治疗期间新发干咳气促低热(疑似irAE肺炎)、自杀自伤倾向、或癫痫持续状态(≥5分钟/未清醒)时首行急症覆写并严禁建议在家观察等待。",
+            "clarify_if_missing": "若仅泛问肿瘤筛查或情绪记忆不佳且缺少数值，先返 3 题轻追问引导补全吸烟史/AFP/量表或卧立位血压。",
+            "hitl_gate": "只做量表分值换算、体位性低血压计算、照护安全核对与双指南对比，不做癌症或精神疾病确诊，严禁建议自行停用抗癫痫药、抗抑郁药或免疫针。",
+            "next_actions": [
+                "生成带肿瘤/神经精神随访重点及禁擅停红线的一页式复诊准备清单",
+                "针对肿瘤高蛋白与非透析CKD限蛋白冲突预约肿瘤+肾内+营养MDT联合评估",
+            ],
+        },
+        "steps": [
+            "多模态/文本预处理：若含检查单/量表图片先调 `analyze_image` 原文提取，若为 CSV/Excel 随访表先调 `download_from_s3` 落盘工作区。",
+            "确定性计算（必跑）：调用 `run_skill_script` 运行 `scripts/onco_neuro_analyzer.py`（传 `--text` 或 `--file`）精确计算吸烟包年、PHQ-9/GAD-7、MMSE（分学历切点）、MoCA（≤12年+1分）与帕金森卧立位收缩压/舒张压降幅。",
+            "双通道循证与版本对比：调用原生 `knowledge_base_search` 与 MCP `retrieve_htn_evidence_bundle` / `compare_guideline_versions` 补全肝癌 2022 vs 2024、肺癌免疫 irAE、AD-MCI 2021 vs 2024 演进依据；严禁向患者泄漏 `SRC-069`《严重精神障碍管理治疗工作规范》机构管理条文。",
+            "A2A 独立双签与纯 Markdown 输出：核验不存在延误 irAE 就医、擅停抗癫痫/抗抑郁药后输出四层倒金字塔结构。",
+        ],
+        "code_example": (
+            '# 1) 沙箱内确定性计算肺癌包年/irAE、PHQ-9/MMSE与帕金森卧立位血压差：\n'
+            'res = run_skill_script(\n'
+            '    skill_name="onco-neuro-chronic-review",\n'
+            '    script_path="scripts/onco_neuro_analyzer.py",\n'
+            '    params=\'--text "PHQ-9 16分，MMSE 19分（小学），卧位血压148/88 mmHg，立位118/72 mmHg，帕金森病伴呛咳走失" --role patient\'\n'
+            ')\n'
+            'print(res)\n'
+            '# 2) 原生 MCP 检索肿瘤或神经精神多跳规范与双版本对比：\n'
+            'ev = compare_guideline_versions(topic="原发性肝癌 2022 2024 筛查")'
+        ),
+        "examples_md": """# onco-neuro-chronic-review 使用示例
+
+## 示例 1：肺癌 PD-1 免疫维持期干咳气促低热 + 肾功能兼顾
+- **核验结果**：触发 `EMERG-IRAE-PNEUMONITIS` 立即就医与联系肿瘤主诊红线；严禁自行停针后在家口服头孢观察一周；明确高蛋白与 CKD 限蛋白冲突需 MDT。
+
+## 示例 2：癫痫+抑郁共病防擅停 + 老人 AD/帕金森卧立位血压与照护
+- **核验结果**：精确算出 PHQ-9=16（中重度）、MMSE=19（低于小学≤20切点）、立位收缩压降 30 mmHg（符合体位性低血压），严禁擅停左乙拉西坦与舍曲林，并输出防呛咳误吸与防走失清单。
+""",
+    },
 
     # ==================== 跨行业通用骨架 Skill（8 包，全量沉淀 A/B/C/V2/EPIC）====================
     {

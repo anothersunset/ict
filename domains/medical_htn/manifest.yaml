@@ -14,6 +14,7 @@ standard_codes: ontology/schema/standard_codes.csv
 chunks_file: assets/parsed/chunks_all_551.jsonl
 default_graph_version: gv1-rc2
 extension_graph_versions:
+  - gv5-all7-rc1
   - gv4-real-pan-rc1
   - gv3-msk-rc1
 
@@ -40,6 +41,9 @@ measurement_units:
   - mmol/L
   - μmol/L
   - g/kg
+  - 包年
+  - 分
+  - U/L
 
 # 补充高频领域检索词（与 terminology_seed_v2.csv 自动合并编译）
 extra_domain_keywords:
@@ -132,6 +136,37 @@ extra_domain_keywords:
   - FIB-4
   - 高尿酸
   - 痛风
+  - 恶性肿瘤
+  - 肺癌
+  - 原发性肝癌
+  - 胃癌
+  - 结直肠癌
+  - 乳腺癌
+  - 低剂量螺旋CT
+  - LDCT
+  - AFP
+  - 免疫检查点抑制剂
+  - PD-1
+  - 免疫相关肺炎
+  - irAE
+  - ECOG
+  - 肿瘤营养
+  - 阿尔茨海默病
+  - 轻度认知障碍
+  - MCI
+  - 帕金森病
+  - 体位性低血压
+  - 癫痫
+  - 抗癫痫发作药物
+  - 抑郁症
+  - 广泛性焦虑障碍
+  - PHQ-9
+  - GAD-7
+  - MMSE
+  - MoCA
+  - NDDI-E
+  - 自杀风险
+  - 撤药反应
 
 # 口语/同义词自动扩展（提升热池与检索召回稳定性）
 synonym_expand:
@@ -452,6 +487,167 @@ sources:
     authority_label: 通许县基本公卫考核通报(2023机构侧)
     valid_from: "2023-08-01"
     publish_year: 2023
+  SRC-050:
+    title: 原发性肺癌诊疗指南（2022年版）
+    path: assets/raw/原发性肺癌诊疗指南_2022.pdf
+    n_pages: 74
+    authority_rank: 2
+    authority_label: 国家卫健委原发性肺癌诊疗指南(2022)
+    valid_from: "2022-04-01"
+    publish_year: 2022
+  SRC-051:
+    title: 中国肺癌免疫治疗规范化应用指南（2024版）
+    path: assets/raw/中国肺癌免疫治疗规范化应用指南_2024.pdf
+    n_pages: 42
+    authority_rank: 2
+    authority_label: 中国肺癌免疫治疗规范化应用指南(2024)
+    valid_from: "2024-12-01"
+    publish_year: 2024
+  SRC-052:
+    title: 胃癌诊疗指南（2022年版）
+    path: assets/raw/胃癌诊疗指南_2022.pdf
+    n_pages: 93
+    authority_rank: 2
+    authority_label: 国家卫健委胃癌诊疗指南(2022)
+    valid_from: "2022-04-01"
+    publish_year: 2022
+  SRC-053:
+    title: 乳腺癌诊疗指南（2022年版）
+    path: assets/raw/乳腺癌诊疗指南_2022.pdf
+    n_pages: 113
+    authority_rank: 2
+    authority_label: 国家卫健委乳腺癌诊疗指南(2022)
+    valid_from: "2022-04-01"
+    publish_year: 2022
+  SRC-054:
+    title: 中国结直肠癌诊疗规范（2023年版）
+    path: assets/raw/中国结直肠癌诊疗规范_2023.pdf
+    n_pages: 24
+    authority_rank: 1
+    authority_label: 国家卫健委中国结直肠癌诊疗规范(2023)
+    valid_from: "2023-06-01"
+    publish_year: 2023
+  SRC-055:
+    title: 原发性肝癌诊疗指南（2022年版）
+    path: assets/raw/原发性肝癌诊疗指南_2022.pdf
+    n_pages: 124
+    authority_rank: 2
+    authority_label: 国家卫健委原发性肝癌诊疗指南(2022旧版)
+    valid_from: "2022-01-01"
+    publish_year: 2022
+  SRC-056:
+    title: 原发性肝癌诊疗指南（2024年版）
+    path: assets/raw/原发性肝癌诊疗指南_2024.pdf
+    n_pages: 143
+    authority_rank: 1
+    authority_label: 国家卫健委原发性肝癌诊疗指南(2024新版)
+    valid_from: "2024-04-01"
+    publish_year: 2024
+  SRC-057:
+    title: 恶性肿瘤患者营养治疗指南（2024版）
+    path: assets/raw/恶性肿瘤患者营养治疗指南_2024.pdf
+    n_pages: 127
+    scanned_hint: 纯图像扫描件，核心章节经VLM与CLIP多模态转写索引；PATIENT_PUBLIC可用
+    authority_rank: 2
+    authority_label: 恶性肿瘤患者营养治疗指南(2024)
+    valid_from: "2024-08-01"
+    publish_year: 2024
+  SRC-058:
+    title: 中国消化道肿瘤免疫治疗不良反应专家共识（2023年版）
+    path: assets/raw/中国消化道肿瘤免疫治疗不良反应专家共识_2023.pdf
+    n_pages: 35
+    authority_rank: 2
+    authority_label: 中国消化道肿瘤免疫治疗不良反应共识(2023)
+    valid_from: "2023-05-01"
+    publish_year: 2023
+  SRC-059:
+    title: 阿尔茨海默病的诊疗规范（2020年版）
+    path: assets/raw/阿尔茨海默病的诊疗规范_2020.pdf
+    n_pages: 3
+    authority_rank: 2
+    authority_label: 阿尔茨海默病的诊疗规范(2020版)
+    valid_from: "2020-12-01"
+    publish_year: 2020
+  SRC-060:
+    title: 阿尔茨海默病源性轻度认知障碍诊疗中国专家共识（2021）
+    path: assets/raw/阿尔茨海默病源性轻度认知障碍诊疗中国专家共识_2021.pdf
+    n_pages: 20
+    authority_rank: 3
+    authority_label: 阿尔茨海默病源性MCI诊疗专家共识(2021)
+    valid_from: "2021-12-01"
+    publish_year: 2021
+  SRC-061:
+    title: 阿尔茨海默病源性轻度认知障碍诊疗中国专家共识（2024）
+    path: assets/raw/阿尔茨海默病源性轻度认知障碍诊疗中国专家共识_2024.pdf
+    n_pages: 23
+    authority_rank: 2
+    authority_label: 阿尔茨海默病源性MCI诊疗专家共识(2024更新)
+    valid_from: "2024-07-01"
+    publish_year: 2024
+  SRC-062:
+    title: 中国帕金森病治疗指南（第五版）
+    path: assets/raw/中国帕金森病治疗指南_第五版.pdf
+    n_pages: 28
+    authority_rank: 2
+    authority_label: 中国帕金森病治疗指南(第五版)
+    valid_from: "2026-06-01"
+    publish_year: 2026
+  SRC-063:
+    title: 帕金森病血压管理专家共识（第二版）
+    path: assets/raw/帕金森病血压管理专家共识_第二版.pdf
+    n_pages: 12
+    authority_rank: 2
+    authority_label: 帕金森病血压管理专家共识(第二版)
+    valid_from: "2023-09-01"
+    publish_year: 2023
+  SRC-064:
+    title: 抗癫痫发作药物不良反应管理指南（2023）
+    path: assets/raw/抗癫痫发作药物不良反应管理指南_2023.pdf
+    n_pages: 12
+    authority_rank: 2
+    authority_label: 抗癫痫发作药物不良反应管理指南(2023)
+    valid_from: "2023-09-01"
+    publish_year: 2023
+  SRC-065:
+    title: 癫痫共患病筛查工具的中国专家共识（2020）
+    path: assets/raw/癫痫共患病筛查工具的中国专家共识_2020.pdf
+    n_pages: 4
+    authority_rank: 3
+    authority_label: 癫痫共患病筛查工具中国专家共识(2020)
+    valid_from: "2020-06-01"
+    publish_year: 2020
+  SRC-066:
+    title: 抑郁症基层诊疗指南（2021年）
+    path: assets/raw/抑郁症基层诊疗指南_2021.pdf
+    n_pages: 12
+    authority_rank: 2
+    authority_label: 抑郁症基层诊疗指南(2021年)
+    valid_from: "2021-12-01"
+    publish_year: 2021
+  SRC-067:
+    title: 广泛性焦虑障碍基层诊疗指南（2021年）
+    path: assets/raw/广泛性焦虑障碍基层诊疗指南_2021.pdf
+    n_pages: 10
+    authority_rank: 2
+    authority_label: 广泛性焦虑障碍基层诊疗指南(2021年)
+    valid_from: "2021-12-01"
+    publish_year: 2021
+  SRC-068:
+    title: 精神障碍诊疗规范（2020年版）
+    path: assets/raw/精神障碍诊疗规范_2020.pdf
+    n_pages: 492
+    authority_rank: 1
+    authority_label: 国家卫健委精神障碍诊疗规范(2020年版)
+    valid_from: "2020-12-01"
+    publish_year: 2020
+  SRC-069:
+    title: 严重精神障碍管理治疗工作规范（2018年版）
+    path: assets/raw/严重精神障碍管理治疗工作规范_2018.pdf
+    n_pages: 23
+    authority_rank: 2
+    authority_label: 严重精神障碍管理治疗工作规范(2018机构公卫侧)
+    valid_from: "2018-05-01"
+    publish_year: 2018
 
 # 图谱白名单查询模板编译参数（用于 MCP 通用模板编译）
 graph_template_config:
