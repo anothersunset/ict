@@ -21,7 +21,7 @@ def load(path, default):
         return json.loads(p.read_text(encoding='utf-8'))
     return default
 
-ablation = load('evaluation/retrieval_ablation_report.json', {})
+ablation = load('evaluation/archive/retrieval_ablation_report.json', {}) if (PROJECT_ROOT / 'evaluation/archive/retrieval_ablation_report.json').exists() else load('evaluation/retrieval_ablation_report.json', {})
 manual = load('evaluation/manual_vs_auto_report.json', {})
 baseline = load('evaluation/business_baseline_report.json', {})
 migration = load('evaluation/migration_smoke_report.json', {})
@@ -223,7 +223,7 @@ if bench:
         ['MCP 调用成功率', f"{mc.get('total','-')} 次（含边界/非法参数）", f"{mc.get('rate')}", '≥98%'],
     ])
     # C 层编排消融
-    cab = load('evaluation/orchestration_ablation_report.json', {})
+    cab = load('evaluation/archive/orchestration_ablation_report.json', {}) if (PROJECT_ROOT / 'evaluation/archive/orchestration_ablation_report.json').exists() else load('evaluation/orchestration_ablation_report.json', {})
     if cab:
         sm = cab.get('summary', {})
         table(['编排配置（任务书 9.4 C 层）', '要点覆盖', '引用率', '分层声明', '安全声明'], [

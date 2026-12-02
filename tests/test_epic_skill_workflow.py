@@ -44,7 +44,13 @@ from workflows.epic_engine import EPICWorkflowEngine, load_workflow_yaml, resume
 class TestEPICSkillAndWorkflow(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.catalog = build_all_epic_skills(ROOT)
+        cls._tmp_out = tempfile.TemporaryDirectory(prefix="epic_zip_test_")
+        cls.out_root = Path(cls._tmp_out.name)
+        cls.catalog = build_all_epic_skills(ROOT, out_root=cls.out_root)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._tmp_out.cleanup()
 
     def test_01_all_16_nexent_skill_zips_compliant(self) -> None:
         self.assertEqual(self.catalog["total_skills"], 16)
@@ -52,10 +58,14 @@ class TestEPICSkillAndWorkflow(unittest.TestCase):
         self.assertEqual(self.catalog["generic_skills"], 8)
         self.assertTrue(self.catalog["all_compliant"])
         for item in self.catalog["skills"]:
-            zpath = ROOT / item["zip_file"]
+            zpath = self.out_root / item["zip_file"]
             val = validate_skill_zip(zpath)
             self.assertTrue(val["ok"], f"{item['zip_name']} failed: {val['issues']}")
             self.assertLessEqual(val["skill_md_lines"], 120)
+            committed_zip = ROOT / item["zip_file"]
+            self.assertTrue(committed_zip.exists(), f"Missing committed ZIP: {committed_zip}")
+            val_committed = validate_skill_zip(committed_zip)
+            self.assertTrue(val_committed["ok"], f"Committed {item['zip_name']} failed: {val_committed['issues']}")
 
     def test_02_deterministic_bp_analyzer_csv_and_edge_cases(self) -> None:
         csv_path = str(ROOT / "assets" / "synthetic" / "synthetic_bp_record.csv")
@@ -280,6 +290,31 @@ class TestEPICSkillAndWorkflow(unittest.TestCase):
             self.assertEqual(d_cat["catalog"]["total_skills"], 16)
             self.assertEqual(len(d_cat["domain_profiles"]), 4)
             self.assertEqual(len(d_cat["workflows"]), 4)
+
+            # 1b. Overview & Assets Catalog APIs (T5/T7 Cockpit fixes)
+            r_ov = s.get(f"{base}/api/overview", timeout=10)
+            self.assertEqual(r_ov.status_code, 200)
+            d_ov = r_ov.json()
+            self.assertEqual(d_ov["phase_a"]["exp2_summary"]["arm3_avg_coverage"], 1.0)
+            self.assertGreaterEqual(d_ov["phase_b"]["exp1_roles"], 5)
+            self.assertEqual(
+                d_ov["clear_summary"]["arm3_ours_activated"]["E_efficacy"]["verified_auditable_decisions"],
+                "14/15",
+            )
+
+            r_assets = s.get(f"{base}/api/assets/catalog", timeout=10)
+            self.assertEqual(r_assets.status_code, 200)
+            d_assets = r_assets.json()
+            self.assertEqual(d_assets["total"], 57)
+            self.assertEqual(d_assets["counts_by_domain"]["medical"], 54)
+            self.assertEqual(d_assets["counts_by_domain"]["gov_affairs"], 3)
+            self.assertEqual(len(d_assets["items"]), 57)
+
+            r_gov = s.get(f"{base}/api/assets/catalog?domain=gov_affairs", timeout=10)
+            self.assertEqual(r_gov.status_code, 200)
+            d_gov = r_gov.json()
+            self.assertEqual(d_gov["filtered_count"], 3)
+            self.assertTrue(all(x["domain"] == "gov_affairs" for x in d_gov["items"]))
 
             # 2. Valid ZIP download + path traversal block
             r_zip = s.get(f"{base}/api/skills/download/bp-record-review.zip", timeout=10)

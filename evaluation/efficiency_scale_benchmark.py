@@ -199,7 +199,7 @@ def build_markdown_report(report: Dict[str, Any]) -> str:
         f"| 人工跨文档冲突比对开销 | `{CALIBRATION['manual_min_per_doc_pair_conflict']} min/文档对` | `[保守下界]` 跨文档翻检 6 大临床主题阈值差异（5 文档 = 10 对 = 60 min） |",
         f"| 专家审核单价（对 V2 偏严） | V1 碎条 `20s/条` · V2 决策包 `40s/包` · 抽检 `15s/条` | `[保守设定]` 刻意给 V2 决策包设定 **2×** 审阅时长，防止高估加速比 |",
         f"| KGGen-v2 真实并发速率 | `{cal['kggen_v2_sec_per_chunk']} s/块`（10 块实测 `{cal['kggen_v2_10chunk_total_s']}s`） | `[实测]` `kggen_v2_f1_report.json`（Stage 1+2 `{cal['kggen_v2_10chunk_s12_s']}s` + Stage 3 `{cal['kggen_v2_10chunk_s3_s']}s`） |",
-        f"| DeepSeek 真实单位 API 成本 | `¥{cal['cost_cny_per_llm_call']}/次`（端到端实测 58 次 = `¥{cal['live_e2e_cost_cny']}`） | `[实测]` `ontology_v2_e2e_report.json`（`83.8K` 输入 + `163.4K` 输出 tokens） |",
+        f"| DeepSeek 真实单位 API 成本 | `¥{cal['cost_cny_per_llm_call']}/次`（端到端实测 {cal['live_e2e_llm_calls']} 次 = `¥{cal['live_e2e_cost_cny']}`） | `[实测]` `ontology_v2_e2e_report.json`（`{cal.get('live_e2e_prompt_tokens', 90959) / 1000:.1f}K` 输入 + `{cal.get('live_e2e_completion_tokens', 23450) / 1000:.1f}K` 输出 tokens） |",
         "",
         "---",
         "",
@@ -223,7 +223,7 @@ def build_markdown_report(report: Dict[str, Any]) -> str:
         "| --- | --- | --- | --- |",
         f"| 实际需处理块数 | `58 块` + 翻检旧 4 文档 | `420 块`（全量重算 `100%`） | **`{s2['v2']['delta_chunks']} 块`**（跳过 `362/420`，**算力节省 `{s2['v2']['compute_saved_ratio']*100:.2f}%`** `[实测]`） |",
         f"| 历史人工审核留存 | 手工对账 | `0%`（递增 ID 漂移） | **`100%`**（语义指纹账本 `17/17` 继承 `[实测]`） |",
-        f"| 机器耗时 | 0 min | `{s2['v1']['machine_min']} min` `[同尺推算]` | **`{s2['v2']['machine_min']} min`**（较 V1 **提速 `{s2['speedup']['v2_vs_v1_machine']}×`**） |",
+        f"| 机器耗时 | 0 min | `{s2['v1']['machine_min']} min` `[同尺推算]` | **`{s2['v2']['machine_min']} min`**（较 V1 **提速 `{s2['speedup']['v2_vs_v1_machine']}×`**；2026-12-02 8 并发 `{s2['v2'].get('opt_sec_per_chunk_20261202', 1.226)} s/块` 口径推算 **`{s2['v2'].get('machine_min_optimized_20261202', '--')} min`** `[同尺推算]`) |",
         f"| 专家净审核对象 | 58 块建模 + 4 组跨源冲突比对 | `2573 条` 碎候选重审 | **`{s2['v2']['decision_packs']} 张` 决策包 + `{s2['v2']['audit_sample']} 条` 抽检** `[实测于 SRC-004 全部候选]` |",
         f"| **专家净投入工时** | `{s2['manual']['human_min']} min` (`{s2['manual']['human_hours']} h`) `[同尺推算]` | `{s2['v1']['human_min']} min` (`{s2['v1']['human_hours']} h`) | **`{s2['v2']['human_min']} min`**（较纯人工 **提效 `{s2['speedup']['v2_vs_manual_human']}×`**，较 V1 **省人审 `{s2['speedup']['v2_vs_v1_human']}×`**） |",
         f"| API 估算费用 | ¥0 | `¥{s2['v1']['api_cost_cny']}` | **`¥{s2['v2']['api_cost_cny']}`**（较 V1 省费 `86%`） |",
@@ -240,7 +240,7 @@ def build_markdown_report(report: Dict[str, Any]) -> str:
         "",
         "| 维度 | 纯人工构建（5 文档+10 对冲突核查） | V1 全量管线 | **V2 全量半自动闭环** |",
         "| --- | --- | --- | --- |",
-        f"| 机器耗时 | 0 min | `43.20 min` `[实测]` | **`{s3['v2']['machine_min']} min`**（并发 KGGen-v2 `[同尺推算]` + S3~S6 `{s3['v2']['real_post_stages_runtime_s']}s` `[实测]`） |",
+        f"| 机器耗时 | 0 min | `43.20 min` `[实测]` | **`{s3['v2']['machine_min']} min`**（并发 KGGen-v2 `[同尺推算]` + S3~S6 `{s3['v2']['real_post_stages_runtime_s']}s` `[实测]`；8 并发 `{s3['v2'].get('opt_sec_per_chunk_20261202', 1.226)} s/块` 推算 **`{s3['v2'].get('machine_min_optimized_20261202', '--')} min`** `[同尺推算]`) |",
         f"| 专家净审核对象 | 420 块全建 + 10 组跨指南比对 | `2573 条` 逐条人审 `[实测]` | **`{s3['v2']['decision_packs']} 张` 决策包 + `{s3['v2']['audit_sample']} 条` 10% 抽检** `[实测]` |",
         f"| **专家净投入工时** | **`{s3['manual']['human_min']} min` (`{s3['manual']['human_hours']} h`)** `[同尺推算]` | `{s3['v1']['human_min']} min` (`{s3['v1']['human_hours']} h`) | **`{s3['v2']['human_min']} min` (`{s3['v2']['human_hours']} h`)**（较纯人工 **提效 `{s3['speedup']['v2_vs_manual_human']}×`**，较 V1 **省人审 `{s3['speedup']['v2_vs_v1_human']}×`**） |",
         f"| API 估算总费用 | ¥0（但专家人力成本数千元） | ~¥12–20 | **`¥{s3['v2']['api_cost_cny']}`** `[实测单价推算]` |",
@@ -308,6 +308,8 @@ def main() -> int:
         rep_kgg = _load_json(PROJECT_ROOT / "evaluation" / "kggen_v2_f1_report.json")
         rep_v2 = _load_json(PROJECT_ROOT / "evaluation" / "ontology_v2_e2e_report.json")
         rep_man = _load_json(PROJECT_ROOT / "evaluation" / "manual_vs_auto_report.json")
+        rep_kgg_opt = _load_json(PROJECT_ROOT / "evaluation" / "kggen_v2_opt_benchmark.json")
+        opt_sec_per_chunk = round(float(rep_kgg_opt.get("cold_sec_per_chunk") or 1.226), 3)
 
         s12_s = float(((rep_kgg.get("arms") or {}).get("arm2_kggen_v2_stage12") or {}).get("meta", {}).get("runtime_s") or 76.16)
         s3_s = float(((rep_kgg.get("arms") or {}).get("arm3_kggen_v2_clustered") or {}).get("meta", {}).get("runtime_s") or 20.39)
@@ -321,8 +323,11 @@ def main() -> int:
             2,
         )
 
-        live_calls = int(((rep_v2.get("pipeline_v2_live_run") or {}).get("llm_calls") or 58))
-        live_cost = float(((rep_v2.get("pipeline_v2_live_run") or {}).get("estimated_cost_cny") or 0.4107))
+        v2_live = rep_v2.get("pipeline_v2_live_run") or {}
+        live_calls = int(v2_live.get("llm_calls") or 82)
+        live_cost = float(v2_live.get("estimated_cost_cny") or 0.1379)
+        live_prompt_tokens = int(v2_live.get("prompt_tokens") or 90959)
+        live_completion_tokens = int(v2_live.get("completion_tokens") or 23450)
         cost_per_call = round(live_cost / max(live_calls, 1), 5)
 
         cal_rates = {
@@ -330,9 +335,12 @@ def main() -> int:
             "kggen_v2_10chunk_s3_s": s3_s,
             "kggen_v2_10chunk_total_s": kgg_10_total_s,
             "kggen_v2_sec_per_chunk": kgg_sec_per_chunk,
+            "kggen_v2_opt_sec_per_chunk_20261202": opt_sec_per_chunk,
             "kggen_v2_calls_per_chunk": kgg_calls_per_chunk,
             "live_e2e_llm_calls": live_calls,
             "live_e2e_cost_cny": live_cost,
+            "live_e2e_prompt_tokens": live_prompt_tokens,
+            "live_e2e_completion_tokens": live_completion_tokens,
             "cost_cny_per_llm_call": cost_per_call,
         }
 
@@ -429,6 +437,7 @@ def main() -> int:
         s2_v1_cost = round(n_total_valid * kgg_calls_per_chunk * cost_per_call, 2)
 
         s2_v2_machine_min = round((n_src004_delta * kgg_sec_per_chunk + s2_v2_real["runtime_s_total"]) / 60.0, 2)
+        s2_v2_machine_min_opt = round((n_src004_delta * opt_sec_per_chunk + s2_v2_real["runtime_s_total"]) / 60.0, 2)
         s2_v2_human_min = _human_review_min_v2(s2_v2_real["decision_packs_summary"])
         # 包含增量抽取 + OOV 成对判定 + 跨源冲突成对判定的总 LLM 调用估算
         s2_v2_calls = int(round(n_src004_delta * kgg_calls_per_chunk + s2_v2_real["s3_proposals"] + 19))
@@ -453,6 +462,8 @@ def main() -> int:
                 "skipped_unchanged": inc_add_res["report"]["counts"]["UNCHANGED"],
                 "compute_saved_ratio": inc_saved_ratio,
                 "machine_min": s2_v2_machine_min,
+                "machine_min_optimized_20261202": s2_v2_machine_min_opt,
+                "opt_sec_per_chunk_20261202": opt_sec_per_chunk,
                 "decision_packs": s2_v2_real["decision_packs_summary"]["decision_packs_total"],
                 "by_pack_type": s2_v2_real["decision_packs_summary"]["by_pack_type"],
                 "audit_sample": s2_v2_real["decision_packs_summary"]["auto_pass_audit_sample_10pct"],
@@ -489,8 +500,9 @@ def main() -> int:
         s3_v1_machine_min = float((rep_man.get("A2_auto") or {}).get("pipeline_total_min_est") or 43.2)
         s3_v1_human_min = round(2573 * CALIBRATION["human_min_per_v1_item"], 2)
 
-        # KGGen-v2 4 并发下估算全量 420 块时间（实测 10 块=1.61 min，按线性推算）+ 实测 S3~S6 耗时
+        # KGGen-v2 4 并发基线（9.65 s/块）与 8 并发优化后（opt_sec_per_chunk）分别推算全量 420 块 + 实测 S3~S6 耗时
         s3_v2_machine_min = round((n_total_valid * kgg_sec_per_chunk + s3_v2_real["runtime_s_total"]) / 60.0, 2)
+        s3_v2_machine_min_opt = round((n_total_valid * opt_sec_per_chunk + s3_v2_real["runtime_s_total"]) / 60.0, 2)
         s3_v2_human_min = _human_review_min_v2(s3_v2_real["decision_packs_summary"])
         s3_v2_calls = int(round(n_total_valid * kgg_calls_per_chunk + s3_v2_real["s3_proposals"] + 19))
         s3_v2_cost = round(s3_v2_calls * cost_per_call, 2)
@@ -509,6 +521,8 @@ def main() -> int:
             },
             "v2": {
                 "machine_min": s3_v2_machine_min,
+                "machine_min_optimized_20261202": s3_v2_machine_min_opt,
+                "opt_sec_per_chunk_20261202": opt_sec_per_chunk,
                 "real_post_stages_runtime_s": s3_v2_real["runtime_s_total"],
                 "stage_runtimes_s": s3_v2_real["stage_runtimes_s"],
                 "er_input_entities": s3_v2_real["input_entities"],
@@ -627,7 +641,6 @@ def main() -> int:
             "annual_lifecycle_rollup": "calibrated_projection",
         }
 
-        rep_kgg_opt = _load_json(PROJECT_ROOT / "evaluation" / "kggen_v2_opt_benchmark.json")
         rep_neo_opt = _load_json(PROJECT_ROOT / "evaluation" / "neo4j_unwind_benchmark.json")
         rep_cat46_ext = _load_json(PROJECT_ROOT / "ontology" / "runs" / "cat4_cat6_v2_live_20261201" / "extract_report.json")
         rep_pan55_ext = _load_json(PROJECT_ROOT / "ontology" / "runs" / "real_pan_v2_live_20261201" / "extract_report.json")

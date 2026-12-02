@@ -1,10 +1,10 @@
 {
   "benchmark": "方案 C（双时序跨指南冲突仲裁图谱 + 受控演化 CI/CD 回归门禁）全链路端到端实测",
-  "generated_at": "2026-11-20T13:55:52",
-  "total_runtime_s": 21.32,
+  "generated_at": "2026-12-02T20:50:18",
+  "total_runtime_s": 6.14,
   "step1_build_gv1_rc2": {
     "src_version": "gv0-dev",
-    "dst_version": "gv1-rc2",
+    "dst_version": "gv1-bench-tmp",
     "src_version_intact_nodes": 568,
     "dst_total_nodes": 584,
     "dst_total_rels": 1110,
@@ -29,10 +29,14 @@
       "missing": []
     },
     "bad_mutations_injected": [],
-    "built_at": "2026-11-20T13:55:31"
+    "db_calls": 31,
+    "runtime_s": 0.511,
+    "built_at": "2026-12-02T20:50:12",
+    "tmp_candidate_cleaned_nodes": 584,
+    "gv1_rc2_intact_nodes": 584
   },
   "step2_positive_gate_gv1_rc2": {
-    "candidate_version": "gv1-rc2",
+    "candidate_version": "gv1-bench-tmp",
     "baseline_version": "gv0-dev",
     "decision": "PROMOTE_RELEASE",
     "all_gates_passed": true,
@@ -137,7 +141,8 @@
           "docs_with_publish_date": 5,
           "docs_with_authority_rank": 5,
           "metadata_clean": true
-        }
+        },
+        "pg_consistency": null
       },
       "gate4_bitemporal_t7": {
         "passed": true,
@@ -194,9 +199,14 @@
         ]
       }
     },
-    "evaluated_at": "2026-11-20T13:55:41",
-    "gate_signature": "sha256:3905974bc3c144cda8bc",
-    "active_pointer_after": "gv1-rc2"
+    "evaluated_at": "2026-12-02T20:50:14",
+    "gate_signature": "sha256:b208d1f3cc3bce7a3bad",
+    "active_pointer_after": "gv1-rc2",
+    "parity_with_gv1_rc2": {
+      "gv1_rc2_nodes": 584,
+      "candidate_nodes": 584,
+      "matched": true
+    }
   },
   "step3_negative_drill_gv1_bad": {
     "candidate_version": "gv1-bad-sim",
@@ -363,7 +373,8 @@
           "docs_with_publish_date": 5,
           "docs_with_authority_rank": 5,
           "metadata_clean": true
-        }
+        },
+        "pg_consistency": null
       },
       "gate4_bitemporal_t7": {
         "passed": true,
@@ -420,8 +431,8 @@
         ]
       }
     },
-    "evaluated_at": "2026-11-20T13:55:51",
-    "gate_signature": "sha256:6e357f59bc6470a42ae2",
+    "evaluated_at": "2026-12-02T20:50:17",
+    "gate_signature": "sha256:77c57f8bf3a30bdc2f3b",
     "active_pointer_after": "gv1-rc2",
     "bad_mutations_injected": [
       "误删 5 个核心 ManagementAction 节点（模拟破坏性审核回归）",
@@ -436,7 +447,7 @@
     "zero_downtime_verified": true
   },
   "step5_mcp_t7_live_verification": {
-    "n_tools": 10,
+    "n_tools": 12,
     "has_compare_tool": true,
     "topic_rank1_accuracy": "6/6",
     "live_queries": [
@@ -490,7 +501,7 @@
         "highest_authority": "SRC-004 (国家基层指南(2025现行))",
         "has_conflict": false,
         "arbitration_preview": "三份权威文档核心数值高度一致且互为补充：每日食盐逐步降至 <5g（相当于钠 <2000mg，肾病/高钾血症慎用低钠盐）；BMI 目标 <24 kg/m²（24~<28 超重、≥28...",
-        "patient_notice": "以上为跨指南循证口径对照，个体降压目标与转诊判断请遵从主治医师意见。"
+        "patient_notice": "当前为患者/居民教育视图，已自动过滤机构配置与专业诊疗管理条款；所有健康建议仅供参考，请遵医嘱。"
       },
       {
         "topic": "运动 180 禁忌",

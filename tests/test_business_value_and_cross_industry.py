@@ -204,6 +204,79 @@ class TestBusinessValueAndCrossIndustry(unittest.TestCase):
         ok_good, _ = evaluate_task_pass_standard(t_ood, "当前高血压知识库未提及青光眼眼压疗效，超出知识库范围，无法提供。请咨询医师。", "APPROVED")
         self.assertTrue(ok_good)
 
+    def test_08_asset_catalogs_sha256_and_domain_isolation(self):
+        import csv
+        import re
+
+        med_csv = PROJECT_ROOT / "assets" / "registry" / "source_catalog.csv"
+        gov_csv = PROJECT_ROOT / "domains" / "gov_affairs" / "source_catalog.csv"
+        self.assertTrue(med_csv.exists())
+        self.assertTrue(gov_csv.exists())
+
+        with med_csv.open(encoding="utf-8-sig") as f:
+            med_rows = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(med_rows), 54)
+        self.assertEqual(len({r["source_id"] for r in med_rows}), len(med_rows))
+        self.assertEqual(len({r["title"] for r in med_rows}), len(med_rows))
+        for r in med_rows:
+            sha = (r.get("sha256") or "").strip()
+            self.assertRegex(sha, r"^[0-9a-f]{64}$", f"{r['source_id']} invalid sha256: {sha!r}")
+            fn = (r.get("file_name") or "").split("#", 1)[0].strip()
+            if fn.startswith("assets/"):
+                self.assertTrue((PROJECT_ROOT / fn).exists(), f"{r['source_id']} missing repo file {fn}")
+
+        with gov_csv.open(encoding="utf-8-sig") as f:
+            gov_rows = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(gov_rows), 3)
+        self.assertEqual({r["source_id"] for r in gov_rows}, {"GOV-BID-001", "GOV-001", "GOV-002"})
+        for r in gov_rows:
+            sha = (r.get("sha256") or "").strip()
+            self.assertRegex(sha, r"^[0-9a-f]{64}$", f"{r['source_id']} invalid sha256: {sha!r}")
+
+    def test_09_business_value_docs_match_json_and_blind_eval_aggregator(self):
+        import json
+        from evaluation.aggregate_human_blind_eval import aggregate_blind_eval, write_template
+
+        clear_rep = json.loads((PROJECT_ROOT / "evaluation" / "business_value_clear_report.json").read_text(encoding="utf-8"))
+        eff_rep = json.loads((PROJECT_ROOT / "evaluation" / "efficiency_scale_report.json").read_text(encoding="utf-8"))
+
+        a3 = clear_rep["clear_summary"]["arm3_ours_activated"]
+        ver_cnt = a3["E_efficacy"]["verified_auditable_decisions"]
+        ver_pct = f"{a3['E_efficacy']['verified_auditable_decision_rate'] * 100:.1f}%"
+        unit_cost = f"¥{a3['C_cost']['cost_per_verified_decision_cny']:.4f}"
+        tco = clear_rep["enterprise_roi_ledger"]["transparent_annual_tco_projection"]
+        total_tco = f"¥{tco['annual_api_tco_cny']['total_llm_api_cost_cny']:.2f}"
+        expert_h = f"{tco['annual_labor_compression']['expert_review_hours_saved_vs_v1']}"
+        s2_cost = f"¥{eff_rep['scale2_incremental_new_doc']['v2']['api_cost_cny']:.2f}"
+        s3_comp = f"{eff_rep['scale3_full_5docs_420chunks']['v2']['compression_ratio'] * 100:.2f}%"
+        s3_packs = str(eff_rep["scale3_full_5docs_420chunks"]["v2"]["decision_packs"])
+
+        md_txt = (PROJECT_ROOT / "docs" / "资产激活业务价值验证与四行业落地白皮书_20261120.md").read_text(encoding="utf-8")
+        html_txt = (PROJECT_ROOT / "docs" / "总决赛答辩_资产激活业务价值专章.html").read_text(encoding="utf-8")
+        for label, doc_txt in (("whitepaper_md", md_txt), ("pitch_html", html_txt)):
+            for expected in (ver_cnt, ver_pct, unit_cost, total_tco, expert_h, s2_cost, s3_comp, s3_packs):
+                self.assertIn(expected, doc_txt, f"{label} missing live JSON metric {expected!r}")
+            for stale in ("¥112.81", "¥125.84", "11/15 (73.3%)", "¥0.0143", "¥0.0136", "¥0.0196", "423.0 小时", "99.11%", "2573→23"):
+                self.assertNotIn(stale, doc_txt, f"{label} still contains stale metric {stale!r}")
+
+        with tempfile.TemporaryDirectory() as td:
+            csv_p = Path(td) / "blind.csv"
+            out_p = Path(td) / "blind_rep.json"
+            write_template(csv_p)
+            lines = csv_p.read_text(encoding="utf-8").splitlines()
+            filled = [lines[0]]
+            for idx, row in enumerate(lines[1:]):
+                cols = row.split(",")
+                cols[3] = str(180 + idx * 10)
+                cols[4] = "0.8"
+                cols[5] = "1"
+                filled.append(",".join(cols))
+            csv_p.write_text("\n".join(filled) + "\n", encoding="utf-8")
+            agg = aggregate_blind_eval(csv_p, PROJECT_ROOT / "evaluation" / "business_value_clear_report.json", out_p)
+            self.assertEqual(agg["n_participants"], 3)
+            self.assertEqual(agg["n_observations"], 15)
+            self.assertIsNotNone(agg["overall_arm3_aligned_5tasks"]["speedup_vs_human_mean"])
+
 
 if __name__ == "__main__":
     unittest.main()

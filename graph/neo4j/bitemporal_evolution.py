@@ -431,11 +431,12 @@ def verify_clause_grounding(root: Path = PROJECT_ROOT) -> Dict[str, Any]:
 
 def build_bitemporal_version(
     src_gv: str = "gv0-dev",
-    dst_gv: str = "gv1-rc2",
+    dst_gv: str = "gv1-rc2-tmp",
     root: Path = PROJECT_ROOT,
     inject_bad_mutation: bool = False,
     db_override: Optional[Any] = None,
     batch_size: int = CLONE_BATCH_SIZE,
+    allow_overwrite_protected: bool = False,
 ) -> Dict[str, Any]:
     """
     从 src_gv（只读，绝不改动！）通过 UNWIND + elementId O(1) 批处理克隆并演化出双时序候选版本 dst_gv：
@@ -446,7 +447,9 @@ def build_bitemporal_version(
         供受控演化 CI/CD 门禁执行负向阻断与回滚演练！
     """
     if dst_gv == src_gv or dst_gv == "gv0-dev":
-        raise ValueError("禁止覆盖基线版本，必须写入独立版本名")
+        raise ValueError("安全红线：禁止覆盖基线版本，必须写入独立版本名")
+    if dst_gv in PROTECTED_VERSIONS and not allow_overwrite_protected:
+        raise ValueError(f"安全红线：禁止覆盖受保护基线版本 {dst_gv}（必须写入独立候选版本名）")
 
     t0 = time.time()
     ingested_at = datetime.datetime.now().isoformat(timespec="seconds")
@@ -459,7 +462,10 @@ def build_bitemporal_version(
     ensure_neo4j_indexes(db)
 
     # 0) 幂等分批清理目标候选版本（不动 src_gv！）
-    _delete_version_nodes_batched(db, dst_gv, batch_size=DELETE_BATCH_SIZE)
+    if allow_overwrite_protected:
+        _delete_version_nodes_batched(db, dst_gv, batch_size=DELETE_BATCH_SIZE)
+    else:
+        batched_delete_version(db, dst_gv, batch_size=DELETE_BATCH_SIZE)
 
     # 1) 分标签批处理 UNWIND 克隆全部节点（直返 src_eid -> new_eid 映射，零 AllNodesScan）
     nodes = db.run(
@@ -719,5 +725,5 @@ def delete_graph_version(gv: str, root: Path = PROJECT_ROOT) -> int:
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    summary = build_bitemporal_version(src_gv="gv0-dev", dst_gv="gv1-rc2")
+    summary = build_bitemporal_version(src_gv="gv0-dev", dst_gv="gv1-rc2-tmp")
     print(json.dumps(summary, ensure_ascii=False, indent=2))

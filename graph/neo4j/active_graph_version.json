@@ -1,13 +1,8 @@
 {
   "active_version": "gv1-rc2",
-  "extension_versions": [
-    "gv5-all7-rc1",
-    "gv4-real-pan-rc1",
-    "gv3-msk-rc1"
-  ],
   "previous_version": "gv0-dev",
-  "updated_at": "2026-11-30T14:39:37",
-  "last_reason": "cockpit_e2e_restore",
+  "updated_at": "2026-12-02T20:50:17",
+  "last_reason": "phase_c_restore_verified_gv1_rc2",
   "last_gate_signature": "rollback",
   "history": [
     {
@@ -79,6 +74,25 @@
       "to": "gv1-rc2",
       "reason": "cockpit_e2e_restore",
       "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-12-02T20:50:17",
+      "from": "gv1-rc2",
+      "to": "gv0-dev",
+      "reason": "phase_c_rollback_drill",
+      "gate_signature": "rollback"
+    },
+    {
+      "ts": "2026-12-02T20:50:17",
+      "from": "gv0-dev",
+      "to": "gv1-rc2",
+      "reason": "phase_c_restore_verified_gv1_rc2",
+      "gate_signature": "rollback"
     }
+  ],
+  "extension_versions": [
+    "gv5-all7-rc1",
+    "gv4-real-pan-rc1",
+    "gv3-msk-rc1"
   ]
 }

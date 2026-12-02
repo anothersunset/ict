@@ -33,8 +33,14 @@ def resolve_project_root(root: Optional[Path] = None) -> Path:
     return here
 
 
+_PROFILE_TO_PACK_ID = {
+    "medical": "medical_htn",
+    "gov_affairs": "gov_affairs",
+}
+
+
 class DomainProfileLoader:
-    """声明式领域配置加载器与通用策略适配器。"""
+    """声明式领域配置加载器与通用策略适配器（优先桥接 domains/<domain_id>/manifest.yaml）。"""
 
     def __init__(self, profile_name: str = "medical", root: Optional[Path] = None):
         self.root = resolve_project_root(root)
@@ -51,8 +57,39 @@ class DomainProfileLoader:
         merged: Dict[str, Any] = {}
         for k in list(base_profiles.keys()) + [k for k in ux_overlays.keys() if k not in base_profiles]:
             bp = dict(base_profiles.get(k) or {})
+            # 优先桥接 domains/<domain_id>/manifest.yaml 中的领域元数据，缺省回退至 domain_profile.yaml
+            pack_id = _PROFILE_TO_PACK_ID.get(k, k)
+            manifest_path = self.root / "domains" / pack_id / "manifest.yaml"
+            if manifest_path.exists():
+                manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) or {}
+                if isinstance(manifest, dict):
+                    bp["manifest_bridged"] = True
+                    bp["domain_pack_id"] = str(manifest.get("domain_id") or pack_id)
+                    for mk in (
+                        "domain_name",
+                        "industry",
+                        "terminology_seed",
+                        "default_graph_version",
+                        "extension_graph_versions",
+                        "catalog_file",
+                    ):
+                        if manifest.get(mk):
+                            bp[mk] = manifest[mk]
+                    if manifest.get("version"):
+                        bp["domain_pack_version"] = str(manifest["version"])
+                    if isinstance(manifest.get("sources"), dict) and manifest["sources"]:
+                        auth = dict(bp.get("authority_levels") or {})
+                        for sid, smeta in manifest["sources"].items():
+                            if isinstance(smeta, dict) and sid not in auth:
+                                auth[sid] = {
+                                    "authority_rank": smeta.get("authority_rank", 4),
+                                    "authority_label": smeta.get("authority_label") or smeta.get("title") or sid,
+                                    "valid_from": smeta.get("valid_from", ""),
+                                    "publish_year": smeta.get("publish_year", 2024),
+                                }
+                        bp["authority_levels"] = auth
             ov = dict(ux_overlays.get(k) or {})
-            # 叠加层字段注入，不破坏 domain_profile.yaml 基础本体字段
+            # 叠加层字段注入，不破坏 domain_profile.yaml 与 manifest.yaml 基础本体字段
             bp.update(ov)
             merged[k] = bp
         self.all_profiles = merged
@@ -141,23 +178,35 @@ class DomainProfileLoader:
                     }
         return None
 
-    def load_corpus_chunks(self) -> List[Dict[str, Any]]:
-        """加载当前领域配置声明的本地检索语料（用于通用本地检索/离线验证）。"""
+    def load_corpus_chunks(self, include_extended: bool = False) -> List[Dict[str, Any]]:
+        """加载当前领域配置声明的本地检索语料（默认主语料；include_extended=True 时叠加 extra_corpus_paths）。"""
+        paths: List[Path] = []
         rel = self.profile.get("corpus_path")
-        if not rel:
-            return []
-        p = self.root / rel
-        if not p.exists():
-            return []
+        if rel:
+            paths.append(self.root / rel)
+        if include_extended:
+            for extra_rel in (self.profile.get("extra_corpus_paths") or []):
+                if extra_rel:
+                    paths.append(self.root / str(extra_rel))
         chunks: List[Dict[str, Any]] = []
-        for ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
-            ln = ln.strip()
-            if not ln:
+        seen_ids = set()
+        for p in paths:
+            if not p.exists():
                 continue
-            try:
-                chunks.append(json.loads(ln))
-            except Exception:
-                continue
+            for ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                ln = ln.strip()
+                if not ln:
+                    continue
+                try:
+                    obj = json.loads(ln)
+                except Exception:
+                    continue
+                cid = obj.get("chunk_id")
+                if cid and cid in seen_ids:
+                    continue
+                if cid:
+                    seen_ids.add(cid)
+                chunks.append(obj)
         return chunks
 
     def search_corpus(
@@ -231,4 +280,7 @@ class DomainProfileLoader:
             "greeting_message": ux.get("greeting_message", ""),
             "example_questions": ux.get("example_questions") or [],
             "corpus_path": self.profile.get("corpus_path", ""),
+            "extra_corpus_paths": self.profile.get("extra_corpus_paths") or [],
+            "manifest_bridged": bool(self.profile.get("manifest_bridged", False)),
+            "domain_pack_id": self.profile.get("domain_pack_id", ""),
         }

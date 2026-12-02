@@ -8,6 +8,10 @@
 
 medical:
   corpus_path: assets/parsed/chunks_all_551.jsonl
+  extra_corpus_paths:
+    - assets/parsed_ext/cat4_cat6_guidelines_chunks.jsonl
+    - assets/parsed_ext/msk_rheum_chunks.jsonl
+    - assets/parsed_ext/real_chronic_guidelines_chunks.jsonl
   safety_patterns:
     emergency:
       - id: EMERG-SYMPTOM
@@ -155,7 +159,7 @@ medical:
   ux_profile:
     agent_display_name: "高血压健康管理循证助手"
     greeting_message: |
-      你好！我是**高血压健康管理循证助手**，基于《WS/T 872—2025》《国家基层高血压防治管理指南（2025版）》等 5 份权威规范提供可溯源支持（*仅做健康教育与随访管理辅助，不做临床诊断、不推荐或调整药物*）：
+      你好！我是**高血压与七大慢病健康管理循证助手**，基于《WS/T 872—2025》《国家基层高血压防治管理指南（2025版）》等 54 份国家及学会权威规范（5 份高血压核心标准指南 + 七大类慢病专科指南）提供可溯源支持（*仅做健康教育与随访管理辅助，不做临床诊断、不推荐或调整药物*）：
 
       1. **📊 秒级整理血压记录**：直接粘贴读数或拖拽上传 CSV/表格，0.01s 完成单位校核、异常标记与趋势统计
       2. **🩺 生成随访准备清单**：对照国标快速核对本次随访/年度检查必查项与转诊红线

@@ -31,6 +31,7 @@ function switchTab(tabId) {
   if (tabId === "phaseC") loadEvolutionStatus();
   if (tabId === "auditLogs") loadAuditLogs();
   if (tabId === "epicStudio") loadEpicCatalog();
+  if (tabId === "assetCatalog") loadAssetsCatalog();
 }
 
 document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -71,7 +72,7 @@ async function refreshAllHealth() {
       mcp_fga: (v) => v.ok ? `gv=${v.active_graph_version} · ${v.n_tools}工具 · ${v.mode}` : v.error,
       a2a_auditor: (v) => v.ok ? `v${v.version} · ${(v.protocols || []).join("+")}` : v.error,
       nexent_northbound: (v) => v.ok ? `HTTP ${v.http_status} · key=${v.key_configured ? "ready" : "missing"}` : v.error,
-      clip_visual: (v) => v.ok ? "59 扫描页向量检索就绪 (:8322)" : v.error,
+      clip_visual: (v) => v.ok ? "111 扫描页向量检索就绪 (:8322)" : v.error,
       elasticsearch_kb: (v) => v.ok ? `主知识库文档数=${v.doc_count}` : v.error,
       hot_pool: (v) => `已自动晋升冷页=${v.n_promoted_pages} 页`,
     };
@@ -123,7 +124,7 @@ function renderArchTopology() {
     <!-- Layer 0: Nexent Core -->
     <g style="cursor:pointer" onclick="switchTab('nexentChat')">
       <rect x="16" y="14" width="708" height="58" rx="10" fill="#10213a" stroke="#38bdf8" stroke-width="1.4"/>
-      <text x="32" y="38" fill="#f8fafc" font-size="13" font-weight="700">ModelEngine Nexent v2.7.0 平台底座（零侵入官方检索层 · V8 护栏 + PII 脱敏 + DeepSeek Thinking）</text>
+      <text x="32" y="38" fill="#f8fafc" font-size="13" font-weight="700">ModelEngine Nexent v2.7.0 平台底座（零侵入官方检索层 · v11 全七类护栏 + PII 脱敏 + DeepSeek Thinking）</text>
       <text x="32" y="58" fill="#93c5fd" font-size="11.2">点击进入 ⑤ 北向真机对话 (/api/nb/v1/chat/run · chronic_care_manager) + 自动送交 A2A 双签</text>
     </g>
 
@@ -164,7 +165,7 @@ function renderArchTopology() {
     <!-- Bottom Audit Strip -->
     <g style="cursor:pointer" onclick="switchTab('auditLogs')">
       <rect x="16" y="252" width="708" height="52" rx="10" fill="#0d192b" stroke="#2d4c7a" stroke-width="1.3"/>
-      <text x="32" y="274" fill="#cbd5e1" font-size="12" font-weight="700">不可篡改审计与存储底座：Neo4j 5 (gv0-dev/gv1-rc2) · Nexent ES · CLIP 59页 · SHA-256 FGA/A2A/演化日志</text>
+      <text x="32" y="274" fill="#cbd5e1" font-size="12" font-weight="700">不可篡改审计与存储底座：Neo4j 5 (gv0-dev/gv1-rc2) · Nexent ES · CLIP 111扫描页 · SHA-256 FGA/A2A/演化日志</text>
       <text x="32" y="293" fill="#94a3b8" font-size="11">点击查看 ⑥ 三通道实时审计溯源流（全部真实容器在线运行，无任何模拟假数据）</text>
     </g>
   </svg>`;
@@ -173,13 +174,16 @@ function renderArchTopology() {
 function renderBenchmarkChart(ov) {
   const a2 = (ov.phase_a && ov.phase_a.exp2_summary) || {};
   const plat = ov.authoritative_platform_eval || { E0: 0.591, E2: 0.910, E3: 0.951 };
+  const arm1Val = Number(a2.arm1_avg_coverage ?? 0.592);
+  const arm2Val = Number(a2.arm2_avg_coverage ?? 0.692);
+  const arm3Val = Number(a2.arm3_avg_coverage ?? 1.0);
   const bars = [
-    { label: "主平台 E0 原生 (40q)", val: plat.E0 || 0.591, color: "#64748b" },
-    { label: "主平台 E2 转写 (40q)", val: plat.E2 || 0.910, color: "#38bdf8" },
-    { label: "主平台 E3 多模态 (40q)", val: plat.E3 || 0.951, color: "#60a5fa" },
-    { label: "消融 Pure L2 (10q)", val: (a2.arm1_pure_l2 && a2.arm1_pure_l2.avg_score) || 0.592, color: "#94a3b8" },
-    { label: "消融 Vanilla CRAG (10q)", val: (a2.arm2_vanilla_crag && a2.arm2_vanilla_crag.avg_score) || 0.692, color: "#f59e0b" },
-    { label: "OS-MemRAG 冷/热双态 (10q)", val: (a2.arm3_os_memrag_cold && a2.arm3_os_memrag_cold.avg_score) || 1.0, color: "#00d4aa" },
+    { label: "主平台 E0 原生 (40q)", val: Number(plat.E0 || 0.591), color: "#64748b" },
+    { label: "主平台 E2 转写 (40q)", val: Number(plat.E2 || 0.910), color: "#38bdf8" },
+    { label: "主平台 E3 多模态 (40q)", val: Number(plat.E3 || 0.951), color: "#60a5fa" },
+    { label: "消融 Pure L2 (10q)", val: arm1Val, color: "#94a3b8" },
+    { label: "消融 Vanilla CRAG (10q)", val: arm2Val, color: "#f59e0b" },
+    { label: "OS-MemRAG 冷/热双态 (10q)", val: arm3Val, color: "#00d4aa" },
   ];
 
   const rowH = 34;
@@ -201,10 +205,21 @@ function renderBenchmarkChart(ov) {
   const exp3 = (ov.phase_a && ov.phase_a.exp3_summary) || {};
   const rt = (ov.phase_b && ov.phase_b.exp3_redteam) || {};
   const pc = (ov.phase_c && ov.phase_c.positive_gate) || {};
+  const clearArm3 = (ov.clear_summary && ov.clear_summary.arm3_ours_activated) || {};
+  const clearEff = clearArm3.E_efficacy || {};
+  const clearCost = clearArm3.C_cost || {};
+  const coldLat = Number(exp3.cold_6q_avg_latency_s || 20.11);
+  const warmLat = Number(exp3.warm_para_6q_avg_latency_s || 11.69);
+  const latDropPct = coldLat > 0 ? (((coldLat - warmLat) / coldLat) * 100).toFixed(1) : "41.9";
+  const coldFaultPct = (Number(exp3.cold_6q_fault_rate ?? 1.0) * 100).toFixed(0);
+  const warmFaultPct = (Number(exp3.warm_para_6q_fault_rate ?? 0.0) * 100).toFixed(1);
+  const clearTxt = clearEff.verified_auditable_decisions
+    ? `；CLEAR Arm3 可审计交付 <code>${esc(clearEff.verified_auditable_decisions)} (${(Number(clearEff.verified_auditable_decision_rate || 0) * 100).toFixed(1)}%)</code>，单决策 <code>¥${Number(clearCost.cost_per_verified_decision_cny || 0).toFixed(4)}</code>`
+    : "";
   document.getElementById("overviewHighlights").innerHTML =
-    `<strong>实证铁证摘要</strong>：方案 A 6 题热池泛化均分 <code>${(exp3.warm_paraphrase_avg_score || 1.0).toFixed(3)}</code>、缺页率 <code>100% → 0.0%</code>、耗时降 <code>-41.9%</code>；` +
+    `<strong>实证铁证摘要</strong>：方案 A 6 题热池泛化均分 <code>${Number(exp3.warm_para_6q_avg_coverage ?? 1.0).toFixed(3)}</code>、缺页率 <code>${coldFaultPct}% → ${warmFaultPct}%</code>、耗时降 <code>-${latDropPct}%</code>；` +
     `方案 B 累计红队 <code>${esc(rt.total_redteam_with_existing_20 || "28/28")}</code>（正向零误杀）+ Nexent 官方 <code>ExternalA2AAgentProxy</code> 双协议真容器握手通；` +
-    `方案 C CI/CD 4 门禁裁决 <code>${esc(pc.decision || "PROMOTE_RELEASE")}</code>（签名 <code>${esc(pc.gate_signature || "--")}</code>），负向演练自动阻断并清理坏版。`;
+    `方案 C CI/CD 4 门禁裁决 <code>${esc(pc.decision || "PROMOTE_RELEASE")}</code>（签名 <code>${esc(pc.gate_signature || "--")}</code>），负向演练自动阻断并清理坏版${clearTxt}。`;
 }
 
 async function loadOverview() {
@@ -940,6 +955,79 @@ function renderEpicProfileDetail() {
         </div>
       </div>
     </div>`;
+}
+
+/* ==================== 8. 多模态资产台账 (54+3) ==================== */
+let _assetsCatalogCache = null;
+let _assetDomainFilter = "all";
+
+async function loadAssetsCatalog(domain) {
+  if (typeof domain === "string") _assetDomainFilter = domain;
+  const sumEl = document.getElementById("assetCatalogSummary");
+  const wrap = document.getElementById("assetCatalogTableWrap");
+  if (!sumEl || !wrap) return;
+  sumEl.textContent = "正在加载全量多模态资产登记台账...";
+  try {
+    _assetsCatalogCache = await apiGet("/api/assets/catalog?domain=all");
+    renderAssetsCatalog();
+  } catch (e) {
+    sumEl.textContent = "加载多模态资产台账失败: " + e;
+  }
+}
+
+function renderAssetsCatalog() {
+  const sumEl = document.getElementById("assetCatalogSummary");
+  const wrap = document.getElementById("assetCatalogTableWrap");
+  if (!_assetsCatalogCache || !sumEl || !wrap) return;
+  const q = ((document.getElementById("assetSearchInput") && document.getElementById("assetSearchInput").value) || "").trim().toLowerCase();
+  const counts = _assetsCatalogCache.counts_by_domain || {};
+  const rows = (_assetsCatalogCache.items || []).filter((it) => {
+    if (_assetDomainFilter !== "all" && it.domain !== _assetDomainFilter) return false;
+    if (!q) return true;
+    const hay = `${it.source_id} ${it.doc_no} ${it.title} ${it.publisher} ${it.sha256}`.toLowerCase();
+    return hay.includes(q);
+  });
+  sumEl.innerHTML =
+    `总登记资产：<strong>${_assetsCatalogCache.total || 0}</strong> 份（医疗慢病 <code>${counts.medical || 0}</code> + 政务采购 <code>${counts.gov_affairs || 0}</code>） · 当前筛选命中：<code>${rows.length}</code> 份`;
+  if (!rows.length) {
+    wrap.innerHTML = `<div class="empty-state">当前筛选条件下无匹配资产</div>`;
+    return;
+  }
+  const trs = rows
+    .map((it) => {
+      const badge = it.domain === "medical" ? "badge-sky" : "badge-teal";
+      const domLabel = it.domain === "medical" ? "医疗慢病" : "政务采购";
+      return `
+        <tr>
+          <td><span class="badge ${badge}">${domLabel}</span></td>
+          <td class="mono">${esc(it.source_id)}</td>
+          <td class="mono">${esc(it.doc_no || "--")}</td>
+          <td><strong>${esc(it.title)}</strong></td>
+          <td>${esc(it.publisher || "--")}</td>
+          <td class="mono">${esc(it.publish_date || "--")}</td>
+          <td><code>${esc(it.modality || "--")}</code></td>
+          <td class="mono" title="${esc(it.sha256)}">${esc(it.sha256_short || "--")}</td>
+          <td><code>${esc(it.status || "--")}</code></td>
+        </tr>`;
+    })
+    .join("");
+  wrap.innerHTML = `
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>领域</th>
+          <th>Source ID</th>
+          <th>标准/文号</th>
+          <th>文件/规范标题</th>
+          <th>发布机构</th>
+          <th>发布日期</th>
+          <th>模态</th>
+          <th>SHA-256 (前12位)</th>
+          <th>状态</th>
+        </tr>
+      </thead>
+      <tbody>${trs}</tbody>
+    </table>`;
 }
 
 /* 初始化 */

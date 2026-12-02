@@ -31,7 +31,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import yaml
 
@@ -209,7 +209,7 @@ EPIC_SKILLS: List[Dict[str, Any]] = [
         "tags": ["medical", "rag", "citation", "evidence-grounding", "epic-skill"],
         "description": (
             "当问题涉及具体数值阈值（血压达标值、食盐/酒精上限、腰围标准）、操作频次或运动禁忌证时激活。"
-            "检索 5 份权威高血压指南知识库，返回逐字锚定片段、文档名与页码定位，并如实报告证据缺口。"
+            "检索 54 份权威慢病指南知识库（含 5 份高血压核心标准指南），返回逐字锚定片段、文档名与页码定位，并如实报告证据缺口。"
         ),
         "bundled_scripts": ["triage_and_clarify.py"],
         "schema": {
@@ -1166,10 +1166,11 @@ def validate_skill_zip(zip_path: Path) -> Dict[str, Any]:
     }
 
 
-def build_all_epic_skills(root: Path = ROOT) -> Dict[str, Any]:
+def build_all_epic_skills(root: Path = ROOT, out_root: Optional[Path] = None) -> Dict[str, Any]:
     """构建全部 EPIC-Skill 目录与 Nexent v2.7.0 合规 ZIP 包，并产出校验清单。"""
-    pkg_root = root / "skills" / "epic_packages"
-    zip_root = root / "skills" / "nexent_zips"
+    eff_out = out_root or root
+    pkg_root = eff_out / "skills" / "epic_packages"
+    zip_root = eff_out / "skills" / "nexent_zips"
     scripts_src = root / "skills" / "scripts"
     pkg_root.mkdir(parents=True, exist_ok=True)
     zip_root.mkdir(parents=True, exist_ok=True)
@@ -1250,7 +1251,7 @@ def build_all_epic_skills(root: Path = ROOT) -> Dict[str, Any]:
         "all_compliant": n_valid == len(catalog_items),
         "skills": catalog_items,
     }
-    (root / "skills" / "epic_catalog.json").write_text(
+    (eff_out / "skills" / "epic_catalog.json").write_text(
         json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return catalog

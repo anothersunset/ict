@@ -1,7 +1,7 @@
 {
   "benchmark": "V2 低资源领域知识图谱本体半自动化构建端到端真实实证",
-  "generated_at": "2026-11-20T21:12:36",
-  "total_runtime_s": 490.55,
+  "generated_at": "2026-12-02T20:49:58",
+  "total_runtime_s": 107.19,
   "baseline_protection": {
     "gv0_dev_nodes_before_after": [
       568,
@@ -11,7 +11,7 @@
       584,
       584
     ],
-    "gv2_rc1_nodes_created": 686,
+    "gv2_rc1_nodes_created": 759,
     "active_pointer_unchanged": true,
     "active_pointer": "gv1-rc2"
   },
@@ -36,158 +36,170 @@
     "compute_saved_ratio": 0.8619
   },
   "pipeline_v2_live_run": {
-    "run_id": "v2_e2e_live_20261120",
-    "run_dir": "/root/htn-agent/ontology/runs/v2_e2e_live_20261120",
-    "total_runtime_s": 397.12,
-    "llm_calls": 58,
-    "prompt_tokens": 83837,
-    "completion_tokens": 163448,
-    "estimated_cost_cny": 0.4107,
+    "run_id": "v2_e2e_live_20261202",
+    "run_dir": "/root/htn-agent/ontology/runs/v2_e2e_live_20261202",
+    "total_runtime_s": 73.48,
+    "llm_calls": 82,
+    "prompt_tokens": 90959,
+    "completion_tokens": 23450,
+    "estimated_cost_cny": 0.1379,
     "s2_extract": {
       "pipeline": "KGGen-v2 (3-Stage Decoupled + KG-Aware EL + Hierarchical Anti-Collapse Terminology)",
       "model": "deepseek-flash",
+      "max_workers": 8,
       "kg_aware_el": true,
-      "n_anchors_pool": 376,
+      "n_anchors_pool": 496,
       "chunks_input": 5,
       "chunks_processed": 5,
-      "llm_calls": 18,
-      "prompt_tokens": 52488,
-      "completion_tokens": 130433,
-      "errors": [
-        {
-          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
-          "error": "DeepSeek JSON call failed after 3 attempts: empty_content_finish_length_at_16384"
-        },
-        {
-          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
-          "error": "DeepSeek JSON call failed after 3 attempts: Expecting ',' delimiter: line 1 column 1091 (char 1090)"
-        }
-      ],
-      "runtime_s": 206.42,
-      "n_emergent_oov": 21,
+      "llm_calls": 10,
+      "prompt_tokens": 35404,
+      "completion_tokens": 16331,
+      "cache_hits": 0,
+      "cache_misses": 5,
+      "split_fallbacks": 0,
+      "latency_quantiles_s": {
+        "latency_p50_s": 16.258,
+        "latency_p95_s": 17.155,
+        "latency_max_s": 21.223
+      },
+      "errors": [],
+      "runtime_s": 21.55,
+      "n_emergent_oov": 40,
       "validation_summary": {
-        "n_raw": 119,
+        "n_raw": 214,
         "status_counts": {
-          "pass": 119,
+          "pass": 198,
           "warn": 0,
-          "blocked": 0
+          "blocked": 16
         },
-        "flag_counts": {},
-        "n_exact_canonical": 23,
-        "n_dedup_pass_total": 116,
-        "n_dedup_pass_entities": 69,
-        "n_dedup_pass_relations": 47
+        "flag_counts": {
+          "SAFE-NO-DOSAGE": 1,
+          "DOMAIN-MISMATCH": 14,
+          "RANGE-MISMATCH": 15
+        },
+        "n_exact_canonical": 35,
+        "n_dedup_pass_total": 182,
+        "n_dedup_pass_entities": 125,
+        "n_dedup_pass_relations": 57
       },
       "stage3_cluster_stats": {
-        "entities_before": 69,
-        "entities_after": 63,
-        "merged_entities": 4,
-        "pruned_entities": 2,
-        "relations_before": 47,
-        "relations_after": 42,
-        "dropped_or_merged_relations": 5,
-        "n_batches": 2,
-        "runtime_s": 54.22,
-        "llm_calls": 3,
-        "prompt_tokens": 7208,
-        "completion_tokens": 15939
+        "entities_before": 125,
+        "entities_after": 92,
+        "merged_entities": 24,
+        "pruned_entities": 9,
+        "relations_before": 57,
+        "relations_after": 50,
+        "dropped_or_merged_relations": 7,
+        "max_workers": 8,
+        "n_batches": 9,
+        "latency_quantiles_s": {
+          "latency_p50_s": 1.401,
+          "latency_p95_s": 2.112,
+          "latency_max_s": 2.335
+        },
+        "runtime_s": 2.35,
+        "llm_calls": 9,
+        "prompt_tokens": 11754,
+        "completion_tokens": 1697
       }
     },
     "s3_ontology_evolve": {
-      "n_oov_groups_scanned": 21,
-      "n_proposals": 14,
+      "n_oov_groups_scanned": 33,
+      "n_proposals": 25,
       "by_action": {
         "MERGE_AS_ALIAS": 0,
-        "ADD_AS_SUBCONCEPT": 6,
-        "ADD_AS_NEW_ROOT": 8,
+        "ADD_AS_SUBCONCEPT": 10,
+        "ADD_AS_NEW_ROOT": 15,
         "PROPOSE_NEW_CLASS": 0
       },
       "core_classes_protected": true,
-      "llm_calls": 14,
-      "prompt_tokens": 7805,
-      "completion_tokens": 3247,
-      "generated_at": "2026-11-20T21:09:11"
+      "llm_calls": 25,
+      "prompt_tokens": 13971,
+      "completion_tokens": 2430,
+      "generated_at": "2026-12-02T20:48:38"
     },
     "s4_er_fusion": {
       "er_stats": {
-        "entities_processed": 63,
-        "exact_attached": 20,
-        "auto_merged": 0,
-        "subconcept_created": 2,
-        "new_clusters_created": 41,
+        "entities_processed": 92,
+        "exact_attached": 35,
+        "auto_merged": 1,
+        "subconcept_created": 7,
+        "new_clusters_created": 49,
         "gray_cards_emitted": 0,
-        "llm_calls": 4,
-        "prompt_tokens": 1218,
-        "completion_tokens": 1557
+        "llm_calls": 9,
+        "prompt_tokens": 2637,
+        "completion_tokens": 536
       },
       "conflict_summary": {
-        "n_slots_defined": 6,
-        "n_topics_discovered": 6,
-        "n_explicit_conflicts": 4,
-        "n_complements_only": 2,
-        "n_conflict_cards": 6,
-        "llm_calls": 19,
-        "prompt_tokens": 15118,
-        "completion_tokens": 12272,
-        "generated_at": "2026-11-20T21:10:41"
+        "n_slots_defined": 17,
+        "n_topics_discovered": 12,
+        "n_explicit_conflicts": 3,
+        "n_complements_only": 9,
+        "n_conflict_cards": 12,
+        "llm_calls": 29,
+        "prompt_tokens": 27193,
+        "completion_tokens": 2456,
+        "generated_at": "2026-12-02T20:49:19"
       }
     },
     "s5_decision_packs": {
-      "generated_at": "2026-11-20T21:10:41",
-      "input_candidates": 105,
+      "generated_at": "2026-12-02T20:49:19",
+      "input_candidates": 142,
       "inherit_stats": {
-        "total": 105,
+        "total": 142,
         "inherited_exact": 0,
         "inherited_soft": 0,
-        "unreviewed": 105
+        "unreviewed": 142
       },
       "already_reviewed_reused": 0,
-      "auto_pass_low_risk_count": 102,
-      "auto_pass_audit_sample_10pct": 5,
+      "auto_pass_low_risk_count": 136,
+      "auto_pass_audit_sample_10pct": 12,
       "cross_modal_corroborated_count": 0,
-      "decision_packs_total": 23,
+      "decision_packs_total": 43,
       "by_pack_type": {
-        "P1_CONFLICT_ARBITRATION": 6,
-        "P2_ONTOLOGY_PROPOSAL": 14,
+        "P1_CONFLICT_ARBITRATION": 12,
+        "P2_ONTOLOGY_PROPOSAL": 25,
         "P3_ER_GRAY_ZONE": 0,
-        "P4_HIGH_IMPACT_BOUNDARY": 3
+        "P4_HIGH_IMPACT_BOUNDARY": 6
       },
-      "compression_ratio_vs_v1_2573": 0.9911,
-      "compression_ratio_vs_input": 0.781
+      "compression_ratio_vs_v1_2573": 0.9833,
+      "compression_ratio_vs_input": 0.6972
     },
     "s6_complete_and_load": {
       "completion": {
-        "generated_at": "2026-11-20T21:10:41",
-        "entities_scanned": 63,
-        "relations_before": 42,
-        "relations_added": 5,
+        "generated_at": "2026-12-02T20:49:19",
+        "entities_scanned": 92,
+        "relations_before": 50,
+        "relations_added": 9,
         "gaps_detected": {
-          "rec_missing_population": 17,
-          "indicator_missing_unit": 3,
-          "orphan_action_or_factor": 0
+          "rec_missing_population": 24,
+          "indicator_missing_unit": 8,
+          "orphan_action_or_factor": 1
         },
         "completed_counts": {
-          "units_filled": 2,
-          "populations_linked_grounded": 5,
-          "populations_marked_unspecified": 12,
+          "units_filled": 3,
+          "populations_linked_grounded": 9,
+          "populations_marked_unspecified": 15,
           "orphans_linked_to_condition": 0,
-          "std_codes_enriched": 8
+          "std_codes_enriched": 12
         }
       },
       "load": {
         "base_version": "gv1-rc2",
         "target_version": "gv2-rc1",
-        "ingested_at": "2026-11-20T21:10:41",
+        "ingested_at": "2026-12-02T20:49:19",
         "base_nodes_inherited": 584,
         "base_rels_inherited": 1110,
-        "delta_entities_merged": 63,
-        "delta_fragments_merged": 63,
-        "delta_relations_merged": 47,
+        "delta_entities_merged": 92,
+        "delta_fragments_merged": 92,
+        "delta_relations_merged": 59,
         "deprecated_nodes_marked": 0,
-        "auto_clauses_materialized": 0,
-        "auto_cross_rels_materialized": 0,
-        "total_nodes_in_target": 686,
-        "total_rels_in_target": 1306
+        "auto_clauses_materialized": 14,
+        "auto_cross_rels_materialized": 10,
+        "total_nodes_in_target": 759,
+        "total_rels_in_target": 1412,
+        "db_calls": 48,
+        "runtime_s": 3.103
       }
     },
     "s7_gate_decision": "PROMOTE_RELEASE",
@@ -199,22 +211,22 @@
       "contradictory_clause_edges": [],
       "adr001_boundary_leaks": [],
       "high_impact_provenance_ratio": 1.0,
-      "high_impact_total": 141,
-      "high_impact_grounded": 141
+      "high_impact_total": 151,
+      "high_impact_grounded": 151
     },
     "s7_gate4_t7": "6/6"
   },
   "auto_conflict_5doc_live_llm": {
     "summary": {
-      "n_slots_defined": 6,
-      "n_topics_discovered": 6,
-      "n_explicit_conflicts": 1,
-      "n_complements_only": 5,
-      "n_conflict_cards": 6,
-      "llm_calls": 19,
-      "prompt_tokens": 15118,
-      "completion_tokens": 14094,
-      "generated_at": "2026-11-20T21:12:33"
+      "n_slots_defined": 17,
+      "n_topics_discovered": 12,
+      "n_explicit_conflicts": 3,
+      "n_complements_only": 9,
+      "n_conflict_cards": 12,
+      "llm_calls": 29,
+      "prompt_tokens": 27388,
+      "completion_tokens": 2532,
+      "generated_at": "2026-12-02T20:49:54"
     },
     "topics": [
       {
@@ -222,11 +234,16 @@
         "topic_name": "高血压降压达标目标值",
         "n_sources": 2,
         "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
-        "has_explicit_conflict": false,
+        "has_explicit_conflict": true,
         "relations": [
           [
             "AUTO-BP-TARGET-SRC-004",
-            "COMPLEMENTS",
+            "CONFLICTS_WITH",
+            "AUTO-BP-TARGET-SRC-005"
+          ],
+          [
+            "AUTO-BP-TARGET-SRC-004",
+            "SUPERSEDES",
             "AUTO-BP-TARGET-SRC-005"
           ]
         ]
@@ -251,6 +268,11 @@
           [
             "AUTO-POP-AGE-SRC-004",
             "CONFLICTS_WITH",
+            "AUTO-POP-AGE-SRC-005"
+          ],
+          [
+            "AUTO-POP-AGE-SRC-004",
+            "SUPERSEDES",
             "AUTO-POP-AGE-SRC-005"
           ]
         ]
@@ -363,6 +385,110 @@
             "AUTO-CRISIS-REFERRAL-SRC-004",
             "COMPLEMENTS",
             "AUTO-CRISIS-REFERRAL-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-BMD-SCREEN-AGE",
+        "topic_name": "骨质疏松骨密度筛查起始年龄与高危初筛口径",
+        "n_sources": 2,
+        "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-BMD-SCREEN-AGE-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-BMD-SCREEN-AGE-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-DM-GLYCEMIC-TARGET",
+        "topic_name": "2型糖尿病糖化血红蛋白与空腹血糖分级控制目标",
+        "n_sources": 3,
+        "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-DM-GLYCEMIC-TARGET-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-DM-GLYCEMIC-TARGET-SRC-005"
+          ],
+          [
+            "AUTO-DM-GLYCEMIC-TARGET-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-DM-GLYCEMIC-TARGET-SRC-003"
+          ],
+          [
+            "AUTO-DM-GLYCEMIC-TARGET-SRC-005",
+            "COMPLEMENTS",
+            "AUTO-DM-GLYCEMIC-TARGET-SRC-003"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-LIPID-LDLC-TARGET",
+        "topic_name": "动脉粥样硬化性心血管病血脂LDL-C分层达标阈值",
+        "n_sources": 3,
+        "highest_authority_source": "SRC-001 (卫生行业标准(最高规范))",
+        "has_explicit_conflict": true,
+        "relations": [
+          [
+            "AUTO-LIPID-LDLC-TARGET-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-LIPID-LDLC-TARGET-SRC-004"
+          ],
+          [
+            "AUTO-LIPID-LDLC-TARGET-SRC-001",
+            "COMPLEMENTS",
+            "AUTO-LIPID-LDLC-TARGET-SRC-005"
+          ],
+          [
+            "AUTO-LIPID-LDLC-TARGET-SRC-004",
+            "CONFLICTS_WITH",
+            "AUTO-LIPID-LDLC-TARGET-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-COPD-ASSESSMENT",
+        "topic_name": "慢阻肺综合评估分组演进(ABCD组升级为ABE组)与肺功能切点",
+        "n_sources": 2,
+        "highest_authority_source": "SRC-005 (中国高血压防治指南(2024修订))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-COPD-ASSESSMENT-SRC-005",
+            "COMPLEMENTS",
+            "AUTO-COPD-ASSESSMENT-SRC-003"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-CKD-NUTRITION-REDLINE",
+        "topic_name": "慢性肾脏病早期双指标筛查(eGFR+UACR)与分期蛋白摄入逆转红线",
+        "n_sources": 2,
+        "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-CKD-NUTRITION-REDLINE-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-CKD-NUTRITION-REDLINE-SRC-005"
+          ]
+        ]
+      },
+      {
+        "topic_id": "TOPIC-DEPRESSION-ANXIETY-MGMT",
+        "topic_name": "抑郁焦虑基层量表筛查(PHQ-9/GAD-7)、全病程维持与癫痫共病禁骤停对照",
+        "n_sources": 2,
+        "highest_authority_source": "SRC-004 (国家基层指南(2025现行))",
+        "has_explicit_conflict": false,
+        "relations": [
+          [
+            "AUTO-DEPRESSION-ANXIETY-MGMT-SRC-004",
+            "COMPLEMENTS",
+            "AUTO-DEPRESSION-ANXIETY-MGMT-SRC-005"
           ]
         ]
       }

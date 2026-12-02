@@ -1574,9 +1574,9 @@ def build_fig8_exp_kg_and_mm(ctx: Dict[str, Any], tcfg: Dict[str, Any]) -> Tuple
     ]
     h_v2 = [
         (s1.get("v2") or {}).get("human_min", 2.5) / 60.0,
-        (s2.get("v2") or {}).get("human_hours", 0.26),
-        2.24,
-        (s4.get("v2") or {}).get("total_human_hours", 3.39),
+        (s2.get("v2") or {}).get("human_hours", 0.32),
+        (s3.get("v2") or {}).get("human_hours", 2.28),
+        (s4.get("v2") or {}).get("total_human_hours", 3.64),
     ]
     x2 = np.arange(4)
     w2 = 0.25
@@ -1585,7 +1585,12 @@ def build_fig8_exp_kg_and_mm(ctx: Dict[str, Any], tcfg: Dict[str, Any]) -> Tuple
     b_v2 = ax.bar(x2 + w2, h_v2, width=w2, label=c["b_图例"][2], color=STAT_EMERALD, edgecolor=C_INK, lw=0.75, zorder=3)
     ax.set_yscale("log")
     ax.set_ylim(0.02, 420)
-    speedups = ["10.9倍", "55.6倍", "6.4倍", "29.5倍"]
+    speedups = [
+        f"{((s1.get('speedup') or {}).get('v2_vs_v1_human', 10.93)):.1f}倍",
+        f"{((s2.get('speedup') or {}).get('v2_vs_v1_human', 44.16)):.1f}倍",
+        f"{((s3.get('speedup') or {}).get('v2_vs_v1_human', 6.26)):.1f}倍",
+        f"{((s4.get('speedup') or {}).get('v2_vs_v1_human', 27.5)):.1f}倍",
+    ]
     for i, bar in enumerate(b_v2):
         h = bar.get_height()
         ax.text(
@@ -1726,22 +1731,22 @@ def build_fig9_exp_clear_and_zt(ctx: Dict[str, Any], tcfg: Dict[str, Any]) -> Tu
         (a1.get("E_efficacy") or {}).get("avg_completeness", 0.777) * 100,
         (a1.get("E_efficacy") or {}).get("multi_source_cross_doc_recall", 0.317) * 100,
         (a1.get("A_assurance_and_provenance") or {}).get("alce_citation_traceability_rate", 0.067) * 100,
-        33.3,
-        0.0,
+        (a1.get("A_assurance_and_provenance") or {}).get("a2a_independent_approved_rate", 0.333) * 100,
+        (a1.get("E_efficacy") or {}).get("verified_auditable_decision_rate", 0.0) * 100,
     ]
     v_a2 = [
         (a2.get("E_efficacy") or {}).get("avg_completeness", 0.759) * 100,
         (a2.get("E_efficacy") or {}).get("multi_source_cross_doc_recall", 0.583) * 100,
         (a2.get("A_assurance_and_provenance") or {}).get("alce_citation_traceability_rate", 1.0) * 100,
-        13.3,
-        6.7,
+        (a2.get("A_assurance_and_provenance") or {}).get("a2a_independent_approved_rate", 0.133) * 100,
+        (a2.get("E_efficacy") or {}).get("verified_auditable_decision_rate", 0.067) * 100,
     ]
     v_a3 = [
         (a3.get("E_efficacy") or {}).get("avg_completeness", 0.933) * 100,
         (a3.get("E_efficacy") or {}).get("multi_source_cross_doc_recall", 0.950) * 100,
         (a3.get("A_assurance_and_provenance") or {}).get("alce_citation_traceability_rate", 1.0) * 100,
-        93.3,
-        86.7,
+        (a3.get("A_assurance_and_provenance") or {}).get("a2a_independent_approved_rate", 0.933) * 100,
+        (a3.get("E_efficacy") or {}).get("verified_auditable_decision_rate", 0.867) * 100,
     ]
     x = np.arange(5)
     w = 0.25

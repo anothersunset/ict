@@ -327,6 +327,67 @@ class TestKGGenV2Unit(unittest.TestCase):
         self.assertEqual(s3_stats["max_workers"], 2)
         self.assertEqual(len(s3_cands), 1)
 
+    def test_flash_thinking_disabled_and_cache_key_context_sensitivity(self) -> None:
+        captured = []
+
+        class _DummyResp:
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return {
+                    "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+                    "choices": [{"finish_reason": "stop", "message": {"content": '{"entities": []}'}}],
+                }
+
+        class _DummySession:
+            def __init__(self):
+                self.trust_env = False
+
+            def post(self, url, **kwargs):
+                captured.append((url, self.trust_env, kwargs))
+                return _DummyResp()
+
+        client = DeepSeekExtractorClient(root=ROOT, model="deepseek-flash")
+        client.key = "test-key-placeholder"
+        client._local.session = _DummySession()
+        res = client.chat_json("sys", "usr")
+        self.assertEqual(res, {"entities": []})
+        self.assertEqual(len(captured), 1)
+        _url, trust_env, kw = captured[0]
+        self.assertFalse(trust_env)
+        self.assertFalse(kw.get("allow_redirects"))
+        self.assertEqual(kw["json"]["thinking"], {"type": "disabled"})
+
+        # 验证修改 prev_context / section_title 会使缓存键变化而非误命中旧缓存
+        class _CountingStageClient:
+            def __init__(self) -> None:
+                self._lock = threading.Lock()
+                self.total_calls = 0
+                self.prompt_tokens = 0
+                self.completion_tokens = 0
+
+            def chat_json(self, system: str, user: str, max_tokens: int = 4096, temperature: float = 0.1):
+                with self._lock:
+                    self.total_calls += 1
+                if "第二阶段" in system:
+                    return {"relations": []}
+                return {"entities": [{"cls": "HealthIndicator", "name": "收缩压", "quote": "关注收缩压变化", "confidence": 0.9}]}
+
+        td = Path(tempfile.mkdtemp(prefix="kgg_ctx_cache_"))
+        try:
+            c1 = [{"chunk_id": "C-CTX", "source_id": "SRC-001", "page": 1, "section_no": "1", "section_title": "初诊", "prev_context": "上文A", "text": "随访时应密切关注收缩压变化并及时记录测量数据。"}]
+            c2 = [{"chunk_id": "C-CTX", "source_id": "SRC-001", "page": 1, "section_no": "1", "section_title": "转诊", "prev_context": "上文B", "text": "随访时应密切关注收缩压变化并及时记录测量数据。"}]
+            cli1 = _CountingStageClient()
+            _, m1 = extract_chunks_kggen_v2(c1, root=ROOT, max_workers=1, use_cache=True, cache_dir=td, client_override=cli1)
+            self.assertEqual(m1["cache_misses"], 1)
+            cli2 = _CountingStageClient()
+            _, m2 = extract_chunks_kggen_v2(c2, root=ROOT, max_workers=1, use_cache=True, cache_dir=td, client_override=cli2)
+            self.assertEqual(m2["cache_hits"], 0, "section_title/prev_context 变更不应命中旧缓存")
+            self.assertEqual(m2["cache_misses"], 1)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -19,6 +19,7 @@ from graph.neo4j.bitemporal_evolution import (
     VALID_NODE_LABELS,
     VALID_REL_TYPES,
     build_bitemporal_version,
+    chunked_rows,
     delete_graph_version,
     load_source_catalog,
     verify_clause_grounding,
@@ -120,6 +121,30 @@ class TestBitemporalEvolutionUnit(unittest.TestCase):
             delete_graph_version("gv0-dev", ROOT)
         with self.assertRaises(ValueError):
             delete_graph_version("gv1-rc2", ROOT)
+
+    def test_build_bitemporal_protects_gv1_rc2_and_filters_unsafe_labels(self):
+        mock_db = _MockNeo4jDb([], [])
+        with self.assertRaises(ValueError):
+            build_bitemporal_version(src_gv="gv0-dev", dst_gv="gv1-rc2", root=ROOT, db_override=mock_db)
+        with self.assertRaises(ValueError):
+            build_bitemporal_version(src_gv="gv1-rc2", dst_gv="gv0-dev", root=ROOT, db_override=mock_db)
+        self.assertEqual(mock_db.query_count, 0, "保护断言应在发起任何 DB 查询前拦截")
+
+        batches = chunked_rows(list(range(5)), batch_size=2)
+        self.assertEqual([len(b) for b in batches], [2, 2, 1])
+
+        fake_nodes = [
+            {"eid": "n:ok", "labels": ["HealthIndicator"], "props": {"name": "收缩压"}},
+            {"eid": "n:bad", "labels": ["InjectedEvilLabel"], "props": {"name": "bad"}},
+        ]
+        fake_rels = [
+            {"ae": "n:ok", "be": "n:ok", "rt": "EVIL_REL", "props": {}},
+        ]
+        mock_db2 = _MockNeo4jDb(fake_nodes, fake_rels)
+        build_bitemporal_version(src_gv="gv0-dev", dst_gv="gv-safe-tmp", root=ROOT, db_override=mock_db2)
+        stmts = [s for s, _ in mock_db2.calls]
+        self.assertFalse(any("InjectedEvilLabel" in s for s in stmts))
+        self.assertFalse(any("EVIL_REL" in s for s in stmts))
 
     def test_build_bitemporal_uses_unwind_batching_with_element_id(self):
         fake_nodes = [

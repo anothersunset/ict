@@ -8,6 +8,7 @@ industry: 政务
 version: "2.0.0"
 
 schema_file: schema/gov_schema.yaml
+catalog_file: source_catalog.csv
 terminology_seed: ontology/schema/gov_terms_demo.csv
 chunks_file: corpus/gov_chunks.jsonl
 default_graph_version: gov-v1
@@ -47,6 +48,12 @@ synonym_expand:
 doc_to_parse_source: {}
 
 sources:
+  GOV-BID-001:
+    title: 潮州市韩东新城防洪综合整治二期工程采购项目(二次)招标公告
+    authority_rank: 4
+    authority_label: 政府采购公开招标公告(真实PDF)
+    valid_from: "2026-01-01"
+    publish_year: 2026
   GOV-001:
     title: 居住证暂行条例（国务院令第663号）
     authority_rank: 1

@@ -69,6 +69,8 @@ class SchedulerConfig:
 
     # 冷热自进化（Promote-on-Read）与 P2 增强开关
     enable_promotion: bool = True
+    max_hot_pages: int = 200              # L2 热池容量上限（超容按 LRU/LFU-LRU 淘汰回冷态 L3）
+    hot_eviction_policy: str = "lru"      # "lru" | "lfu_lru"
     async_promotion: bool = False         # P2: 开启后通过 EventBus 后台异步晋升，不阻塞主回答时延
     enable_a2a_audit: bool = False        # P1: 开启后自动调用对应行业 GenericDualSignoffAuditor 双签
     enable_ppr: bool = False              # P2: 开启后叠加 HippoRAG 轻量 CPU PPR 多跳图扩散

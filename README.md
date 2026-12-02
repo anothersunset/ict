@@ -15,7 +15,7 @@
 3. **零信任医疗 FGA + 异构 A2A 1.0 双签质控（`mcp_server/`、`a2a_auditor/`）**
    - FastMCP 服务（`:8300` 开放模式 / `:8309` FGA 零信任模式）支持角色实体类隔离与 Cypher 谓词下推，提供 `retrieve_htn_evidence_bundle` 四通道并发检索包；独立 `htn-a2a-auditor`（`:8350`）实现 REST/SSE/JSON-RPC 2.0 双签审计。
 4. **EPIC-Skill 与声明式通用 DAG 引擎（`skills/`、`workflows/`）**
-   - 13 个 Nexent 断网沙箱合规 Skill ZIP 包（`skills/nexent_zips/*.zip`）与多行业配置总线（`skills/domain_profile.yaml` + `skills/epic_ux_profiles.yaml`）。
+   - 16 个 Nexent 断网沙箱合规 Skill ZIP 包（`skills/nexent_zips/*.zip`）与多行业配置总线（`skills/domain_profile.yaml` + `skills/epic_ux_profiles.yaml`）。
 5. **全景可进化决策治理驾驶舱（`ui/` `:8400`）**
    - 100% 离线零 CDN Web 控制台，实时联调 7 大服务状态、OS-MemRAG、FGA 五角色探测、A2A 质控、T7 冲突仲裁与图谱版本切换。
 
@@ -113,7 +113,7 @@ bash scripts/collab/restore_offline_assets.sh
 | `mcp_server/` | FastMCP 工具服务（`:8300` / `:8309` FGA）、零信任策略引擎与 Cypher 模板编译器 |
 | `a2a_auditor/` | 独立异构 A2A 1.0 循证双签质控服务（`:8350`） |
 | `adaptive_scheduler/` | OS-MemRAG 三级存储调度、本体槽位缺页中断闸门与冷热自进化闭环 |
-| `skills/` | EPIC-Skill 模板源（`build_epic_skill_zips.py`）、断网沙箱脚本与 13 个合规 ZIP 包 |
+| `skills/` | EPIC-Skill 模板源（`build_epic_skill_zips.py`）、断网沙箱脚本与 16 个合规 ZIP 包 |
 | `workflows/` | 声明式通用 DAG 工作流引擎（`epic_engine.py`）与医疗/政务工作流定义 |
 | `ui/` | 全景治理驾驶舱后端（`cockpit_server.py`）与零 CDN 静态前端 |
 | `evaluation/` & `tests/` | CLEAR+ALCE/KGGen-v2/V2 评测基准与全套离线/契约单测 |

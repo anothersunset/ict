@@ -1,7 +1,7 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-12-02T15:41:20",
+  "generated_at": "2026-12-02T20:45:55",
   "total_skills": 16,
   "medical_skills": 8,
   "generic_skills": 8,
@@ -147,7 +147,7 @@
         "evidence-grounding",
         "epic-skill"
       ],
-      "description": "当问题涉及具体数值阈值（血压达标值、食盐/酒精上限、腰围标准）、操作频次或运动禁忌证时激活。检索 5 份权威高血压指南知识库，返回逐字锚定片段、文档名与页码定位，并如实报告证据缺口。",
+      "description": "当问题涉及具体数值阈值（血压达标值、食盐/酒精上限、腰围标准）、操作频次或运动禁忌证时激活。检索 54 份权威慢病指南知识库（含 5 份高血压核心标准指南），返回逐字锚定片段、文档名与页码定位，并如实报告证据缺口。",
       "schema": {
         "index_names": {
           "type": "array",
@@ -190,7 +190,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "guideline-evidence-search.zip",
-        "size_bytes": 15453,
+        "size_bytes": 15474,
         "skill_name": "guideline-evidence-search",
         "skill_md_lines": 42,
         "n_files": 5,

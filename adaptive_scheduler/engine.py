@@ -172,6 +172,13 @@ class OSMemRAGEngine:
         with otel.span("L2_main", span_type="retrieval") as sp:
             l2_res = self.mem.fetch_l2_text(query, keywords=keywords)
             l2_hot_hit = l2_res["n_hot_hits"] > 0
+            if l2_hot_hit:
+                hot_ids = [
+                    str(c["chunk_id"])
+                    for c in (l2_res.get("chunks") or [])
+                    if c.get("is_promoted_hot") and c.get("chunk_id")
+                ]
+                self.promoter.touch_hot_pages(hot_ids)
             sp.set_attribute("n_hits", l2_res["n_hits"])
             sp.set_attribute("n_hot_hits", l2_res["n_hot_hits"])
         trace.append({

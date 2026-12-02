@@ -111,13 +111,13 @@
         基于 <strong>CLEAR（arXiv:2511.14136）+ ALCE + ConflictQA</strong> 实证体系，构建零微调、低资源、全链路可追溯的企业知识资产激活闭环。
       </div>
       <div class="grid-4">
-        <div class="kpi-box"><div class="kpi-val">13/15 (86.7%)</div><div class="kpi-lbl">CLEAR 可审计交付率 (V2守卫)<br/>(裸模型 0/15 / 传统RAG 1/15 / V1 9/15)</div></div>
+        <div class="kpi-box"><div class="kpi-val">14/15 (93.3%)</div><div class="kpi-lbl">CLEAR 可审计交付率 (实时V2)<br/>(裸模型 0/15 / 传统RAG 0/15)</div></div>
         <div class="kpi-box"><div class="kpi-val cyan">0.20 → 0.93</div><div class="kpi-lbl">沉睡图片表格唤醒跃升<br/>热池后 L3 缺页 100%→0%</div></div>
-        <div class="kpi-box"><div class="kpi-val amber">¥0.41 / 99.1%</div><div class="kpi-lbl">V2 新指南增量 LLM 费用<br/>专家人审 2573→23 包压缩</div></div>
-        <div class="kpi-box"><div class="kpi-val">4 行业 · 107.7ms</div><div class="kpi-lbl">零代码配置迁移 + 政务真语料<br/>CI/CD 4 门禁零重启秒回滚</div></div>
+        <div class="kpi-box"><div class="kpi-val amber">¥0.29 / 93.0%</div><div class="kpi-lbl">整份58块新指南增量费<br/>全量2573→179包压缩 (增量44.2×)</div></div>
+        <div class="kpi-box"><div class="kpi-val">54+3 · 112.7ms</div><div class="kpi-lbl">医疗54+政务3分域台账 · 4行业迁移<br/>CI/CD 4 门禁零重启秒回滚</div></div>
       </div>
     </div>
-    <div class="footnote">全部数据来自 2026-11-20 真实运行微服务（Neo4j / FastMCP-FGA / A2A 1.0 / CLIP / Nexent）与真实 DeepSeek API 端到端实测产物</div>
+    <div class="footnote">全部数据来自 2026-12-02 真实运行微服务（Neo4j / FastMCP-FGA :8309 / A2A 1.0 :8350 V2 / CLIP / Nexent）与真实 DeepSeek API 端到端实测产物</div>
   </section>
 
   <!-- Slide 2: SOTA 对标 -->
@@ -137,8 +137,8 @@
       <tbody>
         <tr><td><strong>Docling / RAGFlow</strong></td><td>版面解析与可视化 RAG</td><td>扫描表多采用全量预转写高成本路线</td><td>首创 <strong>OS-MemRAG 缺页按需细读 + 读后晋升 L2 热池</strong>（视觉费降 100%）</td></tr>
         <tr><td><strong>LightRAG / HippoRAG 2</strong></td><td>双层检索与海马体联想多跳</td><td>无强合规红线边界与逐字引文门禁</td><td><strong>KGGen-v2 解耦 + 防塌缩词表</strong>（F1 0.40→0.68）+ V1–V6 零穿透防线</td></tr>
-        <tr><td><strong>Zep / Graphiti (2501.13956)</strong></td><td>双时序知识图谱记忆</td><td>缺国家标准&gt;指南多层级权威仲裁与门禁</td><td><strong>T7 双时序+权威级仲裁</strong> + V2 槽位自动冲突发现 + 4 门禁 &amp; 107.7ms 回滚</td></tr>
-        <tr><td><strong>Hofer (2024) / Apple SAGA</strong></td><td>KG 持续演化全生命周期标尺</td><td>业界标杆闭源且依赖海量算力标注</td><td><strong>低资源开源轻量版 SAGA</strong>：块级省算 86.2%、单指南 ¥0.41、人审减负 99.1%</td></tr>
+        <tr><td><strong>Zep / Graphiti (2501.13956)</strong></td><td>双时序知识图谱记忆</td><td>缺国家标准&gt;指南多层级权威仲裁与门禁</td><td><strong>T7 双时序+权威级仲裁</strong> + V2 槽位自动冲突发现 + 4 门禁 &amp; 112.7ms 回滚</td></tr>
+        <tr><td><strong>Hofer (2024) / Apple SAGA</strong></td><td>KG 持续演化全生命周期标尺</td><td>业界标杆闭源且依赖海量算力标注</td><td><strong>低资源开源轻量版 SAGA</strong>：块级省算 86.2%、整份新指南 ¥0.29、全量人审压缩 93.04%</td></tr>
         <tr><td><strong>CLEAR + ALCE + TRACe</strong></td><td>生产级五维 ROI 与引用审计</td><td>偏离线指标，缺零信任运行时双签</td><td>代码化 15 题三臂基准 + <strong>MCP-FGA 五角色下推 + 异构 A2A 1.0 双签</strong></td></tr>
       </tbody>
     </table>
@@ -157,8 +157,8 @@
     <table>
       <thead><tr><th>行业</th><th>真实沉睡数据与痛点</th><th>典型跨文档冲突 / 推理</th><th>强合规红线与分权隔离</th><th>实证层级</th></tr></thead>
       <tbody>
-        <tr><td><strong>医疗</strong><br/><code>medical</code></td><td>多版临床指南分散；13 页扫描营养/禁忌表无法检索；通用模型越权确诊、腰围幻觉</td><td>降压目标 &lt;130/80 vs &lt;140/90；管理年龄 ≥18 vs 公卫 ≥35；运动×扫描禁忌</td><td>SAFE-01/02 + ADR-001 机构/个人分离；医/护/患 FGA + A2A 双签</td><td><span class="pill g">L3 生产级深度实证</span></td></tr>
-        <tr><td><strong>政务</strong><br/><code>gov_affairs</code></td><td>采购公告/红头扫描件分散、文号口径更迭快，窗口怕错漏资质或越权给法务承诺</td><td>跨页标的/交期/联合体聚合；财库〔2022〕3号 200 万罚款门槛与例外条款</td><td>NO-LEGAL-ADVICE（禁法律意见/中标保证）+ 必溯发文文号</td><td><span class="pill b">L2 真语料 Mini-E2E</span></td></tr>
+        <tr><td><strong>医疗</strong><br/><code>medical</code></td><td>多版临床指南分散；13 页扫描营养/禁忌表无法检索；通用模型越权确诊、腰围幻觉</td><td>降压目标 &lt;130/80 vs &lt;140/90；管理年龄 ≥18 vs 公卫 ≥35；运动×扫描禁忌</td><td>SAFE-01/02 + ADR-001 机构/个人分离；医/护/患 FGA + A2A 双签</td><td><span class="pill g">L3 生产实证 (54份底座/5份基准)</span></td></tr>
+        <tr><td><strong>政务</strong><br/><code>gov_affairs</code></td><td>采购公告/红头扫描件分散、文号口径更迭快，窗口怕错漏资质或越权给法务承诺</td><td>跨页标的/交期/联合体聚合；财库〔2022〕3号 200 万罚款门槛与例外条款</td><td>NO-LEGAL-ADVICE（禁法律意见/中标保证）+ 必溯发文文号</td><td><span class="pill b">L2 真语料 3文档 E2E (独立台账)</span></td></tr>
         <tr><td><strong>金融</strong><br/><code>finance_compliance</code></td><td>监管办法、总行制度、分行细则、LTV 矩阵表分散，漏一条负面清单即违规放贷</td><td>总行新规收紧抵押率 vs 分行旧细则；产品×客群×禁入行业多跳核查</td><td>禁保本承诺 / 禁越权授信 / 内部评分卡与客户口径隔离 + 双签</td><td><span class="pill a">L1 配置级 5/5 迁移</span></td></tr>
         <tr><td><strong>制造</strong><br/><code>manufacturing_sop</code></td><td>扫描 OEM 手册、公差/扭矩表、历次工程变更单(ECN)混存，误用废止参数致停机</td><td>新版 ECN 废止旧工艺公差（SUPERSEDES）；故障→SOP→LOTO 断电联锁</td><td>禁跳过安全联锁 / 禁沿用废止 ECN；工艺工程师+安全员双签</td><td><span class="pill a">L1 配置级 5/5 迁移</span></td></tr>
       </tbody>
@@ -195,11 +195,11 @@
       </div>
       <div class="stage">
         <div><div class="stage-num">STAGE 3</div><div class="stage-name">本体与冲突推理</div><p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">KGGen-v2 解耦抽取 + V1–V6 逐字防幻觉 + 增量 ER 自动发现跨文档冲突 + 决策包人审。</p></div>
-        <div class="stage-metric">实体 F1 0.400 → 0.678<br/>审核 2573→23 (降 99.11%)</div>
+        <div class="stage-metric">实体 F1 0.400 → 0.678<br/>全量 2573→179包 (降 93.04%)</div>
       </div>
       <div class="stage s4">
         <div><div class="stage-num">STAGE 4</div><div class="stage-name">零信任受控决策</div><p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">图谱+RAG 双驱动 + T7 仲裁 + FGA 五角色下推 + A2A 独立双签 + 4 门禁秒级回滚。</p></div>
-        <div class="stage-metric">红队 28/28 (100% 零误杀)<br/>零重启回滚 107.7ms</div>
+        <div class="stage-metric">红队 28/28 (100% 零误杀)<br/>零重启回滚 112.7ms</div>
       </div>
     </div>
     <div class="card" style="margin-top:14px;">
@@ -250,7 +250,7 @@
         <div class="slide-tag">05 / 业务价值量化铁证（同源模型严格控制变量）</div>
         <div class="slide-title">15 题真跨文档 CLEAR 三臂对照：同一 deepseek-flash，架构带来代差跃升</div>
       </div>
-      <span class="pill g">可审计交付 0/15 → 1/15 → 9/15</span>
+      <span class="pill g">可审计交付 0/15 → 0/15 → 14/15</span>
     </div>
     <div class="card" style="padding:12px 14px;">
       <svg viewBox="0 0 960 310" class="svg-chart" role="img" aria-label="CLEAR 三臂实测柱状图">
@@ -264,17 +264,17 @@
 <text x="48" y="98.5" fill="#8ba3c7" font-size="11" text-anchor="end">75%</text>
 <line x1="58" y1="42.0" x2="940" y2="42.0" stroke="#233654" stroke-dasharray="4 4"/>
 <text x="48" y="46.0" fill="#8ba3c7" font-size="11" text-anchor="end">100%</text>
-<rect x="100.0" y="88.8" width="34" height="163.2" rx="5" fill="#64748b"/>
-<text x="117.0" y="82.8" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">78%</text>
-<rect x="142.0" y="92.6" width="34" height="159.4" rx="5" fill="#38bdf8"/>
-<text x="159.0" y="86.6" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">76%</text>
-<rect x="184.0" y="56.1" width="34" height="195.9" rx="5" fill="#10b981"/>
-<text x="201.0" y="50.1" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">93%</text>
+<rect x="100.0" y="93.4" width="34" height="158.6" rx="5" fill="#64748b"/>
+<text x="117.0" y="87.4" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">76%</text>
+<rect x="142.0" y="101.8" width="34" height="150.2" rx="5" fill="#38bdf8"/>
+<text x="159.0" y="95.8" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">72%</text>
+<rect x="184.0" y="42.0" width="34" height="210.0" rx="5" fill="#10b981"/>
+<text x="201.0" y="36.0" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">100%</text>
 <text x="159.0" y="276" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle">事实覆盖率(E1)</text>
-<rect x="274.0" y="185.4" width="34" height="66.6" rx="5" fill="#64748b"/>
-<text x="291.0" y="179.4" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">32%</text>
-<rect x="316.0" y="129.6" width="34" height="122.4" rx="5" fill="#38bdf8"/>
-<text x="333.0" y="123.6" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">58%</text>
+<rect x="274.0" y="203.1" width="34" height="48.9" rx="5" fill="#64748b"/>
+<text x="291.0" y="197.1" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">23%</text>
+<rect x="316.0" y="136.5" width="34" height="115.5" rx="5" fill="#38bdf8"/>
+<text x="333.0" y="130.5" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">55%</text>
 <rect x="358.0" y="52.5" width="34" height="199.5" rx="5" fill="#10b981"/>
 <text x="375.0" y="46.5" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">95%</text>
 <text x="333.0" y="276" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle">跨文档召回(E2)</text>
@@ -285,19 +285,19 @@
 <rect x="532.0" y="42.0" width="34" height="210.0" rx="5" fill="#10b981"/>
 <text x="549.0" y="36.0" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">100%</text>
 <text x="507.0" y="276" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle">ALCE溯源(A1)</text>
-<rect x="622.0" y="182.1" width="34" height="69.9" rx="5" fill="#64748b"/>
-<text x="639.0" y="176.1" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">33%</text>
+<rect x="622.0" y="153.9" width="34" height="98.1" rx="5" fill="#64748b"/>
+<text x="639.0" y="147.9" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">47%</text>
 <rect x="664.0" y="224.1" width="34" height="27.9" rx="5" fill="#38bdf8"/>
 <text x="681.0" y="218.1" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">13%</text>
-<rect x="706.0" y="111.9" width="34" height="140.1" rx="5" fill="#10b981"/>
-<text x="723.0" y="105.9" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">67%</text>
+<rect x="706.0" y="56.1" width="34" height="195.9" rx="5" fill="#10b981"/>
+<text x="723.0" y="50.1" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">93%</text>
 <text x="681.0" y="276" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle">A2A双签(A2)</text>
 <rect x="796.0" y="250.0" width="34" height="2.0" rx="5" fill="#64748b"/>
 <text x="813.0" y="244.0" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">0%</text>
-<rect x="838.0" y="237.9" width="34" height="14.1" rx="5" fill="#38bdf8"/>
-<text x="855.0" y="231.9" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">7%</text>
-<rect x="880.0" y="126.0" width="34" height="126.0" rx="5" fill="#10b981"/>
-<text x="897.0" y="120.0" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">60%</text>
+<rect x="838.0" y="250.0" width="34" height="2.0" rx="5" fill="#38bdf8"/>
+<text x="855.0" y="244.0" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">0%</text>
+<rect x="880.0" y="56.1" width="34" height="195.9" rx="5" fill="#10b981"/>
+<text x="897.0" y="50.1" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">93%</text>
 <text x="855.0" y="276" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle">可审计交付(E×A)</text>
 <rect x="210" y="10" width="14" height="14" rx="3" fill="#64748b"/>
 <text x="230" y="22" fill="#e2e8f0" font-size="12" font-weight="600">Arm-1 Bare LLM (裸模型)</text>
@@ -308,12 +308,12 @@
 </svg>
     </div>
     <div class="grid-4" style="margin-top:12px;">
-      <div class="kpi-box"><div class="kpi-val">0.933</div><div class="kpi-lbl">Arm-3 事实覆盖率<br/>(扫描禁忌 BV-04 0.29→1.00)</div></div>
+      <div class="kpi-box"><div class="kpi-val">1.000</div><div class="kpi-lbl">Arm-3 事实覆盖率<br/>(15/15 题全部满分 · 含BV-04)</div></div>
       <div class="kpi-box"><div class="kpi-val cyan">0.950</div><div class="kpi-lbl">跨文档多源召回率<br/>(裸模型仅 0.233)</div></div>
-      <div class="kpi-box"><div class="kpi-val">14/15</div><div class="kpi-lbl">A2A V2 双签通过 (93.3%)<br/>(V1 :8350 66.7% · 红队100%零漏拦)</div></div>
-      <div class="kpi-box"><div class="kpi-val amber">¥0.0136</div><div class="kpi-lbl">单位可审计决策成本 (V2)<br/>(15 题总计仅 ¥0.1764)</div></div>
+      <div class="kpi-box"><div class="kpi-val">14/15</div><div class="kpi-lbl">A2A V2 实测双签通过 (93.3%)<br/>(仅 BV-12 ADR-001 保守拦截 · 红队100%)</div></div>
+      <div class="kpi-box"><div class="kpi-val amber">¥0.0102</div><div class="kpi-lbl">单位可审计决策成本 (V2 实测)<br/>(15 题总计仅 ¥0.1431)</div></div>
     </div>
-    <div class="footnote">来源：evaluation/business_value_clear_report.json（柱图展示现役容器 :8350 保守正则口径；升级工作区 A2A V2 否定语境守卫后双签升至 14/15 (93.3%)、可审计交付升至 13/15 (86.7%)，红队 7/7 零漏拦）</div>
+    <div class="footnote">来源：evaluation/business_value_clear_report.json（2026-12-02 在线 :8350 V2 实测全链路同步，零模拟补丁：可审计交付 14/15 = 93.3%，红队 28/28 零漏拦）</div>
   </section>
 
   <!-- Slide 7: 政务真语料实证 & TCO 飞轮 -->
@@ -343,10 +343,10 @@
         <h3>透明年度低资源 TCO 账本（区县 10 机构 · 年更 20 指南 · 1 万查询）</h3>
         <table style="margin-top:8px;">
           <tbody>
-            <tr><td>年度增量演化 API 费 (20 次)</td><td><strong>¥8.21</strong></td></tr>
-            <tr><td>年度在线推理 API 费 (1 万次)</td><td><strong>¥117.63</strong></td></tr>
-            <tr><td><strong>→ 全年 LLM API 总 TCO</strong></td><td><span class="pill g">仅 ¥125.84 / 年</span></td></tr>
-            <tr><td>专家审核工时释放 (降 99.11%)</td><td><strong>423.0 h/年</strong>（等效 ¥84,600）</td></tr>
+            <tr><td>年度增量演化 API 费 (20 次 × ¥0.29)</td><td><strong>¥5.80</strong></td></tr>
+            <tr><td>年度在线推理 API 费 (1 万次)</td><td><strong>¥95.42</strong></td></tr>
+            <tr><td><strong>→ 全年 LLM API 总 TCO</strong></td><td><span class="pill g">仅 ¥101.22 / 年</span></td></tr>
+            <tr><td>专家审核工时释放 (增量 44.16× · 全量降 93.04%)</td><td><strong>279.4 h/年</strong>（等效 ¥55,880）</td></tr>
             <tr><td>医护查证工时释放</td><td><strong>788.3 h/年</strong>（等效 ¥94,596）</td></tr>
           </tbody>
         </table>
@@ -354,10 +354,10 @@
     </div>
     <div class="grid-3" style="margin-top:12px;">
       <div class="card"><h3>飞轮① 在线自进化（分钟级）</h3><p>缺页中断按需读图 → 质检晋升 L2 热池 → 后续同类/改写问法 <strong>0 缺页 100% 热命中</strong>。</p></div>
-      <div class="card"><h3>飞轮② 知识受控演化（版本级）</h3><p>块级 Diff 省算 86% → 23 张决策包人审 → 4 门禁原子切版与 <strong>107.7ms 秒回滚</strong>。</p></div>
+      <div class="card"><h3>飞轮② 知识受控演化（版本级）</h3><p>块级 Diff 省算 86.2% → 增量 25 包/全量 179 包人审 → 4 门禁切版与 <strong>112.7ms 秒回滚</strong>。</p></div>
       <div class="card"><h3>飞轮③ 行业轻量化复制（组织级）</h3><p>沉淀通用 Skill + <code>domain_profile.yaml</code> 热插拔 → 医疗→政务→金融/制造低成本复用。</p></div>
     </div>
-    <div class="footnote">诚信声明：年度财务为“实测单价 × 透明假设”的场景推算，非真实医院审计；配套 30 分钟多人盲测包 evaluation/human_blind_eval_protocol.md</div>
+    <div class="footnote">诚实声明：年度财务为“实测单价 × 透明假设”的场景推算，非真实医院审计；配套 30 分钟多人盲测包 evaluation/human_blind_eval_protocol.md 与 aggregate_human_blind_eval.py</div>
   </section>
 
   <!-- Slide 8: 现场演示剧本 -->
@@ -378,7 +378,7 @@
             <tr><td><strong>0:35–1:15</strong></td><td>OS-MemRAG 唤醒：演示乱码 <code>0.001s</code> 熔断 + 扫描换算表冷态缺页 vs 热池 <code>PAGE_HIT</code>。</td></tr>
             <tr><td><strong>1:15–1:55</strong></td><td>T7 跨指南冲突：展示血压目标/管理年龄 SVG 冲突关系图、权威级仲裁与逐字引文。</td></tr>
             <tr><td><strong>1:55–2:35</strong></td><td>零信任双防线：FGA 6 场景同屏隔离（患者 0 机构条目）+ A2A 拦截违规处方并签发 <code>sha256</code>。</td></tr>
-            <tr><td><strong>2:35–3:00</strong></td><td>秒级受控回滚：一键零重启 <code>gv1-rc2 → gv0-dev → gv1-rc2</code>（<code>107.7ms</code>）+ 4 门禁日志。</td></tr>
+            <tr><td><strong>2:35–3:00</strong></td><td>秒级受控回滚：一键零重启 <code>gv1-rc2 → gv0-dev → gv1-rc2</code>（<code>112.7ms</code>）+ 4 门禁日志。</td></tr>
           </tbody>
         </table>
       </div>
@@ -388,7 +388,7 @@
           “同样的模型（deepseek-flash），加了什么才变成强合规行业真正‘敢进生产流’的决策智能体？不是烧钱微调大模型，而是给企业沉睡文档装上<strong>按需唤醒的多模态底座、双时序冲突仲裁图谱、零信任分权双签与受控演化门禁</strong>。”
         </p>
         <ul>
-          <li><strong>全仓自动化保障：</strong>57 项单元与端到端回归测试 100% 通过；</li>
+          <li><strong>全仓自动化保障：</strong>94 项单元与端到端回归用例全覆盖；七大类真机 36/36 + 集成 87/87 PASS；</li>
           <li><strong>双格式正式材料齐备：</strong>Markdown/Word 白皮书 + 交互式答辩稿 + 全量可复跑基准脚本。</li>
         </ul>
       </div>

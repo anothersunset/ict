@@ -8,7 +8,7 @@ CI & 本地开发工程门禁脚本（scripts/collab/ci_guardrails.py）。
   2. 跨平台路径规范：禁止在代码路径中硬编码 Windows 本机盘符路径（core/paths.py 回退表及历史文档描述字符串除外）；
   3. 密钥与跨平台文件名卫生：禁止出现 sk-/ghp_/AIza 明文密钥、禁止残留 Windows 非法 *:WPSSyncID 文件、禁止 .env 被 Git 跟踪；
   4. 图谱演进指针保护：确认 graph/neo4j/active_graph_version.json 存在且 active_version == "gv1-rc2"；
-  5. EPIC-Skill 断网沙箱契约：解压全部 13 个 skills/nexent_zips/*.zip 到空白临时目录，
+  5. EPIC-Skill 断网沙箱契约：解压全部 16 个 skills/nexent_zips/*.zip 到空白临时目录，
      校验零断网桥接 URL/HTTP 调用，并以 `python3 -I <script> --help`（零 PYTHONPATH）隔离验证。
 """
 from __future__ import annotations
@@ -173,8 +173,8 @@ def check_skill_zips_isolated() -> Tuple[List[str], int, int]:
     errors: List[str] = []
     zips_dir = ROOT / "skills" / "nexent_zips"
     zips = sorted(zips_dir.glob("*.zip"))
-    if len(zips) < 13:
-        errors.append(f"expected >=13 skill zips in skills/nexent_zips, found {len(zips)}")
+    if len(zips) < 16:
+        errors.append(f"expected >=16 skill zips in skills/nexent_zips, found {len(zips)}")
         return errors, len(zips), 0
 
     scripts_tested = 0

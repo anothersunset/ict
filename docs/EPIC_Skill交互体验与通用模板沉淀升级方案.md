@@ -46,7 +46,7 @@
 **EPIC-Skill（Evidentiary Progressive Interaction Contract）** 是一套面向高合规垂直领域的原创可复用智能体交互与工作流模板架构，全部代码均已落地并可独立运行：
 
 1. **原创①：双向渐进式披露契约（Dual-Side Progressive Disclosure）**
-   - **Model-Side**：[skills/build_epic_skill_zips.py](file:///root/htn-agent/skills/build_epic_skill_zips.py) 生成 **13 个 100% 符合 Nexent v2.7.0 规范的标准 ZIP 包**（`skills/nexent_zips/*.zip`：5 个医疗领域包 + 8 个跨行业通用包，把 OS-MemRAG、T7 双时序仲裁、A2A 双签、V2 决策包构建全部沉淀到位）。`SKILL.md` 精炼在 38~50 行，深层示例下沉 `references/examples.md`，表单参数定义进 `config/schema.yaml`。
+   - **Model-Side**：[skills/build_epic_skill_zips.py](file:///root/htn-agent/skills/build_epic_skill_zips.py) 生成 **16 个 100% 符合 Nexent v2.7.0 规范的标准 ZIP 包**（`skills/nexent_zips/*.zip`：8 个医疗领域包 + 8 个跨行业通用包，把 OS-MemRAG、T7 双时序仲裁、A2A 双签、V2 决策包构建与七大慢病确定性脚本全部沉淀到位；语料覆盖 54 医疗 + 3 政务多模态台账）。`SKILL.md` 精炼在 38~50 行，深层示例下沉 `references/examples.md`，表单参数定义进 `config/schema.yaml`。
    - **User-Side**：[skills/scripts/response_formatter.py](file:///root/htn-agent/skills/scripts/response_formatter.py) 强制执行 **4 层倒金字塔呈现**（`L0 急症/边界首屏 → L1 三秒核心结论 + 可扫视表格/勾选卡/双栏冲突卡 → L2 角色自适应安全尾注 → L3 <details> 折叠循证溯源 + 2~3 条下一步引导`），彻底消灭首行暴露 `gv0-dev` 技术日志。
 2. **原创②：白名单确定性脚本下沉（Zero-Hallucination Deterministic Scripts）**
    - [skills/scripts/bp_record_analyzer.py](file:///root/htn-agent/skills/scripts/bp_record_analyzer.py) 支持 CSV 文件与中文自然语言，毫秒级完成表头别名匹配、mmHg/kPa 混用检测、生理极值 `suspicious` 标记（不删原值）、`≥180/110` 急症瞬时告警、全周期/近 7 天/早晚晨峰统计与缺心率审计。

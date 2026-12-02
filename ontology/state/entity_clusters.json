@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "updated_at": "2026-11-20T21:09:22",
-  "n_clusters": 70,
+  "updated_at": "2026-12-02T20:48:51",
+  "n_clusters": 218,
   "clusters": [
     {
       "cluster_id": "CLU-IND-SBP",
@@ -9,7 +9,16 @@
       "canonical_name": "收缩压",
       "parent_cluster_id": "",
       "aliases": [],
-      "members": [],
+      "members": [
+        {
+          "fingerprint": "fp_1599b4a1381336e8",
+          "surface_name": "收缩压",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "SBP ≥140 mmHg 且DBP ≥90 mmHg"
+        }
+      ],
       "sim_edges": [],
       "seed_id": "IND-SBP"
     },
@@ -19,7 +28,16 @@
       "canonical_name": "舒张压",
       "parent_cluster_id": "",
       "aliases": [],
-      "members": [],
+      "members": [
+        {
+          "fingerprint": "fp_cddbab3e53832763",
+          "surface_name": "舒张压",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "SBP ≥140 mmHg 且DBP ≥90 mmHg"
+        }
+      ],
       "sim_edges": [],
       "seed_id": "IND-DBP"
     },
@@ -48,7 +66,16 @@
       "canonical_name": "体质指数",
       "parent_cluster_id": "",
       "aliases": [],
-      "members": [],
+      "members": [
+        {
+          "fingerprint": "fp_08eda5cd06211e9a",
+          "surface_name": "体质指数",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "BMI"
+        }
+      ],
       "sim_edges": [],
       "seed_id": "IND-BMI"
     },
@@ -66,6 +93,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "检查血压、心率等"
+        },
+        {
+          "fingerprint": "fp_9bd079a25e454e80",
+          "surface_name": "心率",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "心率"
         }
       ],
       "sim_edges": [],
@@ -85,6 +120,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "监测体重及腰围"
+        },
+        {
+          "fingerprint": "fp_8e7518306c6d7ad9",
+          "surface_name": "腰围",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "腰围"
         }
       ],
       "sim_edges": [],
@@ -104,6 +147,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "钾<3.5 mmol/L"
+        },
+        {
+          "fingerprint": "fp_51e6d5b72f48f58d",
+          "surface_name": "血钾",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "血钾"
         }
       ],
       "sim_edges": [],
@@ -142,6 +193,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
           "modality": "text",
           "quote": "家庭血压监测建议使用经准确度验证的"
+        },
+        {
+          "fingerprint": "fp_c3775005cce46489",
+          "surface_name": "家庭血压监测",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "家庭血压监测建议使用经准确度验证的电子血压计"
         }
       ],
       "sim_edges": [],
@@ -171,6 +230,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "至少每3 个月随访1 次"
+        },
+        {
+          "fingerprint": "fp_a7f4886df928152d",
+          "surface_name": "随访管理",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "随访时应询问上次随访至今是否有新诊断的合并症"
         }
       ],
       "sim_edges": [],
@@ -190,6 +257,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "每年应进行1 次年度评估"
+        },
+        {
+          "fingerprint": "fp_96f8da9947f786c5",
+          "surface_name": "年度评估",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "所有患者每年应进行1 次年度评估，可与随访相结合。"
         }
       ],
       "sim_edges": [],
@@ -266,6 +341,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "高盐饮食"
+        },
+        {
+          "fingerprint": "fp_f9cafc9429f4e144",
+          "surface_name": "高盐饮食",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "减少钠盐摄入"
         }
       ],
       "sim_edges": [],
@@ -285,6 +368,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "超重或肥胖"
+        },
+        {
+          "fingerprint": "fp_a60f9aaf49be9ce1",
+          "surface_name": "超重或肥胖",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "减轻体重"
         }
       ],
       "sim_edges": [],
@@ -304,6 +395,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "长期过量饮酒"
+        },
+        {
+          "fingerprint": "fp_3ad88a81f9093308",
+          "surface_name": "过量饮酒",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "饮酒史"
         }
       ],
       "sim_edges": [],
@@ -323,6 +422,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "戒烟"
+        },
+        {
+          "fingerprint": "fp_7fbede60c8c4fab3",
+          "surface_name": "吸烟",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "吸烟"
         }
       ],
       "sim_edges": [],
@@ -334,7 +441,16 @@
       "canonical_name": "缺乏运动",
       "parent_cluster_id": "",
       "aliases": [],
-      "members": [],
+      "members": [
+        {
+          "fingerprint": "fp_49850c8a3b64de8e",
+          "surface_name": "缺乏运动",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "规律运动"
+        }
+      ],
       "sim_edges": [],
       "seed_id": "BF-SEDENTARY"
     },
@@ -430,7 +546,16 @@
       "canonical_name": "80岁及以上高龄老年人",
       "parent_cluster_id": "",
       "aliases": [],
-      "members": [],
+      "members": [
+        {
+          "fingerprint": "fp_c5839829e16eded6",
+          "surface_name": "80岁及以上高龄老年人",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "对于≥80 岁的高血压患者，建议诊室血压降至150/90\nmmHg 以下"
+        }
+      ],
       "sim_edges": [],
       "seed_id": "POP-ELDERLY-80"
     },
@@ -505,6 +630,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
           "modality": "text",
           "quote": "怀疑继发性高血压"
+        },
+        {
+          "fingerprint": "fp_38aba9595a2fa199",
+          "surface_name": "继发性高血压",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "继发性高\n血压"
         }
       ],
       "sim_edges": [
@@ -688,6 +821,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
           "modality": "text",
           "quote": "站立位血压"
+        },
+        {
+          "fingerprint": "fp_45822622087695ef",
+          "surface_name": "站立位血压",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "站立位血压分别在卧位或坐位改为站立位后1 min 和3 min 时测量"
         }
       ],
       "sim_edges": [],
@@ -707,6 +848,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
           "modality": "text",
           "quote": "动态血压监测的具体操作见《手册》"
+        },
+        {
+          "fingerprint": "fp_fb0b13654b01e1d6",
+          "surface_name": "动态血压监测",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "动态血压监测"
         }
       ],
       "sim_edges": [],
@@ -812,7 +961,9 @@
       "cls": "Recommendation",
       "canonical_name": "门诊血压重复测量规则",
       "parent_cluster_id": "",
-      "aliases": [],
+      "aliases": [
+        "门诊血压重复测量规范"
+      ],
       "members": [
         {
           "fingerprint": "fp_8abecc03c1e1a5c7",
@@ -821,9 +972,29 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
           "modality": "text",
           "quote": "每次门诊测量两次，间隔约1 min，取两次的平\n均值记录，如果两次收缩压或两次舒张压的读数差\n异>10 mmHg，则测量第三次，取后两次读数的平\n均值记录。随访期间如果首次门诊测量血压<120/80\nmmHg，则不需要额外测量。"
+        },
+        {
+          "fingerprint": "fp_8c90117f4538f9f0",
+          "surface_name": "门诊血压重复测量规范",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "每次门诊测量两次，间隔约1 min，取两次的平均值记录，如果两次收缩压或两次舒张压的读数差异>10 mmHg，则测量第三次，取后两次读数的平均值记录"
         }
       ],
-      "sim_edges": [],
+      "sim_edges": [
+        {
+          "u": "fp_8c90117f4538f9f0",
+          "v": "CLU-REC-95B4FC7A",
+          "u_name": "门诊血压重复测量规范",
+          "v_name": "门诊血压重复测量规则",
+          "sim": 0.8571,
+          "judge": "EQUIVALENT",
+          "confidence": 0.95,
+          "reason": "两者均指门诊血压重复测量的同一操作规范（多次测量取平均值），名称差异仅为表述不同，指向同一临床概念。",
+          "verified_by": "auto_llm"
+        }
+      ],
       "seed_id": ""
     },
     {
@@ -1061,6 +1232,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "双上肢收缩压差异＞20"
+        },
+        {
+          "fingerprint": "fp_8dd13b60c287589c",
+          "surface_name": "双上肢收缩压差异",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "双上肢收缩压差异＞20 mmHg"
         }
       ],
       "sim_edges": [],
@@ -1118,6 +1297,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "血压达标患者，至少每3 个月随访1 次"
+        },
+        {
+          "fingerprint": "fp_95d82c49c6b53cc1",
+          "surface_name": "随访频率要求",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "血压达标患者，至少每3 个月随访1 次；血压未达标患者，每月至少随访1 次。"
         }
       ],
       "sim_edges": [],
@@ -1137,6 +1324,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "每次随访均应查体"
+        },
+        {
+          "fingerprint": "fp_b9282c7d8afc80bd",
+          "surface_name": "随访内容要求",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "每次随访均应查体（检查血压、心率等，超重或肥胖者应每3 个月监测体重及腰围），判断血压是否达标；进行生活方式评估，了解服药依从性及不良反应。"
         }
       ],
       "sim_edges": [],
@@ -1194,6 +1389,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "初诊转诊建议："
+        },
+        {
+          "fingerprint": "fp_da377e47aa8352d1",
+          "surface_name": "初诊转诊指征",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "（1）血压显著升高≥180/110 mmHg，经短期处理仍无法控制；（2）怀疑新出现心、脑、肾并发症或其他严重临床情况；（3）妊娠和哺乳期女性；（4）发病年龄<30 岁；（5）伴蛋白尿或血尿；（6）非利尿剂或小剂量利尿剂引起的低钾血症（血钾"
         }
       ],
       "sim_edges": [],
@@ -1213,6 +1416,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "随访转诊建议："
+        },
+        {
+          "fingerprint": "fp_4787c45daa0def5a",
+          "surface_name": "随访转诊指征",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "（1）至少3 种降压药物（包括1 种利尿剂）足量使用，血压仍未达标；（2）血压明显波动并难以控制；（3）怀疑与降压药物相关且难以处理的不良反应；（4）随访过程中发现严重临床疾病或心、脑、肾损害而难以处理；（5） 需要转诊的其他情况。"
         }
       ],
       "sim_edges": [],
@@ -1232,6 +1443,14 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "下列严重情况建议急救车转诊："
+        },
+        {
+          "fingerprint": "fp_ea6f5b05a2d405d4",
+          "surface_name": "急救车转诊指征",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "（1）意识丧失或模糊；（2）血压≥180/110 mmHg 伴剧烈头痛、呕吐，或突发言语障碍和（或）肢体瘫痪；（3）血压显著升高伴持续性胸背部剧烈疼痛；（4）血压升高伴下肢水肿、呼吸困难，或不能平卧；（5）胸闷、胸痛至少持续10 min，伴"
         }
       ],
       "sim_edges": [],
@@ -1289,6 +1508,2128 @@
           "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
           "modality": "text",
           "quote": "≥18 周岁成人每年门诊首诊均测量血压"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CC-OSTEOPOROSIS",
+      "cls": "ChronicCondition",
+      "canonical_name": "骨质疏松症",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-OSTEOPOROSIS"
+    },
+    {
+      "cluster_id": "CLU-CC-OSTEOARTHRITIS",
+      "cls": "ChronicCondition",
+      "canonical_name": "骨关节炎",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-OSTEOARTHRITIS"
+    },
+    {
+      "cluster_id": "CLU-CC-RA",
+      "cls": "ChronicCondition",
+      "canonical_name": "类风湿关节炎",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-RA"
+    },
+    {
+      "cluster_id": "CLU-CC-AS",
+      "cls": "ChronicCondition",
+      "canonical_name": "强直性脊柱炎",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-AS"
+    },
+    {
+      "cluster_id": "CLU-IND-BMD-T",
+      "cls": "HealthIndicator",
+      "canonical_name": "骨密度T值",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-BMD-T"
+    },
+    {
+      "cluster_id": "CLU-IND-VITD-25OH",
+      "cls": "HealthIndicator",
+      "canonical_name": "25-羟维生素D",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-VITD-25OH"
+    },
+    {
+      "cluster_id": "CLU-IND-CA",
+      "cls": "HealthIndicator",
+      "canonical_name": "血钙",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-CA"
+    },
+    {
+      "cluster_id": "CLU-IND-RF",
+      "cls": "HealthIndicator",
+      "canonical_name": "类风湿因子",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-RF"
+    },
+    {
+      "cluster_id": "CLU-IND-ANTI-CCP",
+      "cls": "HealthIndicator",
+      "canonical_name": "抗环瓜氨酸肽抗体",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-ANTI-CCP"
+    },
+    {
+      "cluster_id": "CLU-IND-ESR",
+      "cls": "HealthIndicator",
+      "canonical_name": "红细胞沉降率",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-ESR"
+    },
+    {
+      "cluster_id": "CLU-IND-CRP",
+      "cls": "HealthIndicator",
+      "canonical_name": "C反应蛋白",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-CRP"
+    },
+    {
+      "cluster_id": "CLU-CC-AUTO-A8EFD2",
+      "cls": "ChronicCondition",
+      "canonical_name": "化脓性关节炎",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-AUTO-A8EFD2"
+    },
+    {
+      "cluster_id": "CLU-CC-AUTO-0DE4D6",
+      "cls": "ChronicCondition",
+      "canonical_name": "慢性肾脏病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_0460c8158c59e03e",
+          "surface_name": "慢性肾脏病",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "慢性肾脏病"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": "CC-AUTO-0DE4D6"
+    },
+    {
+      "cluster_id": "CLU-CC-AUTO-7B42B4",
+      "cls": "ChronicCondition",
+      "canonical_name": "椎体病理性骨折",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-AUTO-7B42B4"
+    },
+    {
+      "cluster_id": "CLU-CC-AUTO-596612",
+      "cls": "ChronicCondition",
+      "canonical_name": "马尾综合征",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-AUTO-596612"
+    },
+    {
+      "cluster_id": "CLU-CC-AUTO-38EBDF",
+      "cls": "ChronicCondition",
+      "canonical_name": "高钙血症危象",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-AUTO-38EBDF"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-6762F1",
+      "cls": "HealthIndicator",
+      "canonical_name": "DAS28评分",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-6762F1"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-E7B721",
+      "cls": "HealthIndicator",
+      "canonical_name": "OSTA指数",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-E7B721"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-508F80",
+      "cls": "HealthIndicator",
+      "canonical_name": "eGFR",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-508F80"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-14A80A",
+      "cls": "HealthIndicator",
+      "canonical_name": "人类白细胞抗原B27",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-14A80A"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-4D6A4F",
+      "cls": "HealthIndicator",
+      "canonical_name": "晨僵持续时间",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-4D6A4F"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-42778A",
+      "cls": "HealthIndicator",
+      "canonical_name": "血肌酐",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_759bcc00e0295506",
+          "surface_name": "血肌酐",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "血肌酐"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-42778A"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-4A7876",
+      "cls": "HealthIndicator",
+      "canonical_name": "身高缩短",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-4A7876"
+    },
+    {
+      "cluster_id": "CLU-IND-AUTO-8D9A69",
+      "cls": "HealthIndicator",
+      "canonical_name": "骨密度Z值",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AUTO-8D9A69"
+    },
+    {
+      "cluster_id": "CLU-MA-AUTO-DC249C",
+      "cls": "ManagementAction",
+      "canonical_name": "DAS28疾病活动度评估",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "MA-AUTO-DC249C"
+    },
+    {
+      "cluster_id": "CLU-MA-AUTO-1765C7",
+      "cls": "ManagementAction",
+      "canonical_name": "DXA骨密度筛查",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "MA-AUTO-1765C7"
+    },
+    {
+      "cluster_id": "CLU-CC-T2DM",
+      "cls": "ChronicCondition",
+      "canonical_name": "2型糖尿病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_60aa1072c2008452",
+          "surface_name": "糖尿病",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "糖尿病"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": "CC-T2DM"
+    },
+    {
+      "cluster_id": "CLU-CC-DYSLIPIDEMIA",
+      "cls": "ChronicCondition",
+      "canonical_name": "血脂异常",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_d7273de8c69eb115",
+          "surface_name": "血脂异常",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "血脂异常"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": "CC-DYSLIPIDEMIA"
+    },
+    {
+      "cluster_id": "CLU-CC-COPD",
+      "cls": "ChronicCondition",
+      "canonical_name": "慢性阻塞性肺疾病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-COPD"
+    },
+    {
+      "cluster_id": "CLU-CC-ASTHMA",
+      "cls": "ChronicCondition",
+      "canonical_name": "支气管哮喘",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-ASTHMA"
+    },
+    {
+      "cluster_id": "CLU-CC-MAFLD",
+      "cls": "ChronicCondition",
+      "canonical_name": "代谢相关脂肪性肝病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-MAFLD"
+    },
+    {
+      "cluster_id": "CLU-CC-GOUT",
+      "cls": "ChronicCondition",
+      "canonical_name": "高尿酸血症与痛风",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-GOUT"
+    },
+    {
+      "cluster_id": "CLU-IND-HBA1C",
+      "cls": "HealthIndicator",
+      "canonical_name": "糖化血红蛋白",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-HBA1C"
+    },
+    {
+      "cluster_id": "CLU-IND-LDLC",
+      "cls": "HealthIndicator",
+      "canonical_name": "低密度脂蛋白胆固醇",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-LDLC"
+    },
+    {
+      "cluster_id": "CLU-IND-FEV1-FVC",
+      "cls": "HealthIndicator",
+      "canonical_name": "FEV1/FVC比值",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-FEV1-FVC"
+    },
+    {
+      "cluster_id": "CLU-IND-EGFR",
+      "cls": "HealthIndicator",
+      "canonical_name": "估算肾小球滤过率",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-EGFR"
+    },
+    {
+      "cluster_id": "CLU-IND-UACR",
+      "cls": "HealthIndicator",
+      "canonical_name": "尿白蛋白肌酐比值",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_bb7bbb1d4ce7f2af",
+          "surface_name": "尿白蛋白肌酐比值",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "尿白蛋白/ 肌酐比"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": "IND-UACR"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-6A79D3",
+      "cls": "BehaviorFactor",
+      "canonical_name": "不合理饮食",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-6A79D3"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-6225AD",
+      "cls": "BehaviorFactor",
+      "canonical_name": "不平衡膳食",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-6225AD"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-823C40",
+      "cls": "BehaviorFactor",
+      "canonical_name": "不良生活习惯",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-823C40"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-5886FC",
+      "cls": "BehaviorFactor",
+      "canonical_name": "主食摄入",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-5886FC"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-710353",
+      "cls": "BehaviorFactor",
+      "canonical_name": "乳制品摄入不足",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-710353"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-C890AD",
+      "cls": "BehaviorFactor",
+      "canonical_name": "低体重指数",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-C890AD"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-0142DC",
+      "cls": "BehaviorFactor",
+      "canonical_name": "大量酒精摄入",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-0142DC"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-53338C",
+      "cls": "BehaviorFactor",
+      "canonical_name": "孕妇吸烟",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-53338C"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-E33655",
+      "cls": "BehaviorFactor",
+      "canonical_name": "户外活动不足",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-E33655"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-1357D1",
+      "cls": "BehaviorFactor",
+      "canonical_name": "抑郁",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-1357D1"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-5A5E86",
+      "cls": "BehaviorFactor",
+      "canonical_name": "日照过少",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-5A5E86"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-AC449B",
+      "cls": "BehaviorFactor",
+      "canonical_name": "焦虑",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-AC449B"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-295DA6",
+      "cls": "BehaviorFactor",
+      "canonical_name": "焦虑抑郁",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-295DA6"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-BDB5B8",
+      "cls": "BehaviorFactor",
+      "canonical_name": "生命早期有害因素暴露",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-BDB5B8"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-6FD99F",
+      "cls": "BehaviorFactor",
+      "canonical_name": "睡眠不良",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_39d2c0b0f031440e",
+          "surface_name": "睡眠不良",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "改善睡眠障碍"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-6FD99F"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-D42A26",
+      "cls": "BehaviorFactor",
+      "canonical_name": "糖尿病困扰",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-D42A26"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-74782C",
+      "cls": "BehaviorFactor",
+      "canonical_name": "缺乏体力活动",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-74782C"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-CDC7BB",
+      "cls": "BehaviorFactor",
+      "canonical_name": "缺乏光照",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-CDC7BB"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-17BE75",
+      "cls": "BehaviorFactor",
+      "canonical_name": "药物依从性差",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-17BE75"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-36EE90",
+      "cls": "BehaviorFactor",
+      "canonical_name": "营养不良",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-36EE90"
+    },
+    {
+      "cluster_id": "CLU-CC-LUNG-CANCER",
+      "cls": "ChronicCondition",
+      "canonical_name": "肺癌",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-LUNG-CANCER"
+    },
+    {
+      "cluster_id": "CLU-CC-LIVER-CANCER",
+      "cls": "ChronicCondition",
+      "canonical_name": "原发性肝癌",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-LIVER-CANCER"
+    },
+    {
+      "cluster_id": "CLU-CC-GASTRIC-CANCER",
+      "cls": "ChronicCondition",
+      "canonical_name": "胃癌",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-GASTRIC-CANCER"
+    },
+    {
+      "cluster_id": "CLU-CC-CRC",
+      "cls": "ChronicCondition",
+      "canonical_name": "结直肠癌",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-CRC"
+    },
+    {
+      "cluster_id": "CLU-CC-BREAST-CANCER",
+      "cls": "ChronicCondition",
+      "canonical_name": "乳腺癌",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-BREAST-CANCER"
+    },
+    {
+      "cluster_id": "CLU-CC-AD",
+      "cls": "ChronicCondition",
+      "canonical_name": "阿尔茨海默病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-AD"
+    },
+    {
+      "cluster_id": "CLU-CC-PD",
+      "cls": "ChronicCondition",
+      "canonical_name": "帕金森病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-PD"
+    },
+    {
+      "cluster_id": "CLU-CC-EPILEPSY",
+      "cls": "ChronicCondition",
+      "canonical_name": "癫痫",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-EPILEPSY"
+    },
+    {
+      "cluster_id": "CLU-CC-DEPRESSION",
+      "cls": "ChronicCondition",
+      "canonical_name": "抑郁症",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-DEPRESSION"
+    },
+    {
+      "cluster_id": "CLU-CC-GAD",
+      "cls": "ChronicCondition",
+      "canonical_name": "广泛性焦虑障碍",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "CC-GAD"
+    },
+    {
+      "cluster_id": "CLU-IND-AFP",
+      "cls": "HealthIndicator",
+      "canonical_name": "甲胎蛋白",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-AFP"
+    },
+    {
+      "cluster_id": "CLU-IND-PHQ9",
+      "cls": "HealthIndicator",
+      "canonical_name": "PHQ-9抑郁评分",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-PHQ9"
+    },
+    {
+      "cluster_id": "CLU-IND-GAD7",
+      "cls": "HealthIndicator",
+      "canonical_name": "GAD-7焦虑评分",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-GAD7"
+    },
+    {
+      "cluster_id": "CLU-IND-MMSE",
+      "cls": "HealthIndicator",
+      "canonical_name": "简易精神状态检查MMSE",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-MMSE"
+    },
+    {
+      "cluster_id": "CLU-IND-MOCA",
+      "cls": "HealthIndicator",
+      "canonical_name": "蒙特利尔认知评估MoCA",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "IND-MOCA"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-2974BC",
+      "cls": "BehaviorFactor",
+      "canonical_name": "一次大量进食",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-2974BC"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-2FC772",
+      "cls": "BehaviorFactor",
+      "canonical_name": "体重减轻",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-2FC772"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-89A681",
+      "cls": "BehaviorFactor",
+      "canonical_name": "便秘",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-89A681"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-72CECD",
+      "cls": "BehaviorFactor",
+      "canonical_name": "咖啡摄入",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-72CECD"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-E69D3C",
+      "cls": "BehaviorFactor",
+      "canonical_name": "家庭支持系统差",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-E69D3C"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-8C6D42",
+      "cls": "BehaviorFactor",
+      "canonical_name": "强迫性购物",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-8C6D42"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-94869C",
+      "cls": "BehaviorFactor",
+      "canonical_name": "强迫性过度用药",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-94869C"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-87C5D8",
+      "cls": "BehaviorFactor",
+      "canonical_name": "强迫性进食",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-87C5D8"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-BB3A9A",
+      "cls": "BehaviorFactor",
+      "canonical_name": "微量营养素不足",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-BB3A9A"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-ABDCDC",
+      "cls": "BehaviorFactor",
+      "canonical_name": "性欲亢进",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-ABDCDC"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-E22F0B",
+      "cls": "BehaviorFactor",
+      "canonical_name": "病理性药物渴求",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-E22F0B"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-1D9E18",
+      "cls": "BehaviorFactor",
+      "canonical_name": "病理性赌博",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-1D9E18"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-9FF94A",
+      "cls": "BehaviorFactor",
+      "canonical_name": "胸部放疗史",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-9FF94A"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-29AF48",
+      "cls": "BehaviorFactor",
+      "canonical_name": "能量摄入不足",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-29AF48"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-199E21",
+      "cls": "BehaviorFactor",
+      "canonical_name": "自杀观念",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-199E21"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-72310B",
+      "cls": "BehaviorFactor",
+      "canonical_name": "自罪自责",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-72310B"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-9C7050",
+      "cls": "BehaviorFactor",
+      "canonical_name": "蛋白质摄入不足",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-9C7050"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-48540F",
+      "cls": "BehaviorFactor",
+      "canonical_name": "门静脉癌栓",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-48540F"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-4CDF5A",
+      "cls": "BehaviorFactor",
+      "canonical_name": "饮食结构失衡",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-4CDF5A"
+    },
+    {
+      "cluster_id": "CLU-BF-AUTO-DE7E2D",
+      "cls": "BehaviorFactor",
+      "canonical_name": "高糖饮食",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [],
+      "sim_edges": [],
+      "seed_id": "BF-AUTO-DE7E2D"
+    },
+    {
+      "cluster_id": "CLU-MAN-A0471A97",
+      "cls": "ManagementAction",
+      "canonical_name": "诊室血压规范测量",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_e860e4acd63659d6",
+          "surface_name": "诊室血压规范测量",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "诊室血压规范测量“三要点”：设备精准，安静\n放松，位置规范。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-0DAF11D0",
+      "cls": "Recommendation",
+      "canonical_name": "高血压诊断血压标准",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_aba25b9f2010d0d9",
+          "surface_name": "高血压诊断血压标准",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "SBP ≥140 mmHg 且DBP ≥90 mmHg；"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-5BBFDA02",
+      "cls": "Recommendation",
+      "canonical_name": "诊室血压达标目标值",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_384d50a8f26e84fd",
+          "surface_name": "诊室血压达标目标值",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "对于<80 岁的高血压患者，推荐诊室血压降至130/80 mmHg 以下；对于≥80 岁的高血压患者，建议诊室血压降至150/90\nmmHg 以下，如能耐受，可进一步降至140/90 mmHg 以下。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-A29B8B7A",
+      "cls": "Recommendation",
+      "canonical_name": "常规随访与年度评估频次",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_80c6043132cb1061",
+          "surface_name": "常规随访与年度评估频次",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "常规随访( 每3 个月至少随访1 次)，每年评估1 次"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-B8D1CAE6",
+      "cls": "Recommendation",
+      "canonical_name": "初诊暂缓给药条件",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_f3dcb8ea7eba60ac",
+          "surface_name": "初诊暂缓给药条件",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "血压<150/90 mmHg 且无合并症\n# 者，\n初诊3 个月内可根据病情及患者意愿\n暂缓给药，选择单纯生活方式干预"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-6EC4C676",
+      "cls": "Recommendation",
+      "canonical_name": "确诊患者启动治疗建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_e6a088a1e226bd76",
+          "surface_name": "确诊患者启动治疗建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "所有确诊患者均可立即启动\n生活方式干预及药物治疗"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-8D0D1991",
+      "cls": "Population",
+      "canonical_name": "80岁以下高血压患者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_73491fc0c6b102bc",
+          "surface_name": "80岁以下高血压患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "对于<80 岁的高血压\n患者"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-CF715A88",
+      "cls": "Population",
+      "canonical_name": "血压<150/90 mmHg且无合并症患者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_db45e61d41372cd4",
+          "surface_name": "血压<150/90 mmHg且无合并症患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "血压<150/90 mmHg 且无合并症\n# 者"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-CA3CC1D5",
+      "cls": "Population",
+      "canonical_name": "经治疗稳定的原发性高血压患者",
+      "parent_cluster_id": "CLU-POP-F98FB701",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_c9e17a34f3546ffe",
+          "surface_name": "经治疗稳定的原发性高血压患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "经治疗稳\n定的原发\n性高血压\n患者建议下转基层"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-POP-CA3CC1D5",
+          "v": "CLU-POP-F98FB701",
+          "u_name": "经治疗稳定的原发性高血压患者",
+          "v_name": "经治疗稳定的高血压患者",
+          "sim": 0.784,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.88,
+          "reason": "新实体限定为原发性高血压，是经治疗稳定高血压患者中按病因划分的独立子概念，不可与泛指高血压的簇合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-1847D05A",
+      "cls": "ChronicCondition",
+      "canonical_name": "冠心病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_179d9b02a87c0846",
+          "surface_name": "冠心病",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "冠心病"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-5871051D",
+      "cls": "ChronicCondition",
+      "canonical_name": "心力衰竭",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_e3d2a6bdb45d1c4b",
+          "surface_name": "心力衰竭",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "心力衰竭"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-DAD8991D",
+      "cls": "ChronicCondition",
+      "canonical_name": "脑卒中",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_b526ea41e38d378c",
+          "surface_name": "脑卒中",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "脑卒中"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-9DC34AF6",
+      "cls": "ChronicCondition",
+      "canonical_name": "动脉粥样硬化性外周血管疾病",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_df269bc566c1c512",
+          "surface_name": "动脉粥样硬化性外周血管疾病",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P003-C003",
+          "modality": "text",
+          "quote": "动脉粥样硬化性外周血管疾病"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-504E1AA1",
+      "cls": "Recommendation",
+      "canonical_name": "首诊血压升高诊断流程",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_da37202dbd08483c",
+          "surface_name": "首诊血压升高诊断流程",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "当首诊诊室血压≥140/90 mmHg 或家庭血压≥135/85 mmHg 时"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-F6A69426",
+      "cls": "Recommendation",
+      "canonical_name": "双上臂收缩压差异转诊红线",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_103b62dbf617b02b",
+          "surface_name": "双上臂收缩压差异转诊红线",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "若双上臂收缩压测量值差异超过20 mmHg，应转诊除外锁骨下动脉狭窄的可能"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-4C9768E2",
+      "cls": "Recommendation",
+      "canonical_name": "随访首次血压偏低免测规则",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_5c62e16c0c1351f8",
+          "surface_name": "随访首次血压偏低免测规则",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "随访期间如果首次门诊测量血压<120/80 mmHg，则不需要额外测量"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-158DB570",
+      "cls": "Recommendation",
+      "canonical_name": "体位性低血压站立位血压加测",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_0cc047b03298c875",
+          "surface_name": "体位性低血压站立位血压加测",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "如果患者出现体位性低血压的症状（如跌倒或体位性头晕），应该加测站立位血压。站立位血压分别在卧位或坐位改为站立位后1 min 和3 min 时测量"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-2EC199CA",
+      "cls": "Recommendation",
+      "canonical_name": "家庭血压监测频次与时机",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_1df84243d763666f",
+          "surface_name": "家庭血压监测频次与时机",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "早晚各测量1 次，每次测量2~3 遍。早上在起床后排空膀胱、服药前和早饭前坐位测量血压，晚上在晚饭后、睡觉前坐位测量血压"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-11AAAA46",
+      "cls": "Recommendation",
+      "canonical_name": "家庭血压计准确度验证要求",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_36838e95669fceb0",
+          "surface_name": "家庭血压计准确度验证要求",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "家庭血压监测建议使用经准确度验证的电子血压计"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-8E8503C6",
+      "cls": "Population",
+      "canonical_name": "首诊诊室血压≥140/90 mmHg或家庭血压≥135/85 mmHg者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_b1071cb1b71f9710",
+          "surface_name": "首诊诊室血压≥140/90 mmHg或家庭血压≥135/85 mmHg者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "当首诊诊室血压≥140/90 mmHg 或家庭血压≥135/85 mmHg 时"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-87380B00",
+      "cls": "Population",
+      "canonical_name": "首诊血压<180/110 mmHg的患者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_f65da9d2e2364dc1",
+          "surface_name": "首诊血压<180/110 mmHg的患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "对于所有<180/110 mmHg 的患者"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-B0A68161",
+      "cls": "Population",
+      "canonical_name": "首诊收缩压160~179 mmHg和（或）舒张压100~109 mmHg患者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_fa6242cd703a0964",
+          "surface_name": "首诊收缩压160~179 mmHg和（或）舒张压100~109 mmHg患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "如果首诊诊室收缩压为160~179 mmHg 和（或）舒张压为100~109 mmHg"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-5E60B600",
+      "cls": "Population",
+      "canonical_name": "首诊收缩压≥180 mmHg和（或）舒张压≥110 mmHg患者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_ebe9bd7ff4fd3558",
+          "surface_name": "首诊收缩压≥180 mmHg和（或）舒张压≥110 mmHg患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "若首诊诊室收缩压≥180 mmHg 和（或）舒张压≥110 mmHg"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-B6A73075",
+      "cls": "Population",
+      "canonical_name": "出现体位性低血压症状的患者",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_4e55322a77462f6c",
+          "surface_name": "出现体位性低血压症状的患者",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "如果患者出现体位性低血压的症状（如跌倒或体位性头晕）"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-C885E111",
+      "cls": "ChronicCondition",
+      "canonical_name": "隐蔽性高血压",
+      "parent_cluster_id": "CLU-CC-HTN",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_60bbde4b80cec908",
+          "surface_name": "隐蔽性高血压",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "隐蔽性高血压：诊室血压正常，但诊室外血压升高"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-CHR-C885E111",
+          "v": "CLU-CC-HTN",
+          "u_name": "隐蔽性高血压",
+          "v_name": "高血压",
+          "sim": 0.6593,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.95,
+          "reason": "隐蔽性高血压是高血压的一种独立临床表型（诊室血压正常而诊室外血压升高），属于高血压的下位子概念，不应与高血压簇合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-593DA71A",
+      "cls": "ChronicCondition",
+      "canonical_name": "锁骨下动脉狭窄",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_326c93cab2a11033",
+          "surface_name": "锁骨下动脉狭窄",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "应转诊除外锁骨下动脉狭窄的可能"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-C5D17F45",
+      "cls": "ChronicCondition",
+      "canonical_name": "体位性低血压",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_5b504e037478eaf9",
+          "surface_name": "体位性低血压",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "如果患者出现体位性低血压的症状（如跌倒或体位性头晕）"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-MAN-74EA65AE",
+      "cls": "ManagementAction",
+      "canonical_name": "诊室外血压测量",
+      "parent_cluster_id": "CLU-MA-BP-MEAS",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_2cda0a8c14d2e188",
+          "surface_name": "诊室外血压测量",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "有条件时应尽可能进行诊室外血压测量，以确诊高血压"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-MAN-74EA65AE",
+          "v": "CLU-MA-BP-MEAS",
+          "u_name": "诊室外血压测量",
+          "v_name": "血压测量",
+          "sim": 0.7438,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.92,
+          "reason": "诊室外血压测量是血压测量的一种独立测量场景/方式（含家庭与动态血压监测），属于血压测量的下位子概念，不应与泛化的“血压测量”合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-MAN-F40F4869",
+      "cls": "ManagementAction",
+      "canonical_name": "双上臂血压测量",
+      "parent_cluster_id": "CLU-MA-BP-MEAS",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_358736d7e32b90c3",
+          "surface_name": "双上臂血压测量",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "首诊测量双上臂血压"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-MAN-F40F4869",
+          "v": "CLU-MA-BP-MEAS",
+          "u_name": "双上臂血压测量",
+          "v_name": "血压测量",
+          "sim": 0.7438,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.92,
+          "reason": "双上臂血压测量是血压测量的一种具体操作方式（首诊时测量双上臂），属于血压测量的独立下位子概念，不应与泛化的“血压测量”合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-MAN-8026C168",
+      "cls": "ManagementAction",
+      "canonical_name": "站立位血压测量",
+      "parent_cluster_id": "CLU-MA-BP-MEAS",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_41634fd04be487fd",
+          "surface_name": "站立位血压测量",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P004-C004",
+          "modality": "text",
+          "quote": "应该加测站立位血压"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-MAN-8026C168",
+          "v": "CLU-MA-BP-MEAS",
+          "u_name": "站立位血压测量",
+          "v_name": "血压测量",
+          "sim": 0.7438,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.92,
+          "reason": "站立位血压测量是血压测量的一种特定体位测量方式，属于独立的下位操作概念，不应与一般血压测量合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-326CF503",
+      "cls": "ChronicCondition",
+      "canonical_name": "甲状腺功能亢进症",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_4c6de90b183309b3",
+          "surface_name": "甲状腺功能亢进症",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "甲状腺功能亢\n进症"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-DBED0F98",
+      "cls": "Recommendation",
+      "canonical_name": "高血压治疗三原则",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_1289e585e11c6931",
+          "surface_name": "高血压治疗三原则",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "高血压治疗三原则：达标、平稳、综合管理。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-D3BC9C77",
+      "cls": "Recommendation",
+      "canonical_name": "80岁以下降压目标",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_3e17d4888937f9d6",
+          "surface_name": "80岁以下降压目标",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "对于<80 岁的高血压\n患者，推荐诊室血压降至130/80 mmHg 以下"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-4F4666A0",
+      "cls": "Recommendation",
+      "canonical_name": "80岁及以上降压目标",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_b155fbaf45a4b0f2",
+          "surface_name": "80岁及以上降压目标",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "对于\n≥80 岁的高血压患者，建议诊室血压降至150/90\nmmHg 以下，可耐受者建议降至140/90 mmHg 以下。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-EBC007B6",
+      "cls": "Recommendation",
+      "canonical_name": "确诊即启动生活方式干预",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_f5bb85413bba0d22",
+          "surface_name": "确诊即启动生活方式干预",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "一旦确诊高血压，应立即启动并长期坚持生活\n方式干预"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-36E64173",
+      "cls": "Recommendation",
+      "canonical_name": "合理膳食建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_617eedd1b3321c0f",
+          "surface_name": "合理膳食建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "食物多样，合理搭配；增加富含钾和膳食纤维的食物摄入，减少饱和脂肪酸\n含量较高的食物摄入，限制反式脂肪酸的食物摄入"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-36FC1A54",
+      "cls": "Recommendation",
+      "canonical_name": "限盐与增钾建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_96cce80d5ee6e67d",
+          "surface_name": "限盐与增钾建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "每人每日食盐摄入量不超过5 g ( 推荐使用带刻度的盐勺；肾功能正常的人\n群，建议使用低钠富钾替代盐)；注意隐性盐的摄入( 咸菜、鸡精、酱油等)"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-BF86ABA3",
+      "cls": "Recommendation",
+      "canonical_name": "减重与腰围控制目标",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_b79316dd32949f8f",
+          "surface_name": "减重与腰围控制目标",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "BMI\n*<24 kg/m\n2，腰围<90 cm ( 男性) 或<85 cm ( 女性)"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-EB3836BC",
+      "cls": "Recommendation",
+      "canonical_name": "规律运动建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_984321b41d0a8542",
+          "surface_name": "规律运动建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "中等强度有氧运动，每次至少30 min，每周5~7 次；抗阻运动，每周2~3 d\n不连续 ( 至少间隔1 d)"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-8A7D9959",
+      "cls": "Recommendation",
+      "canonical_name": "戒烟建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_e5a42eb8f88cb082",
+          "surface_name": "戒烟建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "建议戒烟，避免被动吸烟，也不建议使用电子烟"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-47E065B6",
+      "cls": "Recommendation",
+      "canonical_name": "戒酒建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_95c71021fc9ba854",
+          "surface_name": "戒酒建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "推荐不饮酒；建议戒酒"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-DA460B7C",
+      "cls": "Recommendation",
+      "canonical_name": "心理平衡建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_ca832f0f56a8bbae",
+          "surface_name": "心理平衡建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "减轻精神压力，保持心情愉悦"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-91D8F1F0",
+      "cls": "Recommendation",
+      "canonical_name": "睡眠健康建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_199a8a9d62256d03",
+          "surface_name": "睡眠健康建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P005-C005",
+          "modality": "text",
+          "quote": "规律作息，建议成年人每晚睡眠时间7~9 h；改善睡眠障碍"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-F7A9A587",
+      "cls": "ChronicCondition",
+      "canonical_name": "左心室肥厚",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_61957acc86090d92",
+          "surface_name": "左心室肥厚",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "左心\n室肥厚"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-0966E7B2",
+      "cls": "ChronicCondition",
+      "canonical_name": "心肌梗死后",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_f07ab4f33b55db56",
+          "surface_name": "心肌梗死后",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "心肌\n梗死后"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-65C8034B",
+      "cls": "ChronicCondition",
+      "canonical_name": "糖尿病肾病",
+      "parent_cluster_id": "CLU-CHR-5034C6AA",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_2b4070776fa9462a",
+          "surface_name": "糖尿病肾病",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "糖尿\n病肾病"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-CHR-65C8034B",
+          "v": "CLU-CHR-5034C6AA",
+          "u_name": "糖尿病肾病",
+          "v_name": "糖尿病",
+          "sim": 0.8242,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.95,
+          "reason": "糖尿病肾病是糖尿病常见的慢性微血管并发症，属于糖尿病的独立下位子概念，不应与糖尿病本身合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-HEA-8C9FEB36",
+      "cls": "HealthIndicator",
+      "canonical_name": "蛋白尿",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_972442f6f27e391a",
+          "surface_name": "蛋白尿",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "蛋白\n尿"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-HEA-595F43E0",
+      "cls": "HealthIndicator",
+      "canonical_name": "微量白蛋白尿",
+      "parent_cluster_id": "CLU-HEA-8C9FEB36",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_eb22e817b35665d3",
+          "surface_name": "微量白蛋白尿",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "微量白蛋\n白尿"
+        }
+      ],
+      "sim_edges": [
+        {
+          "u": "CLU-HEA-595F43E0",
+          "v": "CLU-HEA-8C9FEB36",
+          "u_name": "微量白蛋白尿",
+          "v_name": "蛋白尿",
+          "sim": 0.7043,
+          "judge": "SUBCONCEPT_OF",
+          "confidence": 0.95,
+          "reason": "微量白蛋白尿是蛋白尿的一种特定亚型（尿白蛋白排泄率30-300mg/24h），属于蛋白尿的独立临床下位子概念，具有独立的诊断阈值和临床意义（如糖尿病肾病早期筛查），不可与蛋白尿塌缩合并。",
+          "verified_by": "auto_llm"
+        }
+      ],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-CHR-AA75C099",
+      "cls": "ChronicCondition",
+      "canonical_name": "血管神经性水肿",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_a7cd05904d3acacf",
+          "surface_name": "血管神经性水肿",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "血管\n神经性水肿"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-BEH-DD105EE8",
+      "cls": "BehaviorFactor",
+      "canonical_name": "ACEI引起的咳嗽",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_aa06c6d05db64788",
+          "surface_name": "ACEI引起的咳嗽",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P007-C013",
+          "modality": "text",
+          "quote": "ACEI 引起的咳\n嗽"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-MAN-F922AA4E",
+      "cls": "ManagementAction",
+      "canonical_name": "高血压筛查",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_e57e49cb52c2b7a6",
+          "surface_name": "高血压筛查",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "通过日常诊疗、健康体检、社区筛查等可能的途径筛查高血压患者。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-8BA1FE64",
+      "cls": "Recommendation",
+      "canonical_name": "疑诊高血压处理建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_9a62f939d6cdfcae",
+          "surface_name": "疑诊高血压处理建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "疑诊高血压（未确诊高血压者，首次发现诊室血压≥140/90 mmHg，或家庭自测血压≥135/85 mmHg），应依照诊断流程，诊断或排除高血压。不符合高血压诊断者，给予生活方式指导，建议每半年至少测量1 次血压。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-427C802D",
+      "cls": "Recommendation",
+      "canonical_name": "正常高值血压管理建议",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_a11e29d0c37ea511",
+          "surface_name": "正常高值血压管理建议",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "正常高值血压，应给予生活方式指导，建议每半年至少测量1 次血压。对于收缩压130~139 mmHg 和（或）舒张压85~89 mmHg 且合并脑血管疾病、冠心病、慢性心力衰竭、心房颤动、外周血管疾病、糖尿病、慢性肾脏病或视网膜病变的患者，应"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-REC-FF4A6E56",
+      "cls": "Recommendation",
+      "canonical_name": "高血压易患因素者血压监测",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_4fb1216d3e7200ed",
+          "surface_name": "高血压易患因素者血压监测",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "正常血压、有高血压易患因素（包括高血压家族史、超重或肥胖、高盐饮食、长期过量饮酒、年龄>55 岁或更年期女性），应给予生活方式指导，建议每半年至少测量1 次血压。"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-BEH-36161B43",
+      "cls": "BehaviorFactor",
+      "canonical_name": "高血压家族史",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_0b102b168f979183",
+          "surface_name": "高血压家族史",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "高血压家族史"
+        }
+      ],
+      "sim_edges": [],
+      "seed_id": ""
+    },
+    {
+      "cluster_id": "CLU-POP-1975D9B3",
+      "cls": "Population",
+      "canonical_name": "更年期女性",
+      "parent_cluster_id": "",
+      "aliases": [],
+      "members": [
+        {
+          "fingerprint": "fp_22919b1dcec2ffd4",
+          "surface_name": "更年期女性",
+          "source_id": "SRC-004",
+          "chunk_id": "HTN-GDL-2025-DOC-0004-P013-C056",
+          "modality": "text",
+          "quote": "年龄>55 岁或更年期女性"
         }
       ],
       "sim_edges": [],

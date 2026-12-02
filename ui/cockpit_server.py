@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import csv
 import datetime
 import json
 import mimetypes
@@ -22,7 +23,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import requests
 
@@ -62,7 +63,7 @@ NEO4J_HTTP_URL = os.environ.get("NEO4J_HTTP_URL", "http://127.0.0.1:7474/db/neo4
 NEXENT_NB_URL = os.environ.get("HTN_NEXENT_NB_URL", "http://127.0.0.1:5013")
 CLIP_SEARCH_URL = os.environ.get("HTN_CLIP_URL", "http://127.0.0.1:8322/search")
 ES_BASE_URL = os.environ.get("HTN_ES_URL", "http://127.0.0.1:9210")
-ES_INDEX = "27-9b1f891640274c178a66adb66b6c8f13"
+ES_INDEX = os.environ.get("HTN_ES_INDEX", "27-9b1f891640274c178a66adb66b6c8f13")
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 ALLOWED_SWITCH_VERSIONS = {"gv0-dev", "gv1-rc2"}
@@ -352,6 +353,7 @@ def handle_overview() -> Dict[str, Any]:
     phase_a = _read_json_safe(ROOT / "evaluation" / "os_crag_benchmark_results.json")
     phase_b = _read_json_safe(ROOT / "evaluation" / "zero_trust_a2a_report.json")
     phase_c = _read_json_safe(ROOT / "evaluation" / "evolution_gate_report.json")
+    clear_rep = _read_json_safe(ROOT / "evaluation" / "business_value_clear_report.json")
     return {
         "authoritative_platform_eval": {
             "note": "已定稿主平台 40 题逐题重算口径（绝不改动）",
@@ -362,13 +364,13 @@ def handle_overview() -> Dict[str, Any]:
         },
         "phase_a": {
             "exp1": phase_a.get("exp1_adaptive_rag_40q") or {},
-            "exp2_summary": (phase_a.get("exp2_ablation_10q") or {}).get("summary") or {},
-            "exp3_summary": (phase_a.get("exp3_hot_cold_evolution") or {}).get("summary") or {},
+            "exp2_summary": phase_a.get("exp2_summary") or {},
+            "exp3_summary": phase_a.get("exp3_warm_evolution_summary") or {},
             "generated_at": phase_a.get("generated_at", ""),
         },
         "phase_b": {
-            "exp1_roles": len((phase_b.get("exp1_fga_isolation") or {}).get("role_matrix", {})),
-            "exp2_a2a": phase_b.get("exp2_standalone_a2a") or {},
+            "exp1_roles": len((phase_b.get("exp1_mcp_fga") or {}).get("role_visibility_matrix", {})),
+            "exp2_a2a": phase_b.get("exp2_a2a_interop") or {},
             "exp3_redteam": phase_b.get("exp3_trustagent_redteam") or {},
             "exp4_v8_guardrail": phase_b.get("exp4_nexent_v8_guardrail") or {},
             "generated_at": phase_b.get("generated_at", ""),
@@ -381,6 +383,51 @@ def handle_overview() -> Dict[str, Any]:
             "t7_live": phase_c.get("step5_mcp_t7_live_verification") or {},
             "generated_at": phase_c.get("generated_at", ""),
         },
+        "clear_summary": clear_rep.get("clear_summary") or {},
+        "clear_generated_at": clear_rep.get("generated_at", ""),
+    }
+
+
+def handle_assets_catalog(domain: str = "all") -> Dict[str, Any]:
+    dom_norm = (domain or "all").strip().lower()
+    sources = [
+        ("medical", ROOT / "assets" / "registry" / "source_catalog.csv"),
+        ("gov_affairs", ROOT / "domains" / "gov_affairs" / "source_catalog.csv"),
+    ]
+    counts: Dict[str, int] = {"medical": 0, "gov_affairs": 0}
+    items: List[Dict[str, Any]] = []
+    for dom_key, csv_path in sources:
+        if not csv_path.exists():
+            continue
+        rows = list(csv.DictReader(csv_path.read_text(encoding="utf-8-sig").splitlines()))
+        counts[dom_key] = len(rows)
+        if dom_norm not in ("all", "", dom_key):
+            continue
+        for row in rows:
+            sha = str(row.get("sha256") or "").strip()
+            items.append({
+                "domain": dom_key,
+                "source_id": str(row.get("source_id") or "").strip(),
+                "asset_id": str(row.get("asset_id") or "").strip(),
+                "doc_no": str(row.get("doc_no") or "").strip(),
+                "title": str(row.get("title") or "").strip(),
+                "publisher": str(row.get("publisher") or "").strip(),
+                "publish_date": str(row.get("publish_date") or "").strip(),
+                "effective_date": str(row.get("effective_date") or "").strip(),
+                "version": str(row.get("version") or "").strip(),
+                "modality": str(row.get("modality") or "").strip(),
+                "file_name": str(row.get("file_name") or "").strip(),
+                "sha256": sha,
+                "sha256_short": sha[:12] if sha else "",
+                "status": str(row.get("status") or "").strip(),
+                "license": str(row.get("license") or "").strip(),
+            })
+    return {
+        "total": sum(counts.values()),
+        "filtered_count": len(items),
+        "counts_by_domain": counts,
+        "domain_filter": dom_norm or "all",
+        "items": items,
     }
 
 
@@ -949,7 +996,9 @@ class CockpitHandler(BaseHTTPRequestHandler):
         return json.loads(raw.decode("utf-8"))
 
     def do_GET(self) -> None:
-        path = urlparse(self.path).path
+        parsed = urlparse(self.path)
+        path = parsed.path
+        qs = parse_qs(parsed.query)
         try:
             if path in ("/", "/index.html"):
                 self._send_file(STATIC_DIR / "index.html")
@@ -976,6 +1025,9 @@ class CockpitHandler(BaseHTTPRequestHandler):
                 return
             if path == "/api/skills/catalog":
                 self._send_json(handle_skills_catalog())
+                return
+            if path == "/api/assets/catalog":
+                self._send_json(handle_assets_catalog((qs.get("domain") or ["all"])[0]))
                 return
             if path == "/api/health":
                 self._send_json(handle_health())

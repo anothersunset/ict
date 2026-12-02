@@ -90,6 +90,51 @@ class TestOSMemRAGUnit(unittest.TestCase):
             saved = json.loads(promo.hot_store_path.read_text(encoding="utf-8").splitlines()[0])
             self.assertEqual(set(saved["covered_slots"]), {"exact_table_identity", "exact_numeric_value", "baseline_scope"})
 
+    def test_hot_pool_lru_capacity_eviction_and_touch_refresh(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg = SchedulerConfig(state_dir=Path(td), max_hot_pages=2, hot_eviction_policy="lru")
+            promo = HotColdPromoter(cfg)
+
+            def _make_page(pno: int) -> dict:
+                return {
+                    "source_id": "SRC-002",
+                    "page": pno,
+                    "text": f"第{pno}页权威高血压膳食与运动指导条款完整正文内容，包含足够长度的临床说明、定量边界数值与随访要求。",
+                    "zh_ratio": 0.72,
+                    "n_digits": 6,
+                    "garbled_blocked": False,
+                }
+
+            ver_ok = {"page_matches_query": True, "slot_gain": 1, "filled_slots": ["exact_numeric_value"]}
+            r1 = promo.promote_page(_make_page(1), ver_ok, "表格型", "q1")
+            r2 = promo.promote_page(_make_page(2), ver_ok, "表格型", "q2")
+            self.assertTrue(r1["promoted"])
+            self.assertTrue(r2["promoted"])
+            # 读路径命中 P1：刷新 P1 LRU 序号与 hit_count（因此最冷页变为 P2 而非 P1）
+            touched = promo.touch_hot_pages(["HOT-SRC-002_P001"])
+            self.assertEqual(touched, 1)
+
+            r3 = promo.promote_page(_make_page(3), ver_ok, "表格型", "q3")
+            self.assertEqual(r3["hot_pool_size"], 2)
+            self.assertEqual(r3["evicted_pages"], ["HOT-SRC-002_P002"])
+
+            st = promo.stats()
+            self.assertEqual(st["hot_promoted_pages"], 2)
+            self.assertEqual(st["hot_page_ids"], ["HOT-SRC-002_P001", "HOT-SRC-002_P003"])
+
+            e4 = json.loads(promo.e4_v2_path.read_text(encoding="utf-8"))
+            self.assertEqual(e4["SRC-002_P002"]["status"], "EVICTED_TO_COLD_L3")
+            self.assertEqual(e4["SRC-002_P002"]["eviction_count"], 1)
+            self.assertEqual(e4["SRC-002_P001"]["status"], "HOT_PROMOTED_L2")
+
+            # 校验 P1 hit_count 已因 touch_hot_pages 增至 2
+            hot_rows = {
+                json.loads(ln)["chunk_id"]: json.loads(ln)
+                for ln in promo.hot_store_path.read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            }
+            self.assertEqual(hot_rows["HOT-SRC-002_P001"]["hit_count"], 2)
+
     def test_40q_label_alignment(self):
         ds = load_e0e2e3_40q_scores(ROOT)
         self.assertEqual(len(ds), 40)

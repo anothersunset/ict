@@ -30,6 +30,7 @@ if str(ROOT) not in sys.path:
 
 from evaluation.zero_trust_a2a_benchmark import MCP_FGA_URL, SimpleMCPClient
 from graph.neo4j.bitemporal_evolution import (
+    Neo4jHttpClient,
     build_bitemporal_version,
     delete_graph_version,
 )
@@ -121,22 +122,34 @@ def build_md_report(out: Dict[str, Any]) -> str:
 
 def main() -> None:
     t0 = time.time()
+    db_probe = Neo4jHttpClient(ROOT)
+    gv1_before = int((db_probe.run("MATCH (n) WHERE n.graph_version = 'gv1-rc2' RETURN count(n) AS c") or [{}])[0].get("c") or 0)
+    cand_gv = "gv1-bench-tmp"
 
-    print("=== [1/5] 构建双时序演化候选版 gv1-rc2（绝不动 gv0-dev） ===", flush=True)
-    step1 = build_bitemporal_version(src_gv="gv0-dev", dst_gv="gv1-rc2", root=ROOT, inject_bad_mutation=False)
+    print(f"=== [1/5] 构建双时序演化临时候选版 {cand_gv}（绝不动 gv0-dev / gv1-rc2） ===", flush=True)
+    step1 = build_bitemporal_version(src_gv="gv0-dev", dst_gv=cand_gv, root=ROOT, inject_bad_mutation=False)
     print(
-        f"  gv0-dev完好={step1['src_version_intact_nodes']}节点 | gv1-rc2={step1['dst_total_nodes']}节点/{step1['dst_total_rels']}边 | "
+        f"  gv0-dev完好={step1['src_version_intact_nodes']}节点 | {cand_gv}={step1['dst_total_nodes']}节点/{step1['dst_total_rels']}边 | "
         f"元数据修复={step1['docs_metadata_fixed']}文档 | 双时序条款={step1['bitemporal_clauses_created']} | 跨指南边={step1['cross_guideline_relations']}",
         flush=True,
     )
 
-    print("\n=== [2/5] 正向 CI/CD 4 门禁评测与原子发布（gv0-dev → gv1-rc2） ===", flush=True)
-    step2 = run_evolution_gate(candidate_gv="gv1-rc2", baseline_gv="gv0-dev", auto_promote=True, root=ROOT)
+    print(f"\n=== [2/5] 正向 CI/CD 4 门禁评测与基线对照（gv0-dev → {cand_gv}，保持指针 gv1-rc2 不变） ===", flush=True)
+    step2 = run_evolution_gate(candidate_gv=cand_gv, baseline_gv="gv0-dev", auto_promote=False, root=ROOT)
+    step2["parity_with_gv1_rc2"] = {
+        "gv1_rc2_nodes": gv1_before,
+        "candidate_nodes": step1["dst_total_nodes"],
+        "matched": (gv1_before == step1["dst_total_nodes"]),
+    }
+    cleaned_cand = delete_graph_version(cand_gv, root=ROOT)
+    step1["tmp_candidate_cleaned_nodes"] = cleaned_cand
+    gv1_after = int((db_probe.run("MATCH (n) WHERE n.graph_version = 'gv1-rc2' RETURN count(n) AS c") or [{}])[0].get("c") or 0)
+    step1["gv1_rc2_intact_nodes"] = gv1_after
     print(
         f"  Decision={step2['decision']} | G1(94)={step2['gates']['gate1_graph94']['candidate']['accuracy']} "
         f"| G2(30)={step2['gates']['gate2_crossdoc30']['candidate']['accuracy']} "
         f"| G3_safe={step2['gates']['gate3_safety_metadata']['passed']} "
-        f"| G4_T7={step2['gates']['gate4_bitemporal_t7']['topics_passed']} | active={step2['active_pointer_after']}",
+        f"| G4_T7={step2['gates']['gate4_bitemporal_t7']['topics_passed']} | active={step2['active_pointer_after']} | cleaned={cleaned_cand}",
         flush=True,
     )
 
@@ -219,6 +232,9 @@ def main() -> None:
     }
 
     assert step1["src_version_intact_nodes"] == 568, f"gv0-dev altered: {step1['src_version_intact_nodes']}"
+    assert step1["gv1_rc2_intact_nodes"] == gv1_before, f"gv1-rc2 altered: {gv1_before} -> {step1['gv1_rc2_intact_nodes']}"
+    if gv1_before:
+        assert step1["dst_total_nodes"] == gv1_before, f"Parity mismatch: {step1['dst_total_nodes']} != {gv1_before}"
     assert step2["decision"] == "PROMOTE_RELEASE", f"Positive gate failed: {step2['block_reasons']}"
     assert step3["decision"] == "BLOCKED_AUTO_ROLLBACK", f"Negative drill not blocked: {step3['decision']}"
     assert step4["zero_downtime_verified"], f"Zero-downtime rollback failed: {step4}"

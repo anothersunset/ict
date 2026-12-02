@@ -1,7 +1,7 @@
 {
   "benchmark": "V2 半自动化本体构建三尺度与全周期效率-成本-质量同尺对照基准",
-  "generated_at": "2026-12-02T15:15:30",
-  "benchmark_runtime_s": 1.03,
+  "generated_at": "2026-12-02T20:57:36",
+  "benchmark_runtime_s": 1.31,
   "calibration": {
     "manual_min_per_chunk_extract": 0.6,
     "manual_min_per_chunk_provenance": 0.3,
@@ -15,10 +15,13 @@
     "kggen_v2_10chunk_s3_s": 20.39,
     "kggen_v2_10chunk_total_s": 96.55,
     "kggen_v2_sec_per_chunk": 9.65,
+    "kggen_v2_opt_sec_per_chunk_20261202": 1.226,
     "kggen_v2_calls_per_chunk": 2.6,
-    "live_e2e_llm_calls": 58,
-    "live_e2e_cost_cny": 0.4107,
-    "cost_cny_per_llm_call": 0.00708
+    "live_e2e_llm_calls": 82,
+    "live_e2e_cost_cny": 0.1379,
+    "live_e2e_prompt_tokens": 90959,
+    "live_e2e_completion_tokens": 23450,
+    "cost_cny_per_llm_call": 0.00168
   },
   "review_ledger_migrated": 17,
   "scale1_small_10chunks": {
@@ -45,7 +48,7 @@
       },
       "audit_sample": 10,
       "human_min": 2.5,
-      "api_cost_cny": 0.18,
+      "api_cost_cny": 0.04,
       "entity_semantic_f1": 0.678,
       "relation_semantic_f1": 0.5
     },
@@ -73,13 +76,15 @@
       "review_items": 2573,
       "human_min": 857.67,
       "human_hours": 14.29,
-      "api_cost_cny": 7.73
+      "api_cost_cny": 1.83
     },
     "v2": {
       "delta_chunks": 58,
       "skipped_unchanged": 362,
       "compute_saved_ratio": 0.8619,
-      "machine_min": 9.33,
+      "machine_min": 9.34,
+      "machine_min_optimized_20261202": 1.19,
+      "opt_sec_per_chunk_20261202": 1.226,
       "decision_packs": 25,
       "by_pack_type": {
         "P1_CONFLICT_ARBITRATION": 12,
@@ -91,10 +96,10 @@
       "human_min": 19.42,
       "human_hours": 0.32,
       "est_llm_calls": 170,
-      "api_cost_cny": 1.2
+      "api_cost_cny": 0.29
     },
     "speedup": {
-      "v2_vs_v1_machine": 7.24,
+      "v2_vs_v1_machine": 7.23,
       "v2_vs_manual_human": 3.92,
       "v2_vs_v1_human": 44.16
     },
@@ -117,13 +122,15 @@
     },
     "v2": {
       "machine_min": 67.56,
-      "real_post_stages_runtime_s": 0.479,
+      "machine_min_optimized_20261202": 8.59,
+      "opt_sec_per_chunk_20261202": 1.226,
+      "real_post_stages_runtime_s": 0.616,
       "stage_runtimes_s": {
-        "s3_evolve": 0.004,
-        "s4_er": 0.101,
-        "s4_conflict": 0.321,
-        "s5_packs": 0.038,
-        "s6_complete": 0.014
+        "s3_evolve": 0.005,
+        "s4_er": 0.123,
+        "s4_conflict": 0.421,
+        "s5_packs": 0.048,
+        "s6_complete": 0.02
       },
       "er_input_entities": 1566,
       "er_populated_clusters": 324,
@@ -149,7 +156,7 @@
       "human_min": 137.08,
       "human_hours": 2.28,
       "est_llm_calls": 1128,
-      "api_cost_cny": 7.99
+      "api_cost_cny": 1.9
     },
     "speedup": {
       "v2_vs_manual_human": 3.2,
@@ -177,13 +184,13 @@
       "total_chunks_processed": 3636,
       "total_human_min": 6003.69,
       "total_human_hours": 100.06,
-      "total_api_cost_cny": 66.93
+      "total_api_cost_cny": 15.88
     },
     "v2": {
       "total_chunks_processed": 598,
       "total_human_min": 218.34,
       "total_human_hours": 3.64,
-      "total_api_cost_cny": 12.89
+      "total_api_cost_cny": 4.07
     },
     "speedup": {
       "v2_vs_manual_human": 3.33,

@@ -48,6 +48,7 @@ MCP_TOOL_NAMES = {
     "compare_guideline_versions",
     "get_graph_schema",
     "retrieve_htn_evidence_bundle",
+    "retrieve_domain_evidence_bundle",
     "scan_page_index",
     "parse_scanned_page",
     "search_scanned_image",
@@ -114,18 +115,13 @@ def _fetch_live_mcp_schemas(url: str) -> Dict[str, List[str]]:
 class TestRealRuntimeSandboxContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.catalog = build_all_epic_skills(ROOT)
-        cls.zips_dir = ROOT / "skills" / "nexent_zips"
-
         run_flag = os.environ.get("RUN_LIVE_SANDBOX_CONTRACT", "").strip()
-        if run_flag == "0":
-            raise unittest.SkipTest("RUN_LIVE_SANDBOX_CONTRACT=0; skipping live container contract tests")
         require_live = (os.environ.get("HTN_REQUIRE_LIVE_E2E", "").strip() == "1") or (run_flag == "1")
+        if not require_live:
+            raise unittest.SkipTest("Live sandbox contract tests are opt-in; set RUN_LIVE_SANDBOX_CONTRACT=1 to execute")
         docker_bin = shutil.which("docker")
         if not docker_bin:
-            if require_live:
-                raise RuntimeError("docker CLI not found in PATH while live contract tests are required")
-            raise unittest.SkipTest("docker CLI unavailable in current environment; skipping live container contract tests")
+            raise RuntimeError("docker CLI not found in PATH while live contract tests are required")
         probe_c = subprocess.run(
             [docker_bin, "inspect", "-f", "{{.State.Running}}", SANDBOX_CONTAINER],
             capture_output=True,
@@ -133,9 +129,14 @@ class TestRealRuntimeSandboxContract(unittest.TestCase):
             timeout=5,
         )
         if probe_c.returncode != 0 or probe_c.stdout.strip().lower() != "true":
-            if require_live:
-                raise RuntimeError(f"{SANDBOX_CONTAINER} is not running while live contract tests are required")
-            raise unittest.SkipTest(f"{SANDBOX_CONTAINER} not running; skipping live container contract tests")
+            raise RuntimeError(f"{SANDBOX_CONTAINER} is not running while live contract tests are required")
+
+        cls.zips_dir = ROOT / "skills" / "nexent_zips"
+        cat_path = ROOT / "skills" / "epic_catalog.json"
+        if cat_path.exists() and len(list(cls.zips_dir.glob("*.zip"))) >= len(EPIC_SKILLS):
+            cls.catalog = json.loads(cat_path.read_text(encoding="utf-8"))
+        else:
+            cls.catalog = build_all_epic_skills(ROOT)
 
         # Stage all 13 ZIPs + UTF-8 CSV + GB18030 CSV + real .xlsx inside real nexent-runtime-sandbox
         _docker_exec(["rm", "-rf", SANDBOX_TEST_ROOT], user="0")

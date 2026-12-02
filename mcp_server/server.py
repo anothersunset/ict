@@ -14,6 +14,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import Optional
 
 from fastmcp import FastMCP
 from neo4j import GraphDatabase
@@ -21,9 +22,49 @@ from neo4j import GraphDatabase
 # 工程根：容器内用环境变量 HTN_AGENT_ROOT 覆盖（容器化部署），本机默认自动兼容 Windows/WSL
 _DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = Path(os.environ.get('HTN_AGENT_ROOT', str(_DEFAULT_ROOT)))
-GRAPH_VERSION = os.environ.get('NEO4J_GRAPH_VERSION', 'gv0-dev')
 NEO4J_URI = os.environ.get('NEO4J_URI', 'bolt://localhost:7687')
 NEO4J_USER = 'neo4j'
+
+# 引入零信任 FGA 策略引擎与自包含 Domain Pack（兼容脚本直跑与模块导入）
+_THIS_DIR = str(Path(__file__).resolve().parent)
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+import fga_policy  # noqa: E402
+from template_compiler import build_vlm_sources_from_pack, compile_domain_templates  # noqa: E402
+from core.domain_pack import load_domain_pack  # noqa: E402
+
+_ACTIVE_DOMAIN_ID = os.environ.get('HTN_DOMAIN_ID', 'medical_htn').strip() or 'medical_htn'
+_DOMAIN_PACK = load_domain_pack(_ACTIVE_DOMAIN_ID, project_root=PROJECT_ROOT)
+_FGA_ENGINE = fga_policy.get_policy_engine(_ACTIVE_DOMAIN_ID, domain_pack=_DOMAIN_PACK)
+
+_SAFE_LABEL_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+_TPL_CFG = _DOMAIN_PACK.manifest.get('graph_template_config') or {}
+_ALLOWED_LABELS = _DOMAIN_PACK.allowed_node_labels
+
+
+def _checked_label(name: str, default: str) -> str:
+    val = str(_TPL_CFG.get(name) or default).strip()
+    if not _SAFE_LABEL_RE.match(val) or val not in _ALLOWED_LABELS:
+        raise ValueError(f'Invalid DomainPack label {name}={val!r}')
+    return val
+
+
+_ROOT_CLASS = _checked_label('root_entity_class', 'ChronicCondition')
+_ACTION_CLASS = _checked_label('action_class', 'ManagementAction')
+_EVIDENCE_LABEL = _checked_label('evidence_fragment_class', 'EvidenceFragment')
+_DOC_LABEL = _checked_label('document_class', 'GuidelineDocument')
+_DEFAULT_FALLBACK_KW = str(
+    _DOMAIN_PACK.manifest.get('default_fallback_keyword')
+    or (list(_DOMAIN_PACK.lexicon.canonical_terms)[:1] or ['血压'])[0]
+)
+GRAPH_VERSION = os.environ.get('NEO4J_GRAPH_VERSION', '').strip() or str(
+    _DOMAIN_PACK.manifest.get('default_graph_version') or 'gv1-rc2'
+)
+KB_INDEX_NAME = os.environ.get('HTN_ES_INDEX', '').strip() or str(
+    _DOMAIN_PACK.manifest.get('es_index') or '27-9b1f891640274c178a66adb66b6c8f13'
+)
 
 
 def get_active_graph_version() -> str:
@@ -68,20 +109,6 @@ def _resolve_gv(requested_gv: str = '') -> str:
             raise ValueError(f'Invalid graph_version format: {req!r}')
         return req
     return get_active_graph_version()
-
-# 引入零信任 FGA 策略引擎与自包含 Domain Pack（兼容脚本直跑与模块导入）
-_THIS_DIR = str(Path(__file__).resolve().parent)
-if _THIS_DIR not in sys.path:
-    sys.path.insert(0, _THIS_DIR)
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-import fga_policy  # noqa: E402
-from template_compiler import build_vlm_sources_from_pack, compile_domain_templates  # noqa: E402
-from core.domain_pack import load_domain_pack  # noqa: E402
-
-_ACTIVE_DOMAIN_ID = os.environ.get('HTN_DOMAIN_ID', 'medical_htn').strip() or 'medical_htn'
-_DOMAIN_PACK = load_domain_pack(_ACTIVE_DOMAIN_ID, project_root=PROJECT_ROOT)
-_FGA_ENGINE = fga_policy.get_policy_engine(_ACTIVE_DOMAIN_ID, domain_pack=_DOMAIN_PACK)
 
 def get_password():
     pw = os.environ.get('NEO4J_PASSWORD')
@@ -232,7 +259,7 @@ def run_template(template_id, params):
     if template_id == 'T7_compare_guideline_versions':
         topic = (params.get('keyword') or '').strip()
         words = [w for w in topic.replace('，', ' ').replace(',', ' ').replace('、', ' ').split() if len(w) >= 2]
-        params['keywords'] = words or ([topic] if topic else ['血压'])
+        params['keywords'] = words or ([topic] if topic else [_DEFAULT_FALLBACK_KW])
         with driver().session(database='neo4j', default_access_mode='READ') as session:
             return rows_to_json(session.run(cypher, params))
     if template_id in ('T1_search_by_topic', 'T1_patient_safe'):
@@ -411,9 +438,9 @@ def get_evidence_refs(entity_name: str, limit: int = 10,
         return wrap([], 'get_evidence_refs', error=deny, caller=caller)
     try:
         limit = max(1, min(int(limit), 30))
-        cypher = ('MATCH (n {name: $name, graph_version: $gv}) '
-                  '-[:SUPPORTED_BY|EXTRACTED_FROM]->(f:EvidenceFragment) '
-                  'OPTIONAL MATCH (f)-[:PART_OF]->(d:GuidelineDocument) '
+        cypher = (f'MATCH (n {{name: $name, graph_version: $gv}}) '
+                  f'-[:SUPPORTED_BY|EXTRACTED_FROM]->(f:{_EVIDENCE_LABEL}) '
+                  f'OPTIONAL MATCH (f)-[:PART_OF]->(d:{_DOC_LABEL}) '
                   'RETURN n.name AS entity, labels(n)[0] AS entity_type, '
                   '       f.source_id AS source_id, f.chunk_id AS chunk_id, '
                   '       f.page AS page, f.section_no AS section, f.text AS quote, '
@@ -510,34 +537,28 @@ def compare_guideline_versions(topic: str, limit: int = 30,
         if ext_hit_gvs:
             fga_note['extension_graph_versions'] = ext_hit_gvs
         if policy.append_patient_disclaimer:
-            fga_note['patient_safety_notice'] = '以上为跨指南循证口径对照，个体控制目标与转诊判断请遵从主治医师意见。'
+            fga_note['patient_safety_notice'] = _FGA_ENGINE.public_disclaimer
         return wrap(topics_out, 'T7_compare_guideline_versions', caller=caller, fga_summary=fga_note, graph_version=gv)
     except Exception as e:
         return wrap([], 'T7_compare_guideline_versions', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
 
-@mcp.tool
-def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: int = 8,
+def _retrieve_evidence_bundle_impl(tool_name: str, topic: str, condition_name: str = '', limit: int = 8,
                                  include_kb_excerpts: bool = True,
                                  graph_version: str = '',
-                                 user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                                 user_account: str = '', user_groups: Optional[list] = None, tenant_id: str = '',
                                  user_name: str = '', tenant_name: str = '') -> str:
-    """一次调用并发取齐全通道循证证据包（检索类问题的首选首步，替代多轮手工拼装）：
-    ① graph_relations：T1 主题短词图谱关系（患者角色自动谓词下推 T1_patient_safe）；
-    ② condition_multihop：T2 疾病条件→管理动作多跳（condition_name 缺省时用 topic 兜底，支持高血压/骨质疏松症/骨关节炎/类风湿关节炎/强直性脊柱炎等）；
-    ③ version_conflicts：T7 跨指南双时序冲突仲裁（最多 2 主题，含显式 CONFLICTS_WITH 与权威仲裁规则）；
-    ④ guideline_excerpts：知识库原文摘录（ES 关键词检索，include_kb_excerpts 可关）。
-    返回紧凑 JSON，单包硬预算 ~4800 字符（超限自动裁剪低优先通道）；零命中通道如实记入 evidence_gaps，绝不静默吞掉。
-    user_account/user_groups/tenant_id 等为平台自动注入的可信身份（模型不可见），全通道统一执行 FGA 内容过滤与审计落盘。"""
+    """并发取齐全通道领域循证证据包的统一实现（DomainPack 驱动，支持高血压及任意迁移行业）。"""
     import time
     from concurrent.futures import ThreadPoolExecutor
+    user_groups = [] if user_groups is None else user_groups
     caller, policy, deny = _evaluate_caller(
-        'retrieve_htn_evidence_bundle', user_account, user_groups, tenant_id, user_name, tenant_name,
+        tool_name, user_account, user_groups, tenant_id, user_name, tenant_name,
         business_inputs={'topic': topic, 'condition_name': condition_name},
     )
     if deny:
-        return wrap({}, 'retrieve_htn_evidence_bundle', error=deny, caller=caller)
+        return wrap({}, tool_name, error=deny, caller=caller)
     if not (topic or '').strip():
-        return wrap({}, 'retrieve_htn_evidence_bundle', error='topic 不能为空', caller=caller)
+        return wrap({}, tool_name, error='topic 不能为空', caller=caller)
     t0 = time.time()
     try:
         limit = max(3, min(int(limit), 15))
@@ -573,15 +594,15 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
         def _t2():
             t = time.time()
             rows = run_template('T2_multihop_from_condition', {'condition_name': cond, 'limit': 24, 'gv': gv})
-            # 零信任 FGA：显式打标实体类（模板已返回 from_cls，此处保底防御），患者角色按策略拦截内部管理动作
+            # 零信任 FGA：显式打标实体类（模板已返回 from_cls，此处保底防御），公开受限角色按策略拦截内部动作类
             for r in rows:
-                r.setdefault('from_cls', 'ManagementAction')
+                r.setdefault('from_cls', _ACTION_CLASS)
             rows, _ = _FGA_ENGINE.filter_graph_results(rows, policy)
             if not rows and ext_gvs:
                 for egv in ext_gvs:
                     erows = run_template('T2_multihop_from_condition', {'condition_name': cond, 'limit': 24, 'gv': egv})
                     for r in erows:
-                        r.setdefault('from_cls', 'ManagementAction')
+                        r.setdefault('from_cls', _ACTION_CLASS)
                     erows, _ = _FGA_ENGINE.filter_graph_results(erows, policy)
                     if erows:
                         rows = erows
@@ -628,7 +649,7 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
                     src = h.get('_source') or {}
                     candidates.append({'title': str(src.get('filename') or src.get('title') or '')[:80],
                                        'excerpt': re.sub(r'\s+', ' ', str(src.get('content') or ''))[:220]})
-                # 零信任 FGA：公众边界词守卫（配备/分析仪/心电图机等）+ PII 脱敏，与图谱通道同策略
+                # 零信任 FGA：公众边界词守卫 + PII 脱敏，与图谱通道同策略
                 candidates, _ = _FGA_ENGINE.filter_graph_results(candidates, policy)
                 timings['kb_excerpts_s'] = round(time.time() - t, 3)
                 return candidates[:4]
@@ -674,11 +695,11 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
 
         gaps = []
         if not t1_rows:
-            gaps.append('graph_relations 零命中：请换 2~4 字临床短词重试')
+            gaps.append('graph_relations 零命中：请换 2~4 字领域核心短词重试')
         if not t2_rows:
-            gaps.append('condition_multihop 零命中：condition_name 需为确切疾病名（如"高血压"）或含它的短词')
+            gaps.append(f'condition_multihop 零命中：condition_name 需为确切主实体名（如"{_DEFAULT_FALLBACK_KW}"）或含它的短词')
         if not t7_topics:
-            gaps.append('version_conflicts 零命中：该主题暂无跨指南冲突条款登记')
+            gaps.append('version_conflicts 零命中：该主题暂无跨版本冲突条款登记')
         if include_kb_excerpts and not kb_rows and not channel_errors:
             gaps.append('guideline_excerpts 零命中：知识库无匹配原文，可改用 parse_scanned_page 定位扫描页')
 
@@ -697,7 +718,7 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
         }
         if ext_used:
             bundle['extension_graph_version'] = ext_used[0]
-        # 患者视角免责声明（与 compare_guideline_versions 对齐，Policy-as-Data 透出）
+        # 公开受限视角免责声明（Policy-as-Data 透出）
         if policy.append_patient_disclaimer:
             bundle['patient_safety_notice'] = _FGA_ENGINE.public_disclaimer
 
@@ -711,10 +732,9 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
                 + (f" ({trimmed_note})" if trimmed_note else "")
             )
 
-        # 分级保底 ≤4800 字符硬预算（审查整改 v4）：先压引文保四通道完整，再按配额缩条数（绝不把 KB 砍光），最后循环兜底
         BUDGET = 4800
         _rebuild_receipt()
-        text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+        text = wrap(bundle, tool_name, caller=caller, graph_version=gv)
         trim_steps = []
         if len(text) > BUDGET:
             for row in bundle['channels']['graph_relations'] + bundle['channels']['condition_multihop']:
@@ -732,7 +752,7 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
                         c['quote'] = c['quote'][:90] + '…'
             trim_steps.append('引文压缩')
             _rebuild_receipt('已按预算压缩')
-            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+            text = wrap(bundle, tool_name, caller=caller, graph_version=gv)
         if len(text) > BUDGET:
             bundle['channels']['graph_relations'] = bundle['channels']['graph_relations'][:6]
             bundle['channels']['condition_multihop'] = bundle['channels']['condition_multihop'][:5]
@@ -740,7 +760,7 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
             bundle['channels']['guideline_excerpts'] = bundle['channels']['guideline_excerpts'][:3]
             trim_steps.append('按配额缩减条数(t1≤6/t2≤5/t7≤1/kb≤3)')
             _rebuild_receipt('已按预算配额裁剪')
-            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+            text = wrap(bundle, tool_name, caller=caller, graph_version=gv)
         while len(text) > BUDGET:
             ch = bundle['channels']
             if len(ch['graph_relations']) > 3:
@@ -759,13 +779,46 @@ def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: in
                 trim_steps.append('二级硬预算截断')
             _rebuild_receipt('硬预算裁剪')
             bundle['budget_note'] = '超 4800 预算已分级裁剪：' + ' → '.join(trim_steps)
-            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+            text = wrap(bundle, tool_name, caller=caller, graph_version=gv)
         if trim_steps and 'budget_note' not in bundle:
             bundle['budget_note'] = '超 4800 预算已分级裁剪：' + ' → '.join(trim_steps)
-            text = wrap(bundle, 'retrieve_htn_evidence_bundle', caller=caller, graph_version=gv)
+            text = wrap(bundle, tool_name, caller=caller, graph_version=gv)
         return text
     except Exception as e:
-        return wrap({}, 'retrieve_htn_evidence_bundle', error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
+        return wrap({}, tool_name, error=f'{type(e).__name__}: {str(e)[:200]}', caller=caller)
+
+
+@mcp.tool
+def retrieve_htn_evidence_bundle(topic: str, condition_name: str = '', limit: int = 8,
+                                 include_kb_excerpts: bool = True,
+                                 graph_version: str = '',
+                                 user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                                 user_name: str = '', tenant_name: str = '') -> str:
+    """一次调用并发取齐全通道循证证据包（检索类问题的首选首步，替代多轮手工拼装；兼容高血压与七大慢病扩展版本）：
+    ① graph_relations：T1 主题短词图谱关系（公开受限角色自动谓词下推 T1_patient_safe）；
+    ② condition_multihop：T2 核心实体→管理动作多跳（condition_name 缺省时用 topic 兜底）；
+    ③ version_conflicts：T7 跨规范双时序冲突仲裁（最多 2 主题，含显式 CONFLICTS_WITH 与权威仲裁规则）；
+    ④ guideline_excerpts：知识库原文摘录（ES 关键词检索，include_kb_excerpts 可关）。
+    返回紧凑 JSON，单包硬预算 ~4800 字符；user_account/user_groups/tenant_id 为平台注入的可信身份，全通道执行 FGA 过滤与审计落盘。"""
+    return _retrieve_evidence_bundle_impl(
+        'retrieve_htn_evidence_bundle', topic, condition_name, limit, include_kb_excerpts,
+        graph_version, user_account, user_groups, tenant_id, user_name, tenant_name,
+    )
+
+
+@mcp.tool
+def retrieve_domain_evidence_bundle(topic: str, condition_name: str = '', limit: int = 8,
+                                    include_kb_excerpts: bool = True,
+                                    graph_version: str = '',
+                                    user_account: str = '', user_groups: list = [], tenant_id: str = '',
+                                    user_name: str = '', tenant_name: str = '') -> str:
+    """领域无关全通道循证证据包（由 DomainPack 驱动，支持医疗慢病、政务采购、金融风控、制造维保等多行业切换）：
+    并发拉取 graph_relations（T1）、condition_multihop（T2）、version_conflicts（T7）与 guideline_excerpts（ES），
+    按 4800 字符硬预算分级压缩，零命中如实记入 evidence_gaps 并执行零信任 FGA 内容过滤与审计留痕。"""
+    return _retrieve_evidence_bundle_impl(
+        'retrieve_domain_evidence_bundle', topic, condition_name, limit, include_kb_excerpts,
+        graph_version, user_account, user_groups, tenant_id, user_name, tenant_name,
+    )
 
 @mcp.tool
 def get_graph_schema(graph_version: str = '') -> str:
@@ -793,9 +846,9 @@ def _build_page_index():
     import fitz
     import requests as rq
     ds_key = _read_env('DEEPSEEK_API_KEY')
-    index = {}
     idx_path = PROJECT_ROOT / 'multimodal_ingest/page_index.json'
     index = None
+    retry = []
     if idx_path.exists():
         index = json.loads(idx_path.read_text(encoding='utf-8'))
         # 重试占位符页（上次网络/解析失败的）
@@ -809,7 +862,7 @@ def _build_page_index():
     s.trust_env = False
     if index is None:
         index = {sid: {'title': src['title'], 'pages': {}} for sid, src in VLM_SOURCES.items()}
-    retry_set = {(sid, pno) for sid, pno in retry} if index else set()
+    retry_set = {(sid, pno) for sid, pno in retry} if retry else set()
     for sid, src in VLM_SOURCES.items():
         doc = fitz.open(str(PROJECT_ROOT / src['path']))
         if sid not in index:
@@ -818,12 +871,13 @@ def _build_page_index():
             if retry_set and (sid, str(pno)) not in retry_set and str(pno) in index[sid]['pages']:
                 continue
             pix = doc[pno - 1].get_pixmap(dpi=100)
-            img_b64 = base64.b64encode(pix.tobytes('png')).decode('ascii')
+            img_b64 = base64.b64encode(pix.tobytes('jpeg')).decode('ascii')
             try:
                 r = s.post('https://api.deepseek.com/v1/chat/completions',
                            headers={'Authorization': f'Bearer {ds_key}',
                                     'Content-Type': 'application/json'},
                            json={'model': 'deepseek-flash', 'max_tokens': 500, 'effort': 'low',
+                                 'thinking': {'type': 'disabled'},
                                  'messages': [{'role': 'user', 'content': [
                                      {'type': 'image_url',
                                       'image_url': {'url': f'data:image/jpeg;base64,{img_b64}'}},
@@ -899,6 +953,7 @@ def parse_scanned_page(source_id: str, page: int) -> str:
                           headers={'Authorization': f'Bearer {ds_key}',
                                    'Content-Type': 'application/json; charset=utf-8'},
                           json={'model': 'deepseek-flash', 'max_tokens': 16000, 'effort': 'low',
+                                'thinking': {'type': 'disabled'},
                                 'messages': [{'role': 'user', 'content': [
                                     {'type': 'image_url',
                                      'image_url': {'url': f'data:image/jpeg;base64,{img_b64}'}},
@@ -949,11 +1004,7 @@ def search_scanned_image(query: str, top_k: int = 3) -> str:
         r.raise_for_status()
         data = r.json()
         hits = data.get('results', [])
-        doc_src = {'DOC-004': 'SRC-002', 'DOC-002': 'SRC-004',
-                   'DOC-003S': 'SRC-007', 'DOC-009': 'SRC-008', 'DOC-010': 'SRC-009',
-                   'DOC-001': 'SRC-010', 'DOC-006': 'SRC-011',
-                   # 扫描副本映射到原生版细读来源（同页配对，内容等价）
-                   'DOC-005S': 'SRC-004', 'DOC-003': 'SRC-007'}
+        doc_src = _DOMAIN_PACK.doc_to_parse_source
         out = []
         for h in hits:
             d = h.get('doc_id', '')
@@ -979,8 +1030,6 @@ def list_scanned_sources() -> str:
         return json.dumps({'request_schema_version': '1.0', 'sources': data}, ensure_ascii=False)
     except Exception as e:
         return json.dumps({'error': f'{type(e).__name__}: {str(e)[:200]}'}, ensure_ascii=False)
-
-KB_INDEX_NAME = '27-9b1f891640274c178a66adb66b6c8f13'  # 高血压健康管理知识库（ES 索引）
 
 @mcp.tool
 def ingest_text_to_kb(title: str, text: str,

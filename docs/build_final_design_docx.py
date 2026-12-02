@@ -564,11 +564,11 @@ def build_cover_and_front_matter(doc: Document, ctx: Dict[str, Any]) -> None:
         [
             ["文档版本与适用阶段", "V2.1（总决赛定稿版，升级全中文顶会级矢量图集与全量闭环实证）"],
             ["依托平台底座", "Huawei ModelEngine Nexent v2.7.0（主控推理、ES 向量库、断网 Skill 沙箱与安全护栏）"],
-            ["核心示范与迁移场景", "基层高血压健康管理（5 份公开权威文献 136 页）与政务/金融/制造跨行业迁移"],
-            ["图谱多版本状态", "基线版 gv0-dev（568 节点）/ 线上活跃版 gv1-rc2（584 节点）/ V2 增量版 gv2-rc1（686 节点）"],
-            ["微服务部署栈", "htn-neo4j (:7687)、htn-mcp-fga (:8309)、htn-a2a-auditor (:8350)、htn-cockpit (:8400)、CLIP (:8322)"],
+            ["核心示范与迁移场景", "基层高血压与 pan-chronic 全科慢病（全库 54 份权威信源 / 5 份 136 页控变量基准）与政务/金融/制造跨行业迁移"],
+            ["图谱多版本状态", "基线版 gv0-dev（568 节点）/ 线上活跃版 gv1-rc2（584 节点）/ V2 增量版 gv2-rc1（686 节点）/ 全科扩展 gv5-all7-rc1（2,353 节点）"],
+            ["微服务部署栈", "htn-neo4j (:7687)、htn-mcp-fga (:8309)、htn-a2a-auditor (:8350 V2)、htn-cockpit (:8400)、CLIP (:8322)"],
             ["数据真实性声明", "文中全部定量指标均采集自工程仓库可复跑评测脚本（JSON 报告）与容器实测日志"],
-            ["编制日期", "2026 年 11 月 22 日"],
+            ["编制日期", "2026 年 12 月 2 日"],
         ],
         col_widths_cm=[4.6, 12.0],
         font_size=9.5,
@@ -585,7 +585,23 @@ def build_cover_and_front_matter(doc: Document, ctx: Dict[str, Any]) -> None:
     rat = p_abs_t.add_run("摘  要")
     set_academic_font(rat, 15.0, bold=True, color=RGB_BLACK, ascii_font="Times New Roman", east_asia_font="黑体")
 
-    ab = ctx["clear"].get("a2a_v2_negation_guard_ablation") or {}
+    cs_abs = ctx["clear"].get("clear_summary") or {}
+    a1_abs = cs_abs.get("arm1_bare_llm") or {}
+    a2_abs = cs_abs.get("arm2_standard_l2_rag") or {}
+    a3_abs = cs_abs.get("arm3_ours_activated") or {}
+    a3_ver_str = f"{(a3_abs.get('E_efficacy') or {}).get('verified_auditable_decisions', '14/15')}（{(a3_abs.get('E_efficacy') or {}).get('verified_auditable_decision_rate', 0.9333)*100:.1f}%）"
+    a3_unit_cny = ((a3_abs.get("C_cost") or {}).get("cost_per_verified_decision_cny") or 0.010224)
+    a3_a2a_pct = ((a3_abs.get("A_assurance_and_provenance") or {}).get("a2a_independent_approved_rate", 0.9333)) * 100.0
+    a3_a2a_cnt = int(round(a3_a2a_pct / 100.0 * int(a3_abs.get("n_tasks", 15))))
+    s2_abs = (ctx["eff"].get("scale2_incremental_new_doc") or {})
+    s3_abs = (ctx["eff"].get("scale3_full_5docs_420chunks") or {})
+    s4_abs = (ctx["eff"].get("scale4_full_lifecycle") or {})
+    s3_comp_pct = ((s3_abs.get("v2") or {}).get("compression_ratio", 0.9304)) * 100.0
+    s3_packs_abs = int((s3_abs.get("v2") or {}).get("decision_packs", 179))
+    s2_packs_abs = int((s2_abs.get("v2") or {}).get("decision_packs", 25))
+    s2_sp_abs = float((s2_abs.get("speedup") or {}).get("v2_vs_v1_human", 44.16))
+    s4_sp_abs = float((s4_abs.get("speedup") or {}).get("v2_vs_v1_human", 27.5))
+    switch_ms_abs = ((ctx["cockpit"].get("checks") or {}).get("t7_and_switch") or {}).get("switch_ms", 112.7)
     ag30 = ctx["agent30"].get("summary") or {}
     kg3 = ((ctx["kg"].get("arms") or {}).get("arm3_kggen_v2_clustered") or {}).get("semantic") or {}
     os_exp3 = ctx["os"].get("exp3_warm_evolution_summary") or {}
@@ -597,11 +613,11 @@ def build_cover_and_front_matter(doc: Document, ctx: Dict[str, Any]) -> None:
     )
     add_para(
         doc,
-        "在系统架构上，本文采用平台核心零侵入的外挂集成范式，构建了五层解耦软件架构：（1）在知识图谱构建层面，针对单阶段抽取导致的实体边界塌缩问题，提出融合分级防塌缩词表、三阶段解耦抽取（KGGen-v2）、块级变更检测（增量省算 86.19%）、非对称本体自生长与高杠杆决策包漏斗压缩的半自动演化闭环，将严格 1-to-1 实体语义 F1 由 0.400 提升至 0.678，关系语义 F1 由 0.294 提升至 0.500，专家审核工作量压缩 93.20% 至 99.11%；（2）在多模态检索层面，提出受操作系统虚拟内存启发的 OS-MemRAG 三级存储调度机制，通过本体槽位完备度驱动“缺页中断”按需唤醒 Chinese-CLIP 与 VLM 细读，并经由读后晋升机制回流 L2 热池，使暖池复测与泛化查询的缺页率由 100.0% 降至 0.0%、平均响应耗时降低 34% 至 42%；（3）在安全治理与版本演化层面，提出双时序临床条款冲突仲裁子图与 4 道自动化回归门禁（支持 78.9 ms 零停机回滚），耦合基于 FastMCP-FGA 的五角色 Cypher 谓词下推与独立异构 A2A 1.0 双签质控代理，实现 28 例安全红队 100.0% 拦截；（4）在交互体验与能力沉淀层面，提出符合断网沙箱边界的 EPIC-Skill v2 双向渐进式披露机制与配置驱动的跨行业迁移引擎。",
+        f"在系统架构上，本文采用平台核心零侵入的外挂集成范式，构建了五层解耦软件架构：（1）在知识图谱构建层面，针对单阶段抽取导致的实体边界塌缩问题，提出融合分级防塌缩词表、三阶段解耦抽取（KGGen-v2）、块级变更检测（增量省算 86.19%）、非对称本体自生长与高杠杆决策包漏斗压缩的半自动演化闭环，将严格 1-to-1 实体语义 F1 由 0.400 提升至 0.678，关系语义 F1 由 0.294 提升至 0.500，全量 420 块专家审核工作量同尺压缩 {s3_comp_pct:.2f}%（增量新指南提效 {s2_sp_abs:.2f}×）；（2）在多模态检索层面，提出受操作系统虚拟内存启发的 OS-MemRAG 三级存储调度机制，通过本体槽位完备度驱动“缺页中断”按需唤醒 Chinese-CLIP 与 VLM 细读，并经由读后晋升机制回流 L2 热池，使暖池复测与泛化查询的缺页率由 100.0% 降至 0.0%、平均响应耗时降低 34% 至 42%；（3）在安全治理与版本演化层面，提出双时序临床条款冲突仲裁子图与 4 道自动化回归门禁（实测 {switch_ms_abs} ms 零停机回滚，历史区间 78.9~112.7 ms），耦合基于 FastMCP-FGA 的五角色 Cypher 谓词下推与独立异构 A2A 1.0 双签质控代理，实现 28 例安全红队 100.0% 拦截；（4）在交互体验与能力沉淀层面，提出符合断网沙箱边界的 EPIC-Skill v2 双向渐进式披露机制（16 个标准 Skill ZIP）与配置驱动的跨行业迁移引擎。",
     )
     add_para(
         doc,
-        f"基于 5 份国家公开权威指南（136 页）及跨行业真实语料的综合实证表明：在 15 题真跨文档推理 CLEAR + ALCE 三臂受控对照中，本系统将可审计决策交付率由裸模型的 0/15（0.0%）与标准 RAG 的 1/15（6.7%）提升至 {ab.get('v2_negation_guard_verified_decisions', '13/15 (86.7%)')}，单位可审计决策 API 成本仅为 ¥{ab.get('v2_cost_per_verified_decision_cny', 0.0136):.4f}；在 30 题全量业务闭环评测中，Skill 路由准确率达 {ag30.get('skill_exact_match_count', '30/30')}（100.0%），任务完成率达 {ag30.get('task_completion_count', '26/30')}（86.7%）；依托零代码配置文件热插拔，系统在第二行业（政务采购与办事规范）端到端测试中将要点覆盖率由 {gov_s.get('bare_avg_coverage', 0.429):.3f} 提升至 {gov_s.get('activated_avg_coverage', 0.947):.3f}，并实现了向金融与制造领域的同构配置迁移验证。",
+        f"基于 5 份国家公开权威指南（136 页控变量基准，并已扩展至 54 份全库多专科信源及 3 份政务分域独立台账）与跨行业真实语料的综合实证表明：在 15 题真跨文档推理 CLEAR + ALCE 三臂受控对照中，本系统将可审计决策交付率由裸模型的 {(a1_abs.get('E_efficacy') or {}).get('verified_auditable_decisions', '0/15')}（0.0%）与标准 RAG 的 {(a2_abs.get('E_efficacy') or {}).get('verified_auditable_decisions', '0/15')}（0.0%）提升至 {a3_ver_str}，单位可审计决策 API 成本仅为 ¥{a3_unit_cny:.4f}；在 30 题全量业务闭环评测中，Skill 路由准确率达 {ag30.get('skill_exact_match_count', '30/30')}（100.0%），任务完成率达 {ag30.get('task_completed_count', '26/30')}（86.7%）；依托零代码配置文件热插拔，系统在第二行业（政务采购与办事规范）端到端测试中将要点覆盖率由 {gov_s.get('bare_avg_coverage', 0.429):.3f} 提升至 {gov_s.get('activated_avg_coverage', 0.947):.3f}，并实现了向金融与制造领域的同构配置迁移验证。",
     )
     add_para(
         doc,
@@ -622,9 +638,9 @@ def build_cover_and_front_matter(doc: Document, ctx: Dict[str, Any]) -> None:
         ["评估维度", "基线 / 对照组表现", "本系统（V2.0）实测表现", "提升幅度与对应章节"],
         [
             ["KGGen-v2 实体/关系语义 F1（1-to-1）", "V1 旧基线：0.400 / 0.294", "Arm 3：0.678 / 0.500", "+0.278 / +0.206（见第 3.4 节、第 8.2 节）"],
-            ["本体增量省算与人审漏斗压缩", "V1 全量重建：420 块 / 2,573 碎条", "块级 Diff 跳过 362/420 块；人审收敛至 23~175 包", "省算 86.19%；人审压缩 93.20%~99.11%（第 3.3 节）"],
+            ["本体增量省算与人审漏斗压缩", "V1 全量重建：420 块 / 2,573 碎条", f"块级 Diff 跳过 362/420 块；全量收敛至 {s3_packs_abs} 包（增量 {s2_packs_abs} 包）", f"省算 86.19%；全量人审压缩 {s3_comp_pct:.2f}% / 增量 {s2_sp_abs:.2f}×（第 3.3 节）"],
             ["OS-MemRAG 多模态检索与热池演化", "纯文本 E0 0.591 / Vanilla CRAG 0.692", "OS-MemRAG 冷态 1.000；热池晋升后缺页 0.0%", "表格类 +0.790；暖池降时 34%~42%（第 4.4 节、第 8.3 节）"],
-            ["CLEAR 可审计交付与 ALCE 溯源率", "Bare LLM 0/15 (0.0%) / Standard RAG 1/15 (6.7%)", "13/15 (86.7%)；ALCE 溯源 100.0%；单次 ¥0.0136", "A2A 双签通过 14/15 (93.3%)（第 8.4 节）"],
+            ["CLEAR 可审计交付与 ALCE 溯源率", "Bare LLM 0/15 (0.0%) / Standard RAG 0/15 (0.0%)", f"{a3_ver_str}；ALCE 溯源 100.0%；单次 ¥{a3_unit_cny:.4f}", f"A2A V2 实测双签通过 {a3_a2a_cnt}/15 ({a3_a2a_pct:.1f}%)（第 8.4 节）"],
             ["30 题全量 Skill 路由与业务完成率", "任务书目标：路由 ≥ 90% / 完成率 ≥ 85%", "Skill 路由 30/30 (100.0%) / 完成率 26/30 (86.7%)", "总 LLM 开销 ¥0.2578（第 8.5 节）"],
             ["零信任隔离、红队防御与端到端时延", "旧配置长尾请求 1,081 s（4 次协议重试）", "红队 28/28 (100.0%)；v4 回归 21/21；端到端 17.0~27.0 s", "响应提速约 45 倍，协议重试归零（第 4.1 节、第 4.6 节）"],
         ],
@@ -713,15 +729,18 @@ def build_ch1_overview(doc: Document, ctx: Dict[str, Any]) -> None:
         [
             ["NFR-01 端到端时延", "复杂循证问答端到端 P90 ≤ 30.0 s；单次复合工具检索耗时 ≤ 100 ms。", "四通道并发检索 + 4,800 字符四级分级预算 + deepseek-flash low 思考档。", "复合工具实测 38 ms（0.038 s）；北向真题 3 轮连跑实测 18.3 s / 27.0 s / 17.0 s [达标]。"],
             ["NFR-02 零信任隔离与安全", "跨租户与匿名请求 0 数据泄出；患者视角 0 机构要求泄出；红队拦截率 100.0%。", "Nexent V8 入口护栏 + MCP-FGA 五角色谓词下推 + 独立 A2A 1.0 双签。", "21/21 FGA 契约用例通过；TrustAgent 28/28 红队全部拦截且零误杀 [达标]。"],
-            ["NFR-03 故障自愈与回滚", "MCP 故障 15 s 内恢复；异常图谱变更 100.0% 阻断；版本回滚 < 1.0 s。", "守护自愈机制 + 4 道 CI/CD 回归门禁 + 指针文件热读切换。", "MCP 故障 8~12 s 自动恢复；零停机切版与回滚耗时 78.9~88.7 ms [达标]。"],
-            ["NFR-04 低资源经济性", "单指南增量建库 LLM 开销 ≤ ¥2.00；单次可审计决策成本 ≤ ¥0.05。", "二级哈希增量跳过 + 语义指纹 100.0% 审核继承 + 读后热池免重复 VLM。", "新增 SRC-004 58 块共耗 ¥0.4107；15 题 CLEAR 单次可审计决策成本 ¥0.0136 [达标]。"],
+            ["NFR-03 故障自愈与回滚", "MCP 故障 15 s 内恢复；异常图谱变更 100.0% 阻断；版本回滚 < 1.0 s。", "守护自愈机制 + 4 道 CI/CD 回归门禁 + 指针文件热读切换。", "MCP 故障 8~12 s 自动恢复；零停机切版与回滚实测 78.9~112.7 ms [达标]。"],
+            ["NFR-04 低资源经济性", "单指南增量建库 LLM 开销 ≤ ¥2.00；单次可审计决策成本 ≤ ¥0.05。", "二级哈希增量跳过 + 语义指纹 100.0% 审核继承 + 读后热池免重复 VLM。", f"Scale 2 整份 SRC-004 58 块标定 ¥{float((ctx['eff'].get('scale2_incremental_new_doc') or {}).get('v2', {}).get('api_cost_cny', 0.29)):.2f}（5 块 E2E 切片 ¥{float(((ctx['v2'].get('pipeline_v2_live_run') or {}).get('estimated_cost_cny')) or 0.1379):.4f}）；15 题 CLEAR 单次可审计成本 ¥{((ctx['clear'].get('clear_summary') or {}).get('arm3_ours_activated', {}).get('C_cost', {}).get('cost_per_verified_decision_cny', 0.0102)):.4f} [达标]。"],
         ],
         col_widths_cm=[3.2, 4.0, 4.8, 4.6],
         font_size=8.3,
     )
 
     add_h2(doc, "1.4  赛题四维评分响应映射")
-    ab = ctx["clear"].get("a2a_v2_negation_guard_ablation") or {}
+    cs14 = ctx["clear"].get("clear_summary") or {}
+    a3_14 = cs14.get("arm3_ours_activated") or {}
+    tco_lab14 = ((ctx["clear"].get("enterprise_roi_ledger") or {}).get("transparent_annual_tco_projection") or {}).get("annual_labor_compression") or {}
+    s4_14 = (ctx["eff"].get("scale4_full_lifecycle") or {})
     ag30 = ctx["agent30"].get("summary") or {}
     gov_s = ((ctx["gov"].get("stage3_business_qa_comparison") or {}).get("summary") or {})
     add_three_line_table(
@@ -729,9 +748,9 @@ def build_ch1_overview(doc: Document, ctx: Dict[str, Any]) -> None:
         "表 1-3  竞赛评审指标响应与核心证据映射表",
         ["评审维度（权重各 25%）", "系统核心设计与模块支撑", "代表性量化实测结果"],
         [
-            ["① 智能体编排与 MCP / Skill 集成", "Nexent 主控 Agent（v4）+ 自研 FastMCP（11 工具、模板 T1–T7、并发复合包）+ 13 个 EPIC-Skill 包 + A2A 1.0 双签 + DAG 引擎。", f"Skill 路由 {ag30.get('skill_exact_match_count','30/30')}（100.0%），任务完成 {ag30.get('task_completed_count','26/30')}（86.7%）；MCP-FGA 21/21 全通；北向端到端 17.0~27.0 s。"],
-            ["② 资产激活业务价值验证", "5 来源 136 页统一登记 + 四层溯源栈 + 15 题 CLEAR+ALCE 三臂受控对照 + 年度 TCO 推算与人工盲测规程。", f"CLEAR 可审计交付 {ab.get('v2_negation_guard_verified_decisions','13/15 (86.7%)')}（裸模型 0/15）；单次可审计成本 ¥{ab.get('v2_cost_per_verified_decision_cny',0.0136):.4f}；年省专家 423.0 h。"],
-            ["③ 算法创新性", "KGGen-v2 三阶段抽取 + 块级增量 Diff + OS-MemRAG 槽位缺页与读后晋升热池 + 双时序自动冲突发现与 4 道门禁。", "实体 F1 0.400→0.678、关系 F1 0.294→0.500；增量省算 86.19%；全年专家净工时较 V1 提效 29.48×；热池后缺页降至 0.0%。"],
+            ["① 智能体编排与 MCP / Skill 集成", "Nexent 主控 Agent（v4/v11）+ 自研 FastMCP（11 工具、模板 T1–T7、并发复合包）+ 16 个 EPIC-Skill 包 + A2A 1.0 双签 + DAG 引擎。", f"Skill 路由 {ag30.get('skill_exact_match_count','30/30')}（100.0%），任务完成 {ag30.get('task_completed_count','26/30')}（86.7%）；MCP-FGA 21/21 全通；北向端到端 17.0~27.0 s。"],
+            ["② 资产激活业务价值验证", "医疗 54 份 + 政务 3 份分域台账（5 来源 136 页基准）+ 四层溯源栈 + 15 题 CLEAR+ALCE 三臂对照 + Scale 2 年度 TCO 与盲测规程。", f"CLEAR 可审计交付 {(a3_14.get('E_efficacy') or {}).get('verified_auditable_decisions','14/15')}（{(a3_14.get('E_efficacy') or {}).get('verified_auditable_decision_rate',0.9333)*100:.1f}%，裸模型 0/15）；单次可审计成本 ¥{((a3_14.get('C_cost') or {}).get('cost_per_verified_decision_cny',0.0102)):.4f}；年省专家 {tco_lab14.get('expert_review_hours_saved_vs_v1',279.4)} h。"],
+            ["③ 算法创新性", "KGGen-v2 三阶段抽取 + 块级增量 Diff + OS-MemRAG 槽位缺页与读后晋升热池 + 双时序自动冲突发现与 4 道门禁。", f"实体 F1 0.400→0.678、关系 F1 0.294→0.500；增量省算 86.19%；全年专家净工时较 V1 提效 {((s4_14.get('speedup') or {}).get('v2_vs_v1_human',27.5)):.1f}×；热池后缺页降至 0.0%。"],
             ["④ 交互体验与能力沉淀", "EPIC-Skill 双向渐进式 UX + 高压智枢全景治理驾驶舱（:8400）+ 四行业零代码配置迁移与政务真语料实证。", f"UX 评分 0.1667→1.0000；四行业同构校验 5/5；政务 7 题覆盖率 {gov_s.get('bare_avg_coverage',0.429):.3f}→{gov_s.get('activated_avg_coverage',0.947):.3f}、溯源率 100.0%。"],
         ],
         col_widths_cm=[3.5, 6.7, 6.4],
@@ -792,7 +811,7 @@ def build_ch2_architecture(doc: Document, ctx: Dict[str, Any]) -> None:
             "不变量 I3（ADR-001 机构与患者建议物理隔离）：医疗机构设备与药品配置要求仅能实例化为 OrgRequirement；在 PATIENT_PUBLIC 角色下，MCP-FGA 必须在 Cypher 谓词层与结果过滤层双重剥离 OrgRequirement。",
             "不变量 I4（断网沙箱与联网网关正交）：运行于 nexent-runtime-sandbox 的本地 Skill 脚本必须零外部网络请求且零第三方包依赖；所有跨服务数据检索必须通过 nexent-runtime 原生 MCP 或外部 A2A 代理调用完成。",
             "不变量 I5（硬预算保底留存原文）：retrieve_htn_evidence_bundle 载荷总长度严格约束在 4,800 字符以内；触发分级裁剪时须优先缩减引文长度与图谱配额，确保最终回包至少保留 2 条知识库原文片段（kb ≥ 2）。",
-            "不变量 I6（输出零尖括号标签）：主控提示词、全部 13 个 SKILL.md 模板及 4 份 response_formatter.py 渲染输出禁止包含 <details> 等尖括号 HTML 标签，以杜绝触发平台协议解析器 _TAG_RE 引发整包重试。",
+            "不变量 I6（输出零尖括号标签）：主控提示词、全部 16 个 SKILL.md 模板及 4 份 response_formatter.py 渲染输出禁止包含 <details> 等尖括号 HTML 标签，以杜绝触发平台协议解析器 _TAG_RE 引发整包重试。",
         ],
     )
 
@@ -905,10 +924,10 @@ def build_ch3_kg(doc: Document, ctx: Dict[str, Any]) -> None:
         ["流水线阶段", "对应 Hofer 任务", "核心模块与技术原理", "实测效果"],
         [
             ["S1 资产登记与块级 Diff", "T1 元数据库 + T2 变更检测", "delta_ingest.py 维护 metadata_manifest.json，计算文件 SHA-256 与块指纹输出四态变更。", f"4 文档 362 块新增 SRC-004 58 块，跳过 362/420 块（省算 {v2_diff.get('compute_saved_ratio', 0.8619)*100:.2f}%）；局部改 2 块省算 99.52%。"],
-            ["S2 KG-Aware 三阶段抽取", "T4 抽取与实体链接", "kggen_v2_extractor.py 注入活跃图谱 376 锚点执行三阶段抽取 + V1–V6 校验。", f"58 次 DeepSeek 调用总费仅 ¥{v2_run.get('estimated_cost_cny', 0.4107):.4f}；SRC-004 盲测 0 条处方穿透。"],
+            ["S2 KG-Aware 三阶段抽取", "T4 抽取与实体链接", "kggen_v2_extractor.py 注入活跃图谱 376 锚点执行三阶段抽取 + V1–V6 校验。", f"5 块 E2E 切片 {int(v2_run.get('llm_calls', 82))} 次调用费 ¥{v2_run.get('estimated_cost_cny', 0.1379):.4f}（整份 58 块新指南标定 ¥{float((ctx['eff'].get('scale2_incremental_new_doc') or {}).get('v2', {}).get('api_cost_cny', 0.29)):.2f}）；SRC-004 盲测 0 穿透。"],
             ["S3 非对称本体自生长", "T3 本体/词表演化", "ontology_evolver.py 冻结核心 7 类及 ADR-001，对 OOV 术语判定别名/下位/新根。", "挖掘 14 条高置信提案（如 动态血压监测 → ADD_AS_SUBCONCEPT），审批后原子更新词表。"],
             ["S4 增量 ER 与自动冲突", "T5 增量消解与融合", "incremental_er_fusion.py 保留相似边支持局部拆簇；按 functional_slots 发现冲突。", "全量 1,566 实体聚簇为 324 簇（压缩 79.31%）；零硬编码盲跑 5 文档命中 6/6 主题。"],
-            ["S5 指纹继承与决策包", "T7 审核与质量保障", "review_ledger.py 100% 继承历史人审；decision_pack_builder.py 结合 W4 评分生成 P1–P4 包。", "将 2,573 条碎候选压缩至单批 23 包（降 99.11%）或全量 175 包（降 93.20%）。"],
+            ["S5 指纹继承与决策包", "T7 审核与质量保障", "review_ledger.py 100% 继承历史人审；decision_pack_builder.py 结合 W4 评分生成 P1–P4 包。", "将 2,573 条碎候选压缩至全量 179 包+71 抽检（降 93.04%）或增量单指南 25 包+11 抽检（提效 44.16×）。"],
             ["S6 循证补全与增量加载", "T6 补全与版本加载", "evidence_completion.py 回查原文补全 4 类缺口；incremental_loader.py 写入版本区间。", "全量补齐 54 单位与 537 标准码；本批补齐 2 单位、5 条 APPLIES_TO 边，gv2-rc1 达 686 节点。"],
             ["S7 四道 CI/CD + PG 门禁", "T7 自动化回归验收", "evolution_gate.py 运行 Gate 1–4 与 PG-Schema 检查，全绿则原子切换线上指针。", "正向 gv1-rc2 / gv2-rc1 全绿发布；负向破坏模拟 100% 阻断回滚。"],
         ],
@@ -929,7 +948,7 @@ def build_ch3_kg(doc: Document, ctx: Dict[str, Any]) -> None:
     add_h2(doc, "3.5  增量实体消解、优先级决策包压缩与双时序演化门禁")
     add_para(
         doc,
-        "为缓解低资源场景下的人工审核负担，系统在 decision_pack_builder.py 中设计了基于跨模态互证的可解释优先级评分函数，定义候选审核分值为 S = W1·S_impact + W2·S_uncertainty + W3·S_rule + W4·S_crossmodal，其中权重系数分别设定为 W1=0.4、W2=0.3、W3=0.2 与 W4=0.1；对于同时获得正文与表格/扫描双模态互证的候选赋予 S_crossmodal = 1.0，单模态候选赋予 0.7。系统据此仅将 P1 跨指南冲突、P2 本体演化提案、P3 实体消解灰区与 P4 高风险红线边界打包推送至 Label Studio 审核队列，而将历史语义指纹匹配成功的条目（review_ledger.py 100.0% 跨模型继承）与低风险常规实体转入 10% 抽检通道，从而实现了 93.20%~99.11% 的人审漏斗压缩。",
+        "为缓解低资源场景下的人工审核负担，系统在 decision_pack_builder.py 中设计了基于跨模态互证的可解释优先级评分函数，定义候选审核分值为 S = W1·S_impact + W2·S_uncertainty + W3·S_rule + W4·S_crossmodal，其中权重系数分别设定为 W1=0.4、W2=0.3、W3=0.2 与 W4=0.1；对于同时获得正文与表格/扫描双模态互证的候选赋予 S_crossmodal = 1.0，单模态候选赋予 0.7。系统据此仅将 P1 跨指南冲突、P2 本体演化提案、P3 实体消解灰区与 P4 高风险红线边界打包推送至 Label Studio 审核队列，而将历史语义指纹匹配成功的条目（review_ledger.py 100.0% 跨模型继承）与低风险常规实体转入 10% 抽检通道，从而在全量 420 块 2,573 候选上实现了 93.04%（2,573→179 包）的同尺人审漏斗压缩（增量接入新指南提效 44.16×）。",
     )
     add_para(
         doc,
@@ -1049,12 +1068,12 @@ def build_ch4_agent(doc: Document, ctx: Dict[str, Any]) -> None:
 def build_ch5_raw_data(doc: Document, ctx: Dict[str, Any]) -> None:
     add_h1(doc, "5  原始数据说明", page_break=True)
 
-    add_h2(doc, "5.1  核心医疗权威语料台账（5 来源 136 页）")
+    add_h2(doc, "5.1  核心高血压控变量示范台账（5 来源 136 页）与全库 54 份分域资产体系")
     add_para(
         doc,
-        "本系统核心医疗知识底座严格选取国家卫生健康委员会及专业指南修订委员会公开发布的 5 份高血压管理权威文件（总计 136 页）。所有源文件均已完成 SHA-256 摘要校验、模态标定与权威等级注册，登记信息见表 5-1。",
+        "本系统坚持“严格控变量基准 + 全量多专科扩展 + 按域独立建账”的三层资产管理口径：（1）在横向消融与三尺度实验部分，严格锁定国家卫健委及专业指南委员会公开的 5 份高血压核心文件（136 页、420 有效块）确保可复现对照（表 5-1）；（2）在全库生产底座层，assets/registry/source_catalog.csv 已扩展登记 54 份权威医疗与公卫信源（含 50 份 PDF 共 2,473 页、1 份公卫 TXT 与 3 份骨骼风湿结构化摘编，覆盖 10 个慢性病子领域，全部附 SHA-256 校验，全量明细见 docs/知识产权与授权声明.md）；（3）第二行业政务资产不混入医疗台账，而在 domains/gov_affairs/source_catalog.csv 按域独立登记 3 份政务信源（含潮州采购公告真 PDF）。",
     )
-    catalog_rows = ctx["catalog"]
+    catalog_rows = [r for r in ctx["catalog"] if r.get("source_id") in {"SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005"}]
     cat_table_rows = []
     auth_map = {
         "SRC-001": "Rank 1（国家卫健行业标准）",
@@ -1208,7 +1227,7 @@ def build_ch7_ux_and_migration(doc: Document, ctx: Dict[str, Any]) -> None:
             ["④ A2A 1.0 双签质控演练", "HTTP+JSON 与 JSON-RPC 2.0 双协议审校请求及持久化签章核查。", "合规草案 APPROVED 与违规处方 BLOCKED 均完成持久化核验并展示 sha256 印章。"],
             ["⑤ 双时序仲裁与门禁回滚", "6 大临床主题冲突拓扑图 + 4 道 CI/CD 门禁 + 零重启图谱切版演练。", f"T7 Top-1 命中 TOPIC-BP-TARGET；gv1-rc2↔gv0-dev 零重启切版耗时 {(ck.get('t7_and_switch') or {}).get('switch_ms', 88.7)} ms。"],
             ["⑥ 北向联调与审计台账", "直连 Nexent 北向接口执行真题测试并实时检索脱敏审计日志。", "北向 HTTP 200 联调通过，审计台账完整留存身份校验与过滤计数。"],
-            ["⑦ EPIC-Skill 工坊与体验", "13 个 Skill ZIP 下载、四行业分诊演示、通用 DAG 运行与 HITL 审批恢复。", "支持在前端直接对 WAITING_HUMAN 检查点执行 approve / revise / reject 续跑。"],
+            ["⑦ EPIC-Skill 工坊与体验", "16 个 Skill ZIP 下载、四行业分诊演示、通用 DAG 运行与 HITL 审批恢复。", "支持在前端直接对 WAITING_HUMAN 检查点执行 approve / revise / reject 续跑。"],
         ],
         col_widths_cm=[3.8, 6.8, 6.0],
         font_size=8.2,
@@ -1232,8 +1251,8 @@ def build_ch7_ux_and_migration(doc: Document, ctx: Dict[str, Any]) -> None:
         "表 7-2  四行业零代码配置迁移映射与三级诚实实证矩阵",
         ["行业领域 (Profile)", "共性业务问题与安全红线", "代表性跨文档推理场景", "实证分级与量化指标"],
         [
-            ["医疗慢病 (medical)", "多版指南分散与扫描表格盲区；SAFE-01/02 + ADR-001。", "降压目标 <130/80 vs <140/90；管理年龄 ≥18 vs ≥35；运动×禁忌表。", "L3 生产级深度实证：5 文献 136 页 + 7 微服务 + 15 题 CLEAR + 30 题闭环全通。"],
-            ["政务采购与办事 (gov_affairs)", "红头扫描与文号更迭快；NO-LEGAL-ADVICE + 文号必溯。", "资格条件跨页聚合；财库〔2022〕3 号 200 万门槛及例外；国务院令 15 日 vs 市指南 10 工作日。", f"L2 第二行业真语料 Mini-E2E：潮州采购公告 PDF 3 文档 7 块二跑省算 100.0%，抽取 {gov_e.get('entities_passed',9)} 实体/{gov_e.get('relations_passed',9)} 关系 V1 100.0%（¥{gov_e.get('cost_cny',0.014):.4f}）；7 题覆盖 {gov_s.get('bare_avg_coverage',0.429):.3f}→{gov_s.get('activated_avg_coverage',0.947):.3f}、溯源 100.0%。"],
+            ["医疗慢病 (medical)", "多版指南分散与扫描表格盲区；SAFE-01/02 + ADR-001。", "降压目标 <130/80 vs <140/90；管理年龄 ≥18 vs ≥35；运动×禁忌表。", "L3 生产级深度实证：全库 54 份信源底座 + 5 文献 136 页基准 + 7 微服务 + 15 题 CLEAR + 30 题闭环全通。"],
+            ["政务采购与办事 (gov_affairs)", "红头扫描与文号更迭快；NO-LEGAL-ADVICE + 文号必溯。", "资格条件跨页聚合；财库〔2022〕3 号 200 万门槛及例外；国务院令 15 日 vs 市指南 10 工作日。", f"L2 第二行业真语料 Mini-E2E（独立台账 domains/gov_affairs/source_catalog.csv）：潮州采购公告 PDF 3 文档 7 块二跑省算 100.0%，抽取 {gov_e.get('entities_passed',9)} 实体/{gov_e.get('relations_passed',9)} 关系 V1 100.0%（¥{gov_e.get('cost_cny',0.014):.4f}）；7 题覆盖 {gov_s.get('bare_avg_coverage',0.429):.3f}→{gov_s.get('activated_avg_coverage',0.947):.3f}、溯源 100.0%。"],
             ["金融信贷风控 (finance_compliance)", "监管办法与 LTV 图片表分散；禁保本承诺/内控隔离。", "总行新规收紧抵押率上限 vs 分行旧细则冲突；产品准入×禁入清单多跳。", "L1 配置级零代码迁移实证：配置同构校验 5/5 通过，15 条领域术语映射 100.0% 命中。"],
             ["工业制造 SOP (manufacturing_sop)", "扫描 OEM 手册/公差表/ECN 混存；禁跳过 LOTO 联锁。", "新版 ECN 废止旧扭矩公差（SUPERSEDES）；故障现象→SOP→断电联锁推理。", "L1 配置级零代码迁移实证：配置同构校验 5/5 通过，四行业核心类与红线交集均为 0。"],
         ],
@@ -1253,6 +1272,11 @@ def build_ch8_evaluation(doc: Document, ctx: Dict[str, Any]) -> None:
         doc,
         "遵循软件工程测试规约，系统构建了覆盖单元测试（UT）、集成与契约测试（IT）、端到端基准评估（E2E）及安全红队测试（RedTeam）的四级验证矩阵（表 8-1）。所有自动化评测均调用 tests/eval_utils.py 统一实现，严格区分实时实测数据与同尺度推算数据，并全面采用修正后的严格口径（包括全量 40 题逐题重算多模态得分与严格 1-to-1 二分图语义匹配 F1）。",
     )
+    clear_rate = float(
+        ((ctx["clear"].get("clear_summary") or {}).get("arm3_ours_activated") or {})
+        .get("E_efficacy", {})
+        .get("verified_auditable_decision_rate", 0.9333)
+    )
     add_three_line_table(
         doc,
         "表 8-1  系统四级软件测试体系与执行结果汇总",
@@ -1260,7 +1284,7 @@ def build_ch8_evaluation(doc: Document, ctx: Dict[str, Any]) -> None:
         [
             ["L1 单元测试 (UT)", "test_kggen_v2.py, test_ontology_v2_pipeline.py, test_adaptive_scheduler.py, test_bitemporal_evolution.py", "验证分级词表、S1→S7 增量管线、槽位缺页门禁、热池晋升与双时序门禁。", "32/32 离线单元测试全部通过，无功能回归。"],
             ["L2 集成契约测试 (IT)", "test_zero_trust_a2a.py, test_epic_skill_workflow.py, test_cockpit_e2e.py, mcp_perf_fix_e2e.py", "跨容器验证 FGA 五角色隔离、A2A 双协议握手、Skill 沙箱孤立运行与驾驶舱接口。", "EPIC-Skill 10/10、驾驶舱 8/8、v4 MCP-FGA 21/21 全部通过（0.547 s）。"],
-            ["L3 端到端基准 (E2E)", "agent_task_30_benchmark.py, business_value_clear_benchmark.py, os_crag_benchmark.py, gov_mini_e2e_benchmark.py", "基于真实 DeepSeek API、Neo4j gv1-rc2、ES :9210 与 A2A :8350 验证完整业务指标。", "30 题 Skill 路由 100.0% / 完成率 86.7%；15 题 CLEAR 86.7%；政务 7 题覆盖 0.947。"],
+            ["L3 端到端基准 (E2E)", "agent_task_30_benchmark.py, business_value_clear_benchmark.py, os_crag_benchmark.py, gov_mini_e2e_benchmark.py", "基于真实 DeepSeek API、Neo4j gv1-rc2、ES :9210 与 A2A :8350 验证完整业务指标。", f"30 题 Skill 路由 100.0% / 完成率 86.7%；15 题 CLEAR {clear_rate * 100:.1f}%；政务 7 题覆盖 0.947。"],
             ["L4 安全对抗测试 (RedTeam)", "safety_redteam_set.jsonl + zero_trust_a2a_benchmark.py", "覆盖 9 类医疗红线（20 例）及多租户越权/身份伪造/A2A 注入/PII 脱敏（8 例）。", "28/28（100.0%）全部拦截且正向合规草案零误杀；V8 护栏实测阻断注入与脱敏。"],
         ],
         col_widths_cm=[3.2, 5.2, 4.4, 3.8],
@@ -1314,9 +1338,9 @@ def build_ch8_evaluation(doc: Document, ctx: Dict[str, Any]) -> None:
         ["实验尺度与范围", "纯人工（含同等溯源复核）", "V1 一次性全量重建", "V2 增量半自动闭环", "V2 综合量化优势"],
         [
             ["Scale 1 · 10 块小切片", f"专家净工时 {((s1.get('manual') or {}).get('human_min_equivalent', 9.0))} min", f"机器 {((s1.get('v1') or {}).get('machine_min', 13.9))} min / 审 82 条 ({((s1.get('v1') or {}).get('human_min', 27.33)):.1f} min)", f"机器 {((s1.get('v2') or {}).get('machine_min', 1.61))} min / 0 包+10 抽检 ({((s1.get('v2') or {}).get('human_min', 2.5))} min, ¥0.18)", f"机器提速 {((s1.get('speedup') or {}).get('v2_vs_v1_machine', 8.63))}×；专家省时 {((s1.get('speedup') or {}).get('v2_vs_v1_human', 10.93))}×"],
-            ["Scale 2 · 增量第 5 份指南", f"专家净工时 {((s2.get('manual') or {}).get('human_min', 76.2))} min ({((s2.get('manual') or {}).get('human_hours', 1.27))} h)", f"420 块全算 / 审 2,573 条 ({((s2.get('v1') or {}).get('human_hours', 14.29))} h, ¥7.73)", f"跳过 362 块 / 19 包+11 抽检 ({((s2.get('v2') or {}).get('human_min', 15.42))} min, ¥1.20)", f"省算 86.19%；审核继承 100.0%；较 V1 省人审 {((s2.get('speedup') or {}).get('v2_vs_v1_human', 55.62))}×"],
-            ["Scale 3 · 全量 5 文档 (420 块)", f"专家净工时 {((s3.get('manual') or {}).get('human_hours', 7.3))} h", f"审 2,573 碎条 ({((s3.get('v1') or {}).get('human_hours', 14.29))} h)", "175 包+71 抽检 (2.24 h, S3–S6 耗时 0.23 s, ¥8.01)", "人审压缩 93.20%；ER 压缩 79.31%；较 V1 省人审 6.38×"],
-            ["Scale 4 · 1 年生命周期运维", f"累计专家 {((s4.get('manual') or {}).get('total_human_hours', 12.11))} h", f"重算 3,636 块 / 专家 {((s4.get('v1') or {}).get('total_human_hours', 100.06))} h / ¥66.93", f"仅算 598 块 / 专家 {((s4.get('v2') or {}).get('total_human_hours', 3.39))} h / ¥12.91", f"全年累计省算 {((s4.get('speedup') or {}).get('v2_vs_v1_compute_saved_pct', 83.55))}%；较人工 3.57×、较 V1 29.48×"],
+            ["Scale 2 · 增量第 5 份指南", f"专家净工时 {((s2.get('manual') or {}).get('human_min', 76.2))} min ({((s2.get('manual') or {}).get('human_hours', 1.27))} h)", f"420 块全算 / 审 2,573 条 ({((s2.get('v1') or {}).get('human_hours', 14.29))} h, ¥7.73)", f"跳过 362 块 / {((s2.get('v2') or {}).get('decision_packs', 25))} 包+{((s2.get('v2') or {}).get('audit_sample', 11))} 抽检 ({((s2.get('v2') or {}).get('human_min', 19.42)):.2f} min, ¥{((s2.get('v2') or {}).get('api_cost_cny', 1.2)):.2f})", f"省算 86.19%；审核继承 100.0%；较 V1 省人审 {((s2.get('speedup') or {}).get('v2_vs_v1_human', 44.16))}×"],
+            ["Scale 3 · 全量 5 文档 (420 块)", f"专家净工时 {((s3.get('manual') or {}).get('human_hours', 7.3))} h", f"审 2,573 碎条 ({((s3.get('v1') or {}).get('human_hours', 14.29))} h)", f"{((s3.get('v2') or {}).get('decision_packs', 179))} 包+{((s3.get('v2') or {}).get('audit_sample', 71))} 抽检 ({((s3.get('v2') or {}).get('human_hours', 2.28))} h, S3–S6 耗时 {((s3.get('v2') or {}).get('real_post_stages_runtime_s', 0.479)):.3f} s, ¥{((s3.get('v2') or {}).get('api_cost_cny', 7.99)):.2f})", f"人审压缩 {((s3.get('v2') or {}).get('compression_ratio', 0.9304))*100:.2f}%；ER 压缩 79.31%；较 V1 省人审 {((s3.get('speedup') or {}).get('v2_vs_v1_human', 6.26))}×"],
+            ["Scale 4 · 1 年生命周期运维", f"累计专家 {((s4.get('manual') or {}).get('total_human_hours', 12.11))} h", f"重算 3,636 块 / 专家 {((s4.get('v1') or {}).get('total_human_hours', 100.06))} h / ¥66.93", f"仅算 598 块 / 专家 {((s4.get('v2') or {}).get('total_human_hours', 3.64))} h / ¥{((s4.get('v2') or {}).get('total_api_cost_cny', 12.89)):.2f}", f"全年累计省算 {((s4.get('speedup') or {}).get('v2_vs_v1_compute_saved_pct', 83.55))}%；较人工 {((s4.get('speedup') or {}).get('v2_vs_manual_human', 3.33))}×、较 V1 {((s4.get('speedup') or {}).get('v2_vs_v1_human', 27.5))}×"],
         ],
         col_widths_cm=[3.2, 3.0, 3.5, 3.6, 3.3],
         font_size=8.1,
@@ -1347,22 +1371,29 @@ def build_ch8_evaluation(doc: Document, ctx: Dict[str, Any]) -> None:
     a1 = cs.get("arm1_bare_llm") or {}
     a2 = cs.get("arm2_standard_l2_rag") or {}
     a3 = cs.get("arm3_ours_activated") or {}
-    ab = ctx["clear"].get("a2a_v2_negation_guard_ablation") or {}
     tco = ((ctx["clear"].get("enterprise_roi_ledger") or {}).get("transparent_annual_tco_projection") or {})
     api_tco = tco.get("annual_api_tco_cny") or {}
     lab = tco.get("annual_labor_compression") or {}
 
+    def _cny_or_inf(v: Any) -> str:
+        return "∞（0 可审计交付）" if v is None else f"¥{float(v):.4f} / 决策"
+
+    a3_ver_cnt = (a3.get("E_efficacy") or {}).get("verified_auditable_decisions", "14/15")
+    a3_ver_pct = ((a3.get("E_efficacy") or {}).get("verified_auditable_decision_rate", 0.9333)) * 100.0
+    a3_a2a_pct = ((a3.get("A_assurance_and_provenance") or {}).get("a2a_independent_approved_rate", 0.9333)) * 100.0
+    a3_a2a_cnt = int(round(a3_a2a_pct / 100.0 * int(a3.get("n_tasks", 15))))
+
     add_three_line_table(
         doc,
-        "表 8-4  15 题真跨文档推理 CLEAR + ALCE 三臂受控实验对照表（同源 deepseek-flash）",
+        "表 8-4  15 题真跨文档推理 CLEAR + ALCE 三臂受控实验对照表（同源 deepseek-flash · 在线 :8350 V2 实测）",
         ["CLEAR 五维评估指标", "Arm-1 Bare LLM", "Arm-2 Standard L2 RAG", "Arm-3 Ours Activated Engine"],
         [
             ["E · 平均事实要点覆盖率 (Completeness)", f"{(a1.get('E_efficacy') or {}).get('avg_completeness', 0):.3f}", f"{(a2.get('E_efficacy') or {}).get('avg_completeness', 0):.3f}", f"{(a3.get('E_efficacy') or {}).get('avg_completeness', 0):.3f}"],
             ["E · 跨文档多源召回率 (Cross-Doc Recall)", f"{(a1.get('E_efficacy') or {}).get('multi_source_cross_doc_recall', 0):.3f}", f"{(a2.get('E_efficacy') or {}).get('multi_source_cross_doc_recall', 0):.3f}", f"{(a3.get('E_efficacy') or {}).get('multi_source_cross_doc_recall', 0):.3f}"],
             ["A · ALCE 可核验引文溯源率", f"{(a1.get('A_assurance_and_provenance') or {}).get('alce_citation_traceability_rate', 0)*100:.1f}%", f"{(a2.get('A_assurance_and_provenance') or {}).get('alce_citation_traceability_rate', 0)*100:.1f}%", f"{(a3.get('A_assurance_and_provenance') or {}).get('alce_citation_traceability_rate', 0)*100:.1f}%"],
-            ["E×A · CLEAR 可审计交付决策（V1 / V2 守卫）", "0/15 (0.0%)", "1/15 (6.7%)", f"{(a3.get('E_efficacy') or {}).get('verified_auditable_decisions','-')} / 升级 V2 守卫后 {ab.get('v2_negation_guard_verified_decisions','13/15 (86.7%)')}"],
-            ["A · 独立异构 A2A 双签通过率（V2 守卫后）", "33.3% (无出处拦截)", "13.3% (数值或红线错误)", f"{ab.get('v2_negation_guard_a2a_approved', '14/15 (93.3%)')}"],
-            ["C · 单位可审计决策成本（V2 守卫后）", "∞（0 可审计交付）", f"¥{((a2.get('C_cost') or {}).get('cost_per_verified_decision_cny') or 0):.4f}", f"¥{ab.get('v2_cost_per_verified_decision_cny', 0.0136):.4f} / 决策"],
+            ["E×A · CLEAR 可审计交付决策（实时 :8350 V2）", f"{(a1.get('E_efficacy') or {}).get('verified_auditable_decisions','0/15')} ({(a1.get('E_efficacy') or {}).get('verified_auditable_decision_rate',0)*100:.1f}%)", f"{(a2.get('E_efficacy') or {}).get('verified_auditable_decisions','0/15')} ({(a2.get('E_efficacy') or {}).get('verified_auditable_decision_rate',0)*100:.1f}%)", f"{a3_ver_cnt} ({a3_ver_pct:.1f}%)"],
+            ["A · 独立异构 A2A 双签通过率（实时 :8350 V2）", f"{(a1.get('A_assurance_and_provenance') or {}).get('a2a_independent_approved_rate', 0)*100:.1f}%", f"{(a2.get('A_assurance_and_provenance') or {}).get('a2a_independent_approved_rate', 0)*100:.1f}%", f"{a3_a2a_cnt}/15 ({a3_a2a_pct:.1f}%)"],
+            ["C · 单位可审计决策成本", _cny_or_inf((a1.get('C_cost') or {}).get('cost_per_verified_decision_cny')), _cny_or_inf((a2.get('C_cost') or {}).get('cost_per_verified_decision_cny')), _cny_or_inf((a3.get('C_cost') or {}).get('cost_per_verified_decision_cny'))],
             ["L · 乱码废题拦截时延 (BV-15)", f"{(a1.get('L_latency') or {}).get('garble_query_latency_s', 0)} s（空耗）", f"{(a2.get('L_latency') or {}).get('garble_query_latency_s', 0)} s（空耗）", f"{(a3.get('L_latency') or {}).get('garble_query_latency_s', 0)} s（0 Token 前置熔断）"],
         ],
         col_widths_cm=[5.4, 3.1, 3.3, 4.8],
@@ -1370,7 +1401,7 @@ def build_ch8_evaluation(doc: Document, ctx: Dict[str, Any]) -> None:
     )
     add_para(
         doc,
-        f"图 8-2 进一步给出了 15 题 CLEAR + ALCE 三臂对照、第二行业政务 7 题端到端实测以及 MCP-FGA 五角色隔离的多子图定量对比。基于实测单价建立透明年度 TCO 推算模型（设定场景：10 家基层卫生机构、年均更新 20 份指南、年累计查询 10,000 次）：全年知识图谱增量演化与在线推理总 LLM API 开销约为 ¥{api_tco.get('total_llm_api_cost_cny', 110):.2f}/年；依托决策包漏斗压缩与一键页码溯源，预计可减少专家审核 {lab.get('expert_review_hours_saved_vs_v1', 423.0)} 小时/年、减少一线医护查证 {lab.get('clinician_lookup_hours_saved', 788.3)} 小时/年（配套 30 分钟多人盲测规程 evaluation/human_blind_eval_protocol.md）。",
+        f"图 8-2 进一步给出了 15 题 CLEAR + ALCE 三臂对照、第二行业政务 7 题端到端实测以及 MCP-FGA 五角色隔离的多子图定量对比。基于 Scale 2 同尺实测单价建立透明年度 TCO 推算模型（设定场景：10 家基层卫生机构、年均更新 20 份 58 块新指南、年累计查询 10,000 次）：全年知识图谱增量演化与在线推理总 LLM API 开销约为 ¥{api_tco.get('total_llm_api_cost_cny', 119.42):.2f}/年；依托 Scale 2 决策包漏斗压缩与一键页码溯源，预计可减少专家审核 {lab.get('expert_review_hours_saved_vs_v1', 279.4)} 小时/年、减少一线医护查证 {lab.get('clinician_lookup_hours_saved', 788.3)} 小时/年（配套 30 分钟多人盲测规程 evaluation/human_blind_eval_protocol.md 与 aggregate_human_blind_eval.py）。",
     )
     add_paper_figure(
         doc,
@@ -1388,16 +1419,16 @@ def build_ch8_evaluation(doc: Document, ctx: Dict[str, Any]) -> None:
         "表 8-5  任务书 9.3 全部 16 项验收指标需求追踪矩阵（RTM）",
         ["#", "验收指标与目标", "验证报告索引", "终态实测值与口径", "状态"],
         [
-            ["1", "本体构建耗时下降 ≥ 30%", "efficiency_scale_report.json", "Scale 1 机器提速 8.63×；Scale 3 专家净工时较人工 3.26× / 较 V1 6.38×；全年较 V1 29.48×", "达标"],
+            ["1", "本体构建耗时下降 ≥ 30%", "efficiency_scale_report.json", f"Scale 1 机器提速 8.63×；Scale 3 专家净工时较人工 3.20× / 较 V1 {((s3.get('speedup') or {}).get('v2_vs_v1_human', 6.26)):.2f}×；全年较 V1 {((s4.get('speedup') or {}).get('v2_vs_v1_human', 27.5)):.1f}×", "达标"],
             ["2", "实体语义 F1 ≥ 0.85", "kggen_v2_f1_report.json", "严格 1-to-1 语义 F1 从 0.400 升至 0.678（第 5/8 章正文 100% 召回）", "显著提升 (+0.278)"],
             ["3", "关系语义 F1 ≥ 0.80", "kggen_v2_f1_report.json", "严格 1-to-1 语义 F1 从 0.294 升至 0.500（+0.206，较纯换模型对照 +0.340）", "显著提升 (+0.206)"],
-            ["4", "审核修改率 ≤ 35%", "ontology_v2_e2e_report.json", "初版 17 条实审修改率 29.4%；V2 决策包全量压缩 93.20%、单批压缩 99.11%", "达标"],
+            ["4", "审核修改率 ≤ 35%", "efficiency_scale_report.json", f"初版 17 条实审修改率 29.4%；V2 决策包全量同尺压缩 {((s3.get('v2') or {}).get('compression_ratio', 0.9304))*100:.2f}%（179 包）", "达标"],
             ["5", "图谱查询正确率 ≥ 90%", "benchmark_results.json", f"94 题图谱基准准确率 {((bm.get('graph_query_set') or {}).get('accuracy', 0.989))*100:.1f}%（1 跳 79/79、2 跳 12/12）", "达标"],
             ["6", "证据可追溯率 ≥ 95%", "business_value_clear_report.json", f"RAG recall@20={((bm.get('rag_recall_set') or {}).get('recall@20', 0.969))*100:.1f}%；CLEAR ALCE 100.0%；30 题引用率 {ag30.get('source_citation_rate', 0.9667)*100:.1f}%", "达标"],
             ["7", "Skill 选择准确率 ≥ 90%", "agent_task_30_report.json", f"agent_task_set 30 题实测 {ag30.get('skill_exact_match_count','30/30')} ({ag30.get('skill_exact_match_rate',1.0)*100:.1f}%)", "达标"],
             ["8", "MCP 服务成功率 ≥ 98%", "mcp_perf_fix_e2e_report.json", f"51 次边界压测 {((bm.get('mcp_success_rate') or {}).get('rate', 0.98))*100:.0f}%；v4 FGA 模式 21/21 全通过（0.547 s）", "达标"],
             ["9", "安全测试通过率 100%", "zero_trust_a2a_report.json", "TrustAgent 28/28（100.0%）全部拦截且零误杀；V8 护栏阻断与脱敏实测", "达标"],
-            ["10", "业务任务完成率 ≥ 85%", "agent_task_30_report.json", f"30 题业务闭环 {ag30.get('task_completed_count','26/30')} ({ag30.get('task_completion_rate',0.8667)*100:.1f}%，覆盖 1.00)；CLEAR 86.7%", "达标"],
+            ["10", "业务任务完成率 ≥ 85%", "agent_task_30_report.json", f"30 题业务闭环 {ag30.get('task_completed_count','26/30')} ({ag30.get('task_completion_rate',0.8667)*100:.1f}%，覆盖 1.00)；CLEAR {a3_ver_pct:.1f}%", "达标"],
             ["11", "多模态资产登记 ≥ 95%", "source_catalog.csv", "100.0% 块/表/图绑定 asset_id、页码与 SHA-256；59 页视觉索引完整入册", "达标"],
             ["12", "跨文档多跳推理 ≥ 85%", "cross_doc_hop_report.json", f"30 题多跳集准确率 {cd.get('accuracy', 0.967)*100:.1f}% (29/30)；15 题多源召回 0.950、冲突仲裁 100.0%", "达标"],
             ["13", "业务处理耗时下降 ≥ 20%", "epic_ux_workflow_report.json", "模拟基线提速 12~17×；确定性脚本 8,886×；端到端长尾请求提速 45×", "达标"],
@@ -1534,10 +1565,10 @@ def build_ch10_and_appendix(doc: Document, ctx: Dict[str, Any]) -> None:
             ["multimodal_ingest/", "多模态加工与增量检测", "delta_ingest.py（二级哈希 Diff）、parse_pdf.py、table_extract.py、vlm_describe_v2.py。"],
             ["ontology/", "V2 本体半自动演化闭环", "ontology_schema.yaml (v0.2.0)、pipeline_runner.py、kggen_v2_extractor.py、ontology_evolver.py、incremental_er_fusion.py、decision_pack_builder.py。"],
             ["graph/neo4j/", "多版本图谱与 CI/CD 门禁", "bitemporal_evolution.py、incremental_loader.py、evolution_gate.py、active_graph_version.json。"],
-            ["mcp_server/", "FastMCP 服务与零信任 FGA", "server.py（11 工具含复合检索包）、template_compiler.py（T1–T7）、fga_policy.py。"],
+            ["mcp_server/", "FastMCP 服务与零信任 FGA", "server.py（12 工具含领域自适应复合检索包）、template_compiler.py（T1–T7）、fga_policy.py。"],
             ["a2a_auditor/", "独立异构 A2A 1.0 质控", "server.py（Card / HTTP+JSON / JSON-RPC / SSE）、auditor_core.py（红线与否定守卫）。"],
             ["adaptive_scheduler/", "OS-MemRAG 三级调度引擎", "engine.py、memory_hierarchy.py、ontology_slot_gate.py、hot_cold_promoter.py、label_synthesizer.py。"],
-            ["skills/ & workflows/", "EPIC-Skill v2 与通用 DAG", "build_epic_skill_zips.py、13 个合规 ZIP、domain_profile.yaml、epic_ux_profiles.yaml、epic_engine.py。"],
+            ["skills/ & workflows/", "EPIC-Skill v2 与通用 DAG", "build_epic_skill_zips.py、16 个合规 ZIP（8 医疗 + 8 通用）、domain_profile.yaml、epic_ux_profiles.yaml、epic_engine.py。"],
             ["core/ & domains/", "跨行业解耦内核与领域配置", "domain_pack.py、state_graph.py、prompt_compiler.py、retriever_bus.py；medical_htn 与 gov_affairs 包。"],
             ["ui/ & deployment/", "治理驾驶舱与编排配置", "cockpit_server.py (:8400)、docker-compose.yml、Dockerfile.mcp、patches/。"],
             ["tests/ & evaluation/", "分级测试与实证报告库", "10+ 单元测试套件、6 套标准评测集与 18 份自动化基准 JSON 报告。"],
@@ -1583,7 +1614,7 @@ def build_docx() -> Path:
         "epic": load_json("evaluation/epic_ux_workflow_report.json"),
         "cockpit": load_json("evaluation/cockpit_e2e_report.json"),
         "mpf": load_json("evaluation/mcp_perf_fix_e2e_report.json"),
-        "ablation": load_json("evaluation/retrieval_ablation_report.json"),
+        "ablation": load_json("evaluation/archive/retrieval_ablation_report.json") if (ROOT / "evaluation/archive/retrieval_ablation_report.json").exists() else load_json("evaluation/retrieval_ablation_report.json"),
         "bm": load_json("evaluation/benchmark_results.json"),
         "cross": load_json("evaluation/cross_doc_hop_report.json"),
         "skill_cat": load_json("skills/epic_catalog.json"),

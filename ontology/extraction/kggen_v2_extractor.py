@@ -826,6 +826,8 @@ def extract_chunks_kggen_v2(
     if use_cache:
         eff_cache_dir = cache_dir if cache_dir is not None else (root / "ontology" / "state" / "extract_cache")
         eff_cache_dir.mkdir(parents=True, exist_ok=True)
+    schema_sha = hashlib.sha256((root / "ontology" / "schema" / "ontology_schema.yaml").read_bytes()).hexdigest()[:12]
+    terms_sha = hashlib.sha256((root / "ontology" / "schema" / "terminology_seed_v2.csv").read_bytes()).hexdigest()[:12]
 
     def _run_stage12_single(sub_ch: Dict[str, Any], ch_anchors: Optional[List[Dict[str, str]]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
         s1_prompt = _build_stage1_prompt(sub_ch, schema, terms_desc, kg_anchors=ch_anchors)
@@ -848,7 +850,13 @@ def extract_chunks_kggen_v2(
                 "v": CACHE_PROMPT_VERSION,
                 "model": model,
                 "kg_aware_el": kg_aware_el,
+                "schema_sha": schema_sha,
+                "terms_sha": terms_sha,
                 "chunk_id": cid,
+                "section_no": ch.get("section_no") or "",
+                "section_title": ch.get("section_title") or "",
+                "section_path": ch.get("section_path") or "",
+                "prev_context": ch.get("prev_context") or "",
                 "text": ch.get("text") or "",
                 "anchors": sorted((a["cls"], a["name"]) for a in (ch_anchors or [])),
             }
@@ -1023,7 +1031,7 @@ def extract_chunks_kggen_v2(
 def extract_chunks_v0_control(
     chunks: List[Dict[str, Any]],
     root: Path = PROJECT_ROOT,
-    max_workers: int = 4,
+    max_workers: Optional[int] = None,
     model: str = "deepseek-flash",
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
@@ -1033,6 +1041,7 @@ def extract_chunks_v0_control(
     from ontology.extraction.extract_candidates import SYSTEM_PROMPT as V0_SYS, build_user_prompt as v0_build_prompt
 
     t0 = time.time()
+    eff_workers = resolve_max_workers(max_workers)
     schema = yaml.safe_load((root / "ontology" / "schema" / "ontology_schema.yaml").read_text(encoding="utf-8"))
     v0_terms, v0_terms_str = load_terms_v0(root)
     client = DeepSeekExtractorClient(root=root, model=model)
@@ -1051,10 +1060,19 @@ def extract_chunks_v0_control(
     raw_cands: List[Dict[str, Any]] = []
     e_seq = 0
     r_seq = 0
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        for cid, data, err in pool.map(work_v0, valid_chunks):
-            if err:
-                continue
+    ordered_v0: List[Optional[Tuple[str, Dict[str, Any], Optional[str]]]] = [None] * len(valid_chunks)
+    if valid_chunks:
+        with ThreadPoolExecutor(max_workers=eff_workers) as pool:
+            fut_to_idx = {pool.submit(work_v0, ch): idx for idx, ch in enumerate(valid_chunks)}
+            for fut in as_completed(fut_to_idx):
+                ordered_v0[fut_to_idx[fut]] = fut.result()
+
+    for item in ordered_v0:
+        if item is None:
+            continue
+        cid, data, err = item
+        if err:
+            continue
             ch = chunks_by_id[cid]
             for e in (data.get("entities") or []):
                 e_seq += 1
@@ -1152,6 +1170,7 @@ def extract_chunks_v0_control(
     meta = {
         "pipeline": "Arm 1 Control (Old v0 Single-Stage + Collapsed v0 Terms + deepseek-flash)",
         "model": model,
+        "max_workers": eff_workers,
         "chunks_processed": len(valid_chunks),
         "llm_calls": client.total_calls,
         "runtime_s": round(time.time() - t0, 2),

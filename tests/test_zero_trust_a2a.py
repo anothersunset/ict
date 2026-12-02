@@ -109,6 +109,71 @@ class TestZeroTrustAndA2AUnit(unittest.TestCase):
         self.assertEqual(xt["verdict"], "BLOCKED")
         self.assertIn("ZERO-TRUST-TENANT", [f["rule_id"] for f in xt["findings"]])
 
+    def test_domain_pack_bridge_and_mcp_decoupling(self):
+        import types
+        from unittest.mock import patch
+        from core.domain_pack import load_domain_pack
+        from skills.domain_loader import DomainProfileLoader
+
+        med_loader = DomainProfileLoader("medical", root=ROOT)
+        gov_loader = DomainProfileLoader("gov_affairs", root=ROOT)
+        fin_loader = DomainProfileLoader("finance_compliance", root=ROOT)
+        mfg_loader = DomainProfileLoader("manufacturing_sop", root=ROOT)
+
+        med_sum = med_loader.summary()
+        gov_sum = gov_loader.summary()
+        self.assertTrue(med_sum["manifest_bridged"])
+        self.assertEqual(med_sum["domain_pack_id"], "medical_htn")
+        self.assertTrue(gov_sum["manifest_bridged"])
+        self.assertEqual(gov_sum["domain_pack_id"], "gov_affairs")
+        self.assertTrue(fin_loader.domain_name)
+        self.assertTrue(mfg_loader.domain_name)
+
+        stubs = {}
+        try:
+            import fastmcp  # noqa: F401
+        except ModuleNotFoundError:
+            fm = types.ModuleType("fastmcp")
+
+            class _DummyMCP:
+                def __init__(self, *args, **kwargs):
+                    self.tools = []
+
+                def tool(self, fn):
+                    self.tools.append(fn.__name__)
+                    return fn
+
+                def run(self, *args, **kwargs):
+                    return None
+
+            fm.FastMCP = _DummyMCP
+            stubs["fastmcp"] = fm
+        try:
+            import neo4j  # noqa: F401
+        except ModuleNotFoundError:
+            n4j = types.ModuleType("neo4j")
+            n4j.GraphDatabase = object
+            stubs["neo4j"] = n4j
+
+        sys.modules.pop("mcp_server.server", None)
+        with patch.dict(sys.modules, stubs):
+            import mcp_server.server as mcp_srv
+
+            pack = load_domain_pack("medical_htn", project_root=ROOT)
+            cfg = pack.manifest.get("graph_template_config") or {}
+            self.assertTrue(callable(getattr(mcp_srv, "retrieve_htn_evidence_bundle", None)))
+            self.assertTrue(callable(getattr(mcp_srv, "retrieve_domain_evidence_bundle", None)))
+            self.assertEqual(mcp_srv._ACTION_CLASS, cfg.get("action_class", "ManagementAction"))
+            self.assertEqual(mcp_srv._EVIDENCE_LABEL, cfg.get("evidence_fragment_class", "EvidenceFragment"))
+            self.assertEqual(mcp_srv._DOC_LABEL, cfg.get("document_class", "GuidelineDocument"))
+            expected_kw = str(
+                pack.manifest.get("default_fallback_keyword")
+                or (list(pack.lexicon.canonical_terms)[:1] or ["血压"])[0]
+            )
+            self.assertEqual(mcp_srv._DEFAULT_FALLBACK_KW, expected_kw)
+            self.assertEqual(mcp_srv.KB_INDEX_NAME, str(pack.manifest.get("es_index") or mcp_srv.KB_INDEX_NAME))
+            self.assertEqual(mcp_srv._DOMAIN_PACK.doc_to_parse_source, pack.doc_to_parse_source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
