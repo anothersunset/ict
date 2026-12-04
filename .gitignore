@@ -26,6 +26,8 @@ experiment_ingest/e3x_index/*.npz
 assets/raw/
 assets/_collect/
 assets/parsed_ext/vlm_cache/
+assets/external_benchmarks/raw/
+assets/external_benchmarks/splits/
 deployment/tessdata/
 deployment/*.traineddata
 *.bin

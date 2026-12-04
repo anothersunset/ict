@@ -22,6 +22,8 @@ import json
 import os
 import re
 import time
+import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -94,19 +96,80 @@ def _resolve_input_file(file_path: str) -> Optional[Path]:
     return None
 
 
+def _read_xlsx_stdlib_rows(path: Path) -> List[List[str]]:
+    def _col_idx(ref: str) -> int:
+        m = re.match(r"([A-Za-z]+)", ref or "")
+        if not m:
+            return -1
+        idx = 0
+        for ch in m.group(1).upper():
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+        return idx - 1
+
+    with zipfile.ZipFile(path, "r") as zf:
+        names = set(zf.namelist())
+        ss: List[str] = []
+        if "xl/sharedStrings.xml" in names:
+            with zf.open("xl/sharedStrings.xml") as sfp:
+                for _, elem in ET.iterparse(sfp, events=("end",)):
+                    if elem.tag.rsplit("}", 1)[-1] == "si":
+                        ss.append("".join((t.text or "") for t in elem.iter() if t.tag.rsplit("}", 1)[-1] == "t"))
+                        elem.clear()
+        sheets = sorted(n for n in names if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+        if not sheets:
+            return []
+        target = "xl/worksheets/sheet1.xml" if "xl/worksheets/sheet1.xml" in names else sheets[0]
+        rows: List[List[str]] = []
+        with zf.open(target) as wfp:
+            for _, elem in ET.iterparse(wfp, events=("end",)):
+                if elem.tag.rsplit("}", 1)[-1] != "row":
+                    continue
+                sparse: Dict[int, str] = {}
+                seq = 0
+                for c in elem:
+                    if c.tag.rsplit("}", 1)[-1] != "c":
+                        continue
+                    cidx = _col_idx(c.attrib.get("r", ""))
+                    if cidx < 0:
+                        cidx = seq
+                    seq = cidx + 1
+                    ctype = c.attrib.get("t", "")
+                    v_el = next((ch for ch in c if ch.tag.rsplit("}", 1)[-1] == "v"), None)
+                    is_el = next((ch for ch in c if ch.tag.rsplit("}", 1)[-1] == "is"), None)
+                    val = ""
+                    if ctype == "s" and v_el is not None and v_el.text is not None:
+                        si = int(v_el.text)
+                        val = ss[si] if 0 <= si < len(ss) else ""
+                    elif ctype == "inlineStr" and is_el is not None:
+                        val = "".join((t.text or "") for t in is_el.iter() if t.tag.rsplit("}", 1)[-1] == "t")
+                    elif v_el is not None and v_el.text is not None:
+                        val = v_el.text
+                    sparse[cidx] = val
+                elem.clear()
+                if sparse:
+                    mx = max(sparse.keys())
+                    row = [sparse.get(i, "") for i in range(mx + 1)]
+                    if any(v.strip() for v in row):
+                        rows.append(row)
+        return rows
+
+
 def _load_file_as_text(path: Path) -> Tuple[str, str]:
     suffix = path.suffix.lower()
     if suffix in (".xlsx", ".xlsm", ".xls"):
         rows: List[List[str]] = []
         if suffix in (".xlsx", ".xlsm"):
-            import openpyxl
+            try:
+                import openpyxl
 
-            wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
-            ws = wb.active
-            for row in ws.iter_rows(values_only=True):
-                if any(v is not None and str(v).strip() for v in row):
-                    rows.append(["" if v is None else str(v) for v in row])
-            wb.close()
+                wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
+                ws = wb.active
+                for row in ws.iter_rows(values_only=True):
+                    if any(v is not None and str(v).strip() for v in row):
+                        rows.append(["" if v is None else str(v) for v in row])
+                wb.close()
+            except ImportError:
+                rows = _read_xlsx_stdlib_rows(path)
         else:
             import pandas as pd
 
@@ -245,7 +308,10 @@ def _estimate_egfr_ckd_epi(scr_umol: float, age: int, sex: str) -> Optional[floa
     return round(egfr, 1)
 
 
-def _extract_blood_pressures(text: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def _extract_blood_pressures(
+    text: str,
+    enable_schema_aliases: bool = True,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     readings: List[Dict[str, Any]] = []
     for idx, m in enumerate(RE_BP_PAIR.finditer(text), start=1):
         prefix = m.group("prefix") or ""
@@ -273,10 +339,15 @@ def _extract_blood_pressures(text: str) -> Tuple[List[Dict[str, Any]], Dict[str,
                 "label": "左臂" if arm == "left" else ("右臂" if arm == "right" else f"读数#{idx}"),
             })
 
-    # 若未写 slash 格式，尝试单独抽取“收缩压 156、舒张压 98”
+    # 若未写 slash 格式，尝试单独抽取“收缩压 156、舒张压 98”（含跨机构英文别名）
     if not readings:
-        sbp_only = _extract_first_float(text, [r"(?:收缩压|高压|SBP)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"], 60, 260)
-        dbp_only = _extract_first_float(text, [r"(?:舒张压|低压|DBP)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"], 35, 160)
+        sbp_pats = [r"(?:收缩压|高压|SBP)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"]
+        dbp_pats = [r"(?:舒张压|低压|DBP)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"]
+        if enable_schema_aliases:
+            sbp_pats.append(r"(?:bp_systolic|ap_hi|systolic_bp|sbp_mmhg)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)")
+            dbp_pats.append(r"(?:bp_diastolic|ap_lo|diastolic_bp|dbp_mmhg)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)")
+        sbp_only = _extract_first_float(text, sbp_pats, 60, 260)
+        dbp_only = _extract_first_float(text, dbp_pats, 35, 160)
         if sbp_only and dbp_only and sbp_only > dbp_only:
             readings.append({"index": 1, "arm_side": "", "sbp": sbp_only, "dbp": dbp_only, "label": "单次血压"})
 
@@ -314,11 +385,45 @@ def _extract_blood_pressures(text: str) -> Tuple[List[Dict[str, Any]], Dict[str,
     return readings, inter_arm
 
 
+def _extract_mgdl_metric(
+    text: str,
+    field_pats: List[str],
+    unit_label_pats: List[str],
+    divisor: float,
+    lo_mgdl: float,
+    hi_mgdl: float,
+) -> Tuple[Optional[float], Optional[float]]:
+    """Extract clinical mg/dL measurement (by field name or explicit mg/dL unit) and convert to mmol/L."""
+    for pat in field_pats:
+        m = re.search(pat, text, flags=re.IGNORECASE)
+        if m:
+            try:
+                raw_v = float(m.group(1))
+                if lo_mgdl <= raw_v <= hi_mgdl:
+                    return round(raw_v / divisor, 2), raw_v
+            except (ValueError, IndexError):
+                continue
+    for pat in unit_label_pats:
+        m = re.search(pat, text, flags=re.IGNORECASE)
+        if m:
+            try:
+                raw_v = float(m.group(1))
+                if lo_mgdl <= raw_v <= hi_mgdl:
+                    return round(raw_v / divisor, 2), raw_v
+            except (ValueError, IndexError):
+                continue
+    return None, None
+
+
 def analyze_chronic_exam_report(
     raw_text: str = "",
     file_path: Optional[str] = None,
     role: str = "patient",
     assess_stage: str = "initial",
+    enable_schema_aliases: bool = True,
+    enable_mgdl_physics: bool = True,
+    enable_lis_concat_aliases: bool = True,
+    **_: Any,
 ) -> Dict[str, Any]:
     """执行泛慢性病体检单/检验报告确定性解析、多系统核验与 WS/T 872 完整性查漏。"""
     t0 = time.perf_counter()
@@ -359,33 +464,121 @@ def analyze_chronic_exam_report(
     elif re.search(r"(?:性别\s*[:：=]?\s*男|男性|\bmale\b|\d{1,3}岁男|(?:^|[\s，,；;：:])男(?=\s*[，,；;]\s*\d{1,3}\s*岁?|$))", norm_text, flags=re.IGNORECASE):
         sex = "male"
 
-    bp_readings, inter_arm = _extract_blood_pressures(norm_text)
+    bp_readings, inter_arm = _extract_blood_pressures(norm_text, enable_schema_aliases=enable_schema_aliases)
     sbp = inter_arm.get("adopted_sbp")
     dbp = inter_arm.get("adopted_dbp")
 
-    _OPT_ALIAS = r"(?:\s*(?:\([^)]{1,18}\)|（[^）]{1,18}）))?"
+    _OPT_ALIAS = (
+        r"(?:\s*(?:\([^)]{1,18}\)|（[^）]{1,18}）|[A-Za-z][A-Za-z0-9+\-/]{0,11}))?"
+        if enable_lis_concat_aliases
+        else r"(?:\s*(?:\([^)]{1,18}\)|（[^）]{1,18}）))?"
+    )
     hr = _extract_first_float(norm_text, [rf"(?:心率|脉搏|HR){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}})\s*(?:次/分|次|bpm)?"], 30, 220)
-    height_cm = _extract_first_float(norm_text, [rf"(?:身高|height){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:cm|厘米)?"], 100, 230)
-    weight_kg = _extract_first_float(norm_text, [rf"(?:体重|weight){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:kg|公斤)?"], 25, 250)
+    h_pat = rf"(?:身高|height_cm|height){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:cm|厘米)?" if enable_schema_aliases else rf"(?:身高|height){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:cm|厘米)?"
+    w_pat = rf"(?:体重|weight_kg|weight){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:kg|公斤)?" if enable_schema_aliases else rf"(?:体重|weight){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:kg|公斤)?"
+    height_cm = _extract_first_float(norm_text, [h_pat], 100, 230)
+    weight_kg = _extract_first_float(norm_text, [w_pat], 25, 250)
     bmi = _extract_first_float(norm_text, [rf"(?:BMI|体质指数|体重指数){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2}}(?:\.\d+)?)"], 10, 60)
     if bmi is None and height_cm and weight_kg:
         bmi = round(weight_kg / ((height_cm / 100.0) ** 2), 1)
     waist = _extract_first_float(norm_text, [rf"(?:腰围|腹围|waist){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*(?:cm|厘米)?"], 45, 180)
-    spo2 = _extract_first_float(norm_text, [rf"(?:血氧(?:饱和度)?|SpO2){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*%?"], 50, 100)
+    spo2_pat = (
+        rf"(?:血氧(?:饱和|饱合)?度?|氧饱合度|SpO2|O2sat){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*%?"
+        if enable_lis_concat_aliases
+        else rf"(?:血氧(?:饱和度)?|SpO2){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)\s*%?"
+    )
+    spo2 = _extract_first_float(norm_text, [spo2_pat], 50, 100)
 
-    # 2. 糖代谢
-    fpg = _extract_first_float(norm_text, [rf"(?:空腹血糖|FPG|FBG|GLU){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)"], 1.0, 45.0)
+    # 2. 糖代谢（支持 mg/dL -> mmol/L 确定性物理量纲换算 ÷ 18.0）
+    unit_conversions: List[Dict[str, Any]] = []
+    fpg: Optional[float] = None
+    if enable_mgdl_physics:
+        fpg_conv, fpg_raw = _extract_mgdl_metric(
+            norm_text,
+            [r"(?:blood_sugar_mg_dl|glucose_mg_dl|fpg_mg_dl)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"],
+            [r"(?:空腹血糖|血糖|FPG|FBG|GLU|blood_sugar)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)\s*mg\s*/?\s*dl"],
+            18.0, 15.0, 900.0,
+        )
+        if fpg_conv is not None:
+            fpg = fpg_conv
+            unit_conversions.append({
+                "metric": "fpg_mmol_l",
+                "raw_mg_dl": fpg_raw,
+                "converted_mmol_l": fpg_conv,
+                "factor": "1/18.0",
+            })
+    if fpg is None:
+        fpg_pat = (
+            rf"(?:空腹血糖|葡萄糖|(?<![A-Za-z\u4e00-\u9fff])\*?糖(?=\s*GLU)|FPG|FBG|GLU){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)(?!\s*mg\s*/?\s*dl)"
+            if enable_lis_concat_aliases
+            else rf"(?:空腹血糖|FPG|FBG|GLU){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)(?!\s*mg\s*/?\s*dl)"
+        )
+        fpg = _extract_first_float(norm_text, [fpg_pat], 1.0, 45.0)
     pg2h = _extract_first_float(norm_text, [rf"(?:餐后\s*2\s*[h小时]+血糖|2hPG|PBG){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)"], 1.5, 45.0)
     hba1c = _extract_first_float(norm_text, [rf"(?:糖化血红蛋白|HbA1c|A1c){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)\s*%?"], 3.0, 20.0)
 
-    # 3. 脂代谢
-    tc = _extract_first_float(norm_text, [rf"(?:总胆固醇|TC){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)"], 1.0, 20.0)
-    ldl = _extract_first_float(norm_text, [rf"(?:低密度脂蛋白(?:胆固醇)?|LDL-?C?){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)"], 0.3, 15.0)
-    tg = _extract_first_float(norm_text, [rf"(?:甘油三酯|三酰甘油|TG){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)"], 0.2, 40.0)
-    hdl = _extract_first_float(norm_text, [rf"(?:高密度脂蛋白(?:胆固醇)?|HDL-?C?){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)"], 0.2, 5.0)
+    # 3. 脂代谢（支持 mg/dL -> mmol/L 确定性换算：TC/LDL/HDL ÷ 38.67，TG ÷ 88.57）
+    tc: Optional[float] = None
+    ldl: Optional[float] = None
+    tg: Optional[float] = None
+    hdl: Optional[float] = None
+    if enable_mgdl_physics:
+        tc_conv, tc_raw = _extract_mgdl_metric(
+            norm_text,
+            [r"(?:cholesterol_mg_dl|tc_mg_dl)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"],
+            [r"(?:总胆固醇|TC|cholesterol)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)\s*mg\s*/?\s*dl"],
+            38.67, 50.0, 900.0,
+        )
+        if tc_conv is not None:
+            tc = tc_conv
+            unit_conversions.append({"metric": "tc_mmol_l", "raw_mg_dl": tc_raw, "converted_mmol_l": tc_conv, "factor": "1/38.67"})
+
+        ldl_conv, ldl_raw = _extract_mgdl_metric(
+            norm_text,
+            [r"(?:ldl_mg_dl|ldl_c_mg_dl)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"],
+            [r"(?:低密度脂蛋白(?:胆固醇)?|LDL-?C?)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)\s*mg\s*/?\s*dl"],
+            38.67, 15.0, 600.0,
+        )
+        if ldl_conv is not None:
+            ldl = ldl_conv
+            unit_conversions.append({"metric": "ldl_c_mmol_l", "raw_mg_dl": ldl_raw, "converted_mmol_l": ldl_conv, "factor": "1/38.67"})
+
+        tg_conv, tg_raw = _extract_mgdl_metric(
+            norm_text,
+            [r"(?:tg_mg_dl|triglycerides_mg_dl)\s*[:：=]?\s*(\d{2,4}(?:\.\d+)?)"],
+            [r"(?:甘油三酯|三酰甘油|TG)\s*[:：=]?\s*(\d{2,4}(?:\.\d+)?)\s*mg\s*/?\s*dl"],
+            88.57, 20.0, 3500.0,
+        )
+        if tg_conv is not None:
+            tg = tg_conv
+            unit_conversions.append({"metric": "tg_mmol_l", "raw_mg_dl": tg_raw, "converted_mmol_l": tg_conv, "factor": "1/88.57"})
+
+        hdl_conv, hdl_raw = _extract_mgdl_metric(
+            norm_text,
+            [r"(?:hdl_mg_dl|hdl_c_mg_dl)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)"],
+            [r"(?:高密度脂蛋白(?:胆固醇)?|HDL-?C?)\s*[:：=]?\s*(\d{2,3}(?:\.\d+)?)\s*mg\s*/?\s*dl"],
+            38.67, 10.0, 200.0,
+        )
+        if hdl_conv is not None:
+            hdl = hdl_conv
+            unit_conversions.append({"metric": "hdl_c_mmol_l", "raw_mg_dl": hdl_raw, "converted_mmol_l": hdl_conv, "factor": "1/38.67"})
+
+    if tc is None:
+        tc = _extract_first_float(norm_text, [rf"(?:总胆固醇|TC){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)(?!\s*mg\s*/?\s*dl)"], 1.0, 20.0)
+    if ldl is None:
+        ldl = _extract_first_float(norm_text, [rf"(?:低密度脂蛋白(?:胆固醇)?|LDL-?C?){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)(?!\s*mg\s*/?\s*dl)"], 0.3, 15.0)
+    if tg is None:
+        tg = _extract_first_float(norm_text, [rf"(?:甘油三酯|三酰甘油|TG){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)(?!\s*mg\s*/?\s*dl)"], 0.2, 40.0)
+    if hdl is None:
+        hdl = _extract_first_float(norm_text, [rf"(?:高密度脂蛋白(?:胆固醇)?|HDL-?C?){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,2}}(?:\.\d+)?)(?!\s*mg\s*/?\s*dl)"], 0.2, 5.0)
 
     # 4. 肾脏与电解质
-    potassium = _extract_first_float(norm_text, [rf"(?:血钾|血清钾|K\+?){_OPT_ALIAS}\s*[:：=]?\s*(\d(?:\.\d+)?)"], 1.5, 9.0)
+    k_pat = (
+        rf"(?:血钾|血清钾|(?<![A-Za-z\u4e00-\u9fff])\*?钾|K\+?){_OPT_ALIAS}\s*[:：=]?\s*(\d(?:\.\d+)?)"
+        if enable_lis_concat_aliases
+        else rf"(?:血钾|血清钾|K\+?){_OPT_ALIAS}\s*[:：=]?\s*(\d(?:\.\d+)?)"
+    )
+    potassium = _extract_first_float(norm_text, [k_pat], 1.5, 9.0)
     scr = _extract_first_float(norm_text, [rf"(?:血?肌酐|Scr|Cr){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,4}}(?:\.\d+)?)"], 15, 2000)
     egfr = _extract_first_float(norm_text, [rf"(?:eGFR|肾小球滤过率){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,3}}(?:\.\d+)?)"], 2, 180)
     if egfr is None and scr and age and sex:
@@ -397,7 +590,12 @@ def analyze_chronic_exam_report(
     # 5. 尿酸 / 肝功 / 血常规 / 心电图 / 肺功能
     ua = _extract_first_float(norm_text, [rf"(?:血?尿酸|UA){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,4}}(?:\.\d+)?)"], 50, 1500)
     alt = _extract_first_float(norm_text, [rf"(?:谷丙转氨酶|丙氨酸氨基转移酶|ALT){_OPT_ALIAS}\s*[:：=]?\s*(\d{{1,4}}(?:\.\d+)?)"], 1, 2000)
-    hb = _extract_first_float(norm_text, [rf"(?:血红蛋白|Hb|HGB){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)"], 30, 240)
+    hb_pat = (
+        rf"(?:血红蛋白|血色素|Hb|HGB){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)"
+        if enable_lis_concat_aliases
+        else rf"(?:血红蛋白|Hb|HGB){_OPT_ALIAS}\s*[:：=]?\s*(\d{{2,3}}(?:\.\d+)?)"
+    )
+    hb = _extract_first_float(norm_text, [hb_pat], 30, 240)
     fev1_fvc_raw = _extract_first_float(norm_text, [rf"(?:FEV1\s*/\s*FVC|一秒率){_OPT_ALIAS}\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*%?"], 0.1, 100.0)
     fev1_fvc = round(fev1_fvc_raw / 100.0, 3) if (fev1_fvc_raw is not None and fev1_fvc_raw > 1.0) else fev1_fvc_raw
 
@@ -819,7 +1017,7 @@ def analyze_chronic_exam_report(
     if not domains:
         domains.append("general_chronic_prevention")
 
-    return {
+    out_payload: Dict[str, Any] = {
         "ok": True,
         "deterministic_engine": "chronic_exam_analyzer.py v1.0",
         "source_format": source_format,
@@ -849,6 +1047,9 @@ def analyze_chronic_exam_report(
         "disclaimer": "本输出为确定性体检指标整理、异常分层与指南规范查漏辅助，不替代执业医师临床诊断或处方开具。",
         "elapsed_ms": round((time.perf_counter() - t0) * 1000, 3),
     }
+    if unit_conversions:
+        out_payload["unit_conversions"] = unit_conversions
+    return out_payload
 
 
 def main() -> None:

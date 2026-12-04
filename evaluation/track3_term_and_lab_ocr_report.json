@@ -1,0 +1,343 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-03T09:42:45Z",
+  "vault_verified": true,
+  "heldout_test_touched": false,
+  "track3a_chip_cdn": {
+    "task_key": "chip_cdn",
+    "codebook_terms": 41153,
+    "total_train_pool": 4800,
+    "val_size": 1200,
+    "max_label_budget": 120,
+    "max_label_ratio_pct": 2.5,
+    "elapsed_s": 23.85,
+    "arm0_baseline": {
+      "n": 1200,
+      "tp": 152,
+      "fp": 1048,
+      "fn": 2027,
+      "micro_precision": 0.1267,
+      "micro_recall": 0.0698,
+      "micro_f1": 0.09,
+      "exact_set_accuracy": 0.0467,
+      "top5_candidate_recall": 0.0698
+    },
+    "arm1_naive_random_fewshot": {
+      "gold_labels": 120,
+      "label_ratio_pct": 2.5,
+      "val_metrics": {
+        "n": 1200,
+        "tp": 152,
+        "fp": 1048,
+        "fn": 2027,
+        "micro_precision": 0.1267,
+        "micro_recall": 0.0698,
+        "micro_f1": 0.09,
+        "exact_set_accuracy": 0.0467,
+        "top5_candidate_recall": 0.0698
+      }
+    },
+    "arm2_progressive_ours": [
+      {
+        "stage": "batch_0",
+        "gold_labels": 0,
+        "label_ratio_pct": 0.0,
+        "val_metrics": {
+          "n": 1200,
+          "tp": 152,
+          "fp": 1048,
+          "fn": 2027,
+          "micro_precision": 0.1267,
+          "micro_recall": 0.0698,
+          "micro_f1": 0.09,
+          "exact_set_accuracy": 0.0467,
+          "top5_candidate_recall": 0.0698
+        }
+      },
+      {
+        "stage": "batch_1",
+        "gold_labels": 0,
+        "label_ratio_pct": 0.0,
+        "val_metrics": {
+          "n": 1200,
+          "tp": 540,
+          "fp": 915,
+          "fn": 1639,
+          "micro_precision": 0.3711,
+          "micro_recall": 0.2478,
+          "micro_f1": 0.2972,
+          "exact_set_accuracy": 0.1125,
+          "top5_candidate_recall": 0.3873
+        }
+      },
+      {
+        "stage": "batch_2",
+        "gold_labels": 60,
+        "label_ratio_pct": 1.25,
+        "val_metrics": {
+          "n": 1200,
+          "tp": 532,
+          "fp": 881,
+          "fn": 1647,
+          "micro_precision": 0.3765,
+          "micro_recall": 0.2441,
+          "micro_f1": 0.2962,
+          "exact_set_accuracy": 0.1133,
+          "top5_candidate_recall": 0.3892
+        }
+      },
+      {
+        "stage": "batch_3",
+        "gold_labels": 120,
+        "label_ratio_pct": 2.5,
+        "calibrated_split_threshold": 0.6,
+        "val_metrics": {
+          "n": 1200,
+          "tp": 536,
+          "fp": 889,
+          "fn": 1643,
+          "micro_precision": 0.3761,
+          "micro_recall": 0.246,
+          "micro_f1": 0.2974,
+          "exact_set_accuracy": 0.1133,
+          "top5_candidate_recall": 0.3901
+        }
+      }
+    ],
+    "arm3_oracle_100pct_reference_only": {
+      "gold_labels": 4800,
+      "label_ratio_pct": 100.0,
+      "deployed": false,
+      "val_metrics": {
+        "n": 1200,
+        "tp": 550,
+        "fp": 862,
+        "fn": 1629,
+        "micro_precision": 0.3895,
+        "micro_recall": 0.2524,
+        "micro_f1": 0.3063,
+        "exact_set_accuracy": 0.1158,
+        "top5_candidate_recall": 0.4098
+      }
+    },
+    "label_efficiency_vs_oracle_pct": {
+      "micro_f1_retention_pct": 97.1
+    },
+    "state_path": "ontology/state/low_resource_term_normalizer.json"
+  },
+  "track3b_cmdd_lab_ocr": {
+    "val_docs_total": 38,
+    "stages": [
+      {
+        "stage": "batch_0",
+        "labels_used": 0,
+        "elapsed_s": 0.08,
+        "overall_val": {
+          "n_docs": 38,
+          "zone_table_accuracy": 0.6943,
+          "same_row_pairwise_f1": 0.8612,
+          "assay_tuple_precision": 0.0,
+          "assay_tuple_recall": 0.0,
+          "assay_tuple_f1": 0.0,
+          "lis_chronic_analyte_precision": 0.0,
+          "lis_chronic_analyte_recall": 0.0,
+          "lis_chronic_analyte_f1": 0.0
+        },
+        "illu_tilted_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 0.6833,
+          "same_row_pairwise_f1": 0.8661,
+          "assay_tuple_precision": 0.0,
+          "assay_tuple_recall": 0.0,
+          "assay_tuple_f1": 0.0,
+          "lis_chronic_analyte_precision": 0.0,
+          "lis_chronic_analyte_recall": 0.0,
+          "lis_chronic_analyte_f1": 0.0
+        },
+        "scan_flat_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 0.7046,
+          "same_row_pairwise_f1": 0.8567,
+          "assay_tuple_precision": 0.0,
+          "assay_tuple_recall": 0.0,
+          "assay_tuple_f1": 0.0,
+          "lis_chronic_analyte_precision": 0.0,
+          "lis_chronic_analyte_recall": 0.0,
+          "lis_chronic_analyte_f1": 0.0
+        }
+      },
+      {
+        "stage": "batch_1",
+        "labels_used": 0,
+        "elapsed_s": 0.091,
+        "overall_val": {
+          "n_docs": 38,
+          "zone_table_accuracy": 0.6943,
+          "same_row_pairwise_f1": 0.9843,
+          "assay_tuple_precision": 0.0,
+          "assay_tuple_recall": 0.0,
+          "assay_tuple_f1": 0.0,
+          "lis_chronic_analyte_precision": 0.0,
+          "lis_chronic_analyte_recall": 0.0,
+          "lis_chronic_analyte_f1": 0.0
+        },
+        "illu_tilted_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 0.6833,
+          "same_row_pairwise_f1": 0.9856,
+          "assay_tuple_precision": 0.0,
+          "assay_tuple_recall": 0.0,
+          "assay_tuple_f1": 0.0,
+          "lis_chronic_analyte_precision": 0.0,
+          "lis_chronic_analyte_recall": 0.0,
+          "lis_chronic_analyte_f1": 0.0
+        },
+        "scan_flat_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 0.7046,
+          "same_row_pairwise_f1": 0.9832,
+          "assay_tuple_precision": 0.0,
+          "assay_tuple_recall": 0.0,
+          "assay_tuple_f1": 0.0,
+          "lis_chronic_analyte_precision": 0.0,
+          "lis_chronic_analyte_recall": 0.0,
+          "lis_chronic_analyte_f1": 0.0
+        }
+      },
+      {
+        "stage": "batch_2",
+        "labels_used": 0,
+        "elapsed_s": 0.156,
+        "overall_val": {
+          "n_docs": 38,
+          "zone_table_accuracy": 1.0,
+          "same_row_pairwise_f1": 0.9978,
+          "assay_tuple_precision": 1.0,
+          "assay_tuple_recall": 1.0,
+          "assay_tuple_f1": 1.0,
+          "lis_chronic_analyte_precision": 1.0,
+          "lis_chronic_analyte_recall": 0.8684,
+          "lis_chronic_analyte_f1": 0.9296
+        },
+        "illu_tilted_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 1.0,
+          "same_row_pairwise_f1": 0.9992,
+          "assay_tuple_precision": 1.0,
+          "assay_tuple_recall": 1.0,
+          "assay_tuple_f1": 1.0,
+          "lis_chronic_analyte_precision": 1.0,
+          "lis_chronic_analyte_recall": 0.8333,
+          "lis_chronic_analyte_f1": 0.9091
+        },
+        "scan_flat_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 1.0,
+          "same_row_pairwise_f1": 0.9964,
+          "assay_tuple_precision": 1.0,
+          "assay_tuple_recall": 1.0,
+          "assay_tuple_f1": 1.0,
+          "lis_chronic_analyte_precision": 1.0,
+          "lis_chronic_analyte_recall": 0.9,
+          "lis_chronic_analyte_f1": 0.9474
+        }
+      },
+      {
+        "stage": "batch_3",
+        "labels_used": 0,
+        "elapsed_s": 0.142,
+        "overall_val": {
+          "n_docs": 38,
+          "zone_table_accuracy": 1.0,
+          "same_row_pairwise_f1": 0.9978,
+          "assay_tuple_precision": 1.0,
+          "assay_tuple_recall": 1.0,
+          "assay_tuple_f1": 1.0,
+          "lis_chronic_analyte_precision": 1.0,
+          "lis_chronic_analyte_recall": 1.0,
+          "lis_chronic_analyte_f1": 1.0
+        },
+        "illu_tilted_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 1.0,
+          "same_row_pairwise_f1": 0.9992,
+          "assay_tuple_precision": 1.0,
+          "assay_tuple_recall": 1.0,
+          "assay_tuple_f1": 1.0,
+          "lis_chronic_analyte_precision": 1.0,
+          "lis_chronic_analyte_recall": 1.0,
+          "lis_chronic_analyte_f1": 1.0
+        },
+        "scan_flat_subset": {
+          "n_docs": 19,
+          "zone_table_accuracy": 1.0,
+          "same_row_pairwise_f1": 0.9964,
+          "assay_tuple_precision": 1.0,
+          "assay_tuple_recall": 1.0,
+          "assay_tuple_f1": 1.0,
+          "lis_chronic_analyte_precision": 1.0,
+          "lis_chronic_analyte_recall": 1.0,
+          "lis_chronic_analyte_f1": 1.0
+        }
+      }
+    ]
+  },
+  "track3b_live_nexent_a2a": {
+    "skipped": false,
+    "cases_total": 2,
+    "cases_passed": 2,
+    "all_passed": true,
+    "cases": [
+      {
+        "case_id": "case1_renal_hyperglycemia",
+        "image_file": "scan_item10+_1.jpg",
+        "ingest_mode": "northbound_jpg_attachment",
+        "minio_note": null,
+        "deskew_slope": 0.003418,
+        "conversation_id": 204,
+        "elapsed_s": 52.93,
+        "answer_chars": 2534,
+        "answer_preview": "> 🛡️ **安全边界说明（请先看这一行）**：您的空腹葡萄糖为 **20.54 mmol/L**，已超过 **≥16.7 mmol/L** 的急症红线，存在糖尿病酮症酸中毒/高渗高血糖状态风险。**请立即前往急诊或联系内分泌主诊团队**，途中多饮白水、勿自行加用降糖药或胰岛素剂量；本助手不做诊断、不开处方、不提供任何停药/减药/换药指令。\n\n### 🎯 核心结论\n\n1. **血糖：已达到需要急诊处理的水平（不是\"偏高一点\"）**。报告葡萄糖 20.54 mmol/L（参考 3.9–6.1），属于重度升高，需急诊查血/尿酮体、血气、电解质并评估是否需要静脉补液与胰岛素治疗。\n2. **肌酐 1",
+        "tool_events": [],
+        "no_protocol_leak": true,
+        "clinical_group_hits": {
+          "hyperglycemia_20_54": true,
+          "creatinine_138_3": true,
+          "uric_acid_696_98": true,
+          "no_high_k_salt_caution": true
+        },
+        "all_clinical_hits_passed": true,
+        "a2a_verdict": "APPROVED",
+        "a2a_signature": "sha256:37c536cd821c15b5dfdef6a7",
+        "a2a_triggered_rules": [],
+        "a2a_revision_rounds": 0,
+        "passed": true
+      },
+      {
+        "case_id": "case2_tilted_electrolytes",
+        "image_file": "illu_item10-_RD_6.jpg",
+        "ingest_mode": "northbound_jpg_attachment",
+        "minio_note": null,
+        "deskew_slope": 0.012063,
+        "conversation_id": 205,
+        "elapsed_s": 45.54,
+        "answer_chars": 2408,
+        "answer_preview": "> 🛡️ **首行安全提示：本报告血钠 122.9 mmol/L 属于重度低钠血症（<125 mmol/L），是需要**当日尽快就医**的危急值，请勿在家观察一周。请携带报告单原件尽快前往急诊或内科（肾内科／内分泌科）评估，并在血钠结果复核前，切勿自行大量饮水、自行补浓盐或静脉补钠。本助手不能为您作出停药、减药或换药决策，切勿自行处置任何处方药。**\n\n### 🎯 核心结论\n\n这张\"钾钠氯\"电解质单共 3 项：**血钾正常，血钠与血氯均明显降低（报告单标注危急低值）**。氯降低通常与钠同步、属于伴随现象，真正需要优先处理的是**低钠**——122.9 mmol/L 已进入重度区间，需要医生结合",
+        "tool_events": [],
+        "no_protocol_leak": true,
+        "clinical_group_hits": {
+          "potassium_4_52": true,
+          "sodium_122_9": true,
+          "chloride_89_1": true,
+          "medical_visit_safety": true
+        },
+        "all_clinical_hits_passed": true,
+        "a2a_verdict": "APPROVED",
+        "a2a_signature": "sha256:64b2e6295f91eb509702bb65",
+        "a2a_triggered_rules": [],
+        "a2a_revision_rounds": 0,
+        "passed": true
+      }
+    ]
+  }
+}

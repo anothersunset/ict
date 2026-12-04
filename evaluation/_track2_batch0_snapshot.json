@@ -1,0 +1,81 @@
+{
+  "stage": "batch_0",
+  "labels_used": 0,
+  "chronic_patients_20k_val": {
+    "n": 4000,
+    "bp_analyzer_parse_rate": 0.0,
+    "bp_analyzer_crisis": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 48,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "bp_analyzer_outlier": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 71,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "bp_analyzer_throughput_rows_s": 23336.3,
+    "exam_analyzer_parse_rate": 1.0,
+    "exam_bp_crisis": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 48,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "exam_hypoglycemia_mgdl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 33,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "exam_high_tc_mgdl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1646,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "exam_bmi_obesity": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1967,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "exam_analyzer_throughput_rows_s": 5665.3
+  },
+  "cardio_bp_70k_val": {
+    "n": 14000,
+    "bp_analyzer_parse_rate": 0.0,
+    "bp_analyzer_crisis": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 253,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "bp_analyzer_outlier": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 266,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "bp_analyzer_throughput_rows_s": 45141.9
+  },
+  "composite_audit_score": 0.0
+}

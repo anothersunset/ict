@@ -41,6 +41,7 @@ class ProviderSpec:
     default_max_tokens: int = 4096
     price_in_per_m_cny: float = 1.0
     price_out_per_m_cny: float = 2.0
+    extra_params: Tuple[Tuple[str, Any], ...] = ()
 
 
 DEFAULT_PROVIDERS: Dict[str, ProviderSpec] = {
@@ -53,6 +54,17 @@ DEFAULT_PROVIDERS: Dict[str, ProviderSpec] = {
         default_max_tokens=4500,
         price_in_per_m_cny=1.0,
         price_out_per_m_cny=2.0,
+    ),
+    "dashscope": ProviderSpec(
+        name="dashscope",
+        endpoint="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        model="qwen3.8-flash",
+        api_key_env="DASHSCOPE_API_KEY",
+        timeout=180,
+        default_max_tokens=4096,
+        price_in_per_m_cny=0.15,
+        price_out_per_m_cny=1.5,
+        extra_params=(("enable_thinking", False),),
     ),
     "glm": ProviderSpec(
         name="glm",
@@ -224,18 +236,21 @@ class LLMGateway:
         api_key = read_env_value(spec.api_key_env, self.project_root)
         if not api_key:
             raise RuntimeError(f"Missing API key env '{spec.api_key_env}' for provider '{spec.name}'")
+        payload: Dict[str, Any] = {
+            "model": spec.model,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        for ek, ev in spec.extra_params:
+            payload[ek] = ev
         resp = self.http.post(
             spec.endpoint,
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={
-                "model": spec.model,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-            },
+            json=payload,
             timeout=spec.timeout,
             allow_redirects=False,
         )

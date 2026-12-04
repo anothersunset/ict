@@ -1,0 +1,830 @@
+{
+  "schema_version": "1.0.0",
+  "method": "Low-Resource Ontology Morphology + Gray-Zone Active Calibration",
+  "seed": 20261203,
+  "codebook_size": 41153,
+  "gold_labels_used": 120,
+  "total_train_pool": 4800,
+  "label_ratio_pct": 2.5,
+  "calibrated_split_threshold": 0.6,
+  "reranker_weights": [
+    3.46885,
+    0.91496,
+    1.03887,
+    1.92614,
+    0.90034,
+    1.33994,
+    0.54474,
+    0.3582
+  ],
+  "reranker_bias": -3.85454,
+  "gray_zone_ledger_count": 120,
+  "gray_zone_ledger": [
+    {
+      "mention": "左手小指中节基底部陈旧性撕脱性骨折",
+      "normalized_terms": [
+        "指骨中节骨折",
+        "陈旧性指骨骨折"
+      ]
+    },
+    {
+      "mention": "动物伤",
+      "normalized_terms": [
+        "动物咬伤或造成损伤"
+      ]
+    },
+    {
+      "mention": "局灶增生性狼疮肾炎III-G-A型",
+      "normalized_terms": [
+        "狼疮性肾炎"
+      ]
+    },
+    {
+      "mention": "左乳肿块癌",
+      "normalized_terms": [
+        "乳房肿物",
+        "乳腺恶性肿瘤",
+        "癌"
+      ]
+    },
+    {
+      "mention": "髓核组织伴部分坏死及钙盐沉积",
+      "normalized_terms": [
+        "钙质沉着症"
+      ]
+    },
+    {
+      "mention": "停经345周B超提示胎儿双侧肾窦中度分离",
+      "normalized_terms": [
+        "妊娠状态"
+      ]
+    },
+    {
+      "mention": "巨脾脂质组织细胞增多症Gaucher病",
+      "normalized_terms": [
+        "脑苷脂贮积综合征[戈谢病]"
+      ]
+    },
+    {
+      "mention": "中枢脱髓鞘疾病播脑后遗症",
+      "normalized_terms": [
+        "未特指的中枢神经系统脱髓鞘病"
+      ]
+    },
+    {
+      "mention": "脑损伤低钙",
+      "normalized_terms": [
+        "低钙血症",
+        "中枢神经系统未特指的疾患"
+      ]
+    },
+    {
+      "mention": "右桡骨头骨裂无移位",
+      "normalized_terms": [
+        "桡骨头骨折"
+      ]
+    },
+    {
+      "mention": "慢性肾功能衰竭并急性肾衰",
+      "normalized_terms": [
+        "慢性肾衰竭",
+        "急性肾衰竭"
+      ]
+    },
+    {
+      "mention": "右手示指末节部分坏死伴骨外露",
+      "normalized_terms": [
+        "手坏死"
+      ]
+    },
+    {
+      "mention": "新生儿血型不合溶血症",
+      "normalized_terms": [
+        "新生儿溶血"
+      ]
+    },
+    {
+      "mention": "左膝挫裂伤",
+      "normalized_terms": [
+        "膝部挫伤",
+        "下肢撕裂伤"
+      ]
+    },
+    {
+      "mention": "右下肺腺癌",
+      "normalized_terms": [
+        "右肺下叶恶性肿瘤",
+        "腺癌"
+      ]
+    },
+    {
+      "mention": "左上肢跌伤待查",
+      "normalized_terms": [
+        "摔伤",
+        "上肢损伤"
+      ]
+    },
+    {
+      "mention": "慢性肾脏病矿物质及骨代谢异常",
+      "normalized_terms": [
+        "慢性肾病",
+        "矿物质代谢紊乱"
+      ]
+    },
+    {
+      "mention": "左尺骨鹰嘴前方撕裂性骨折陈旧性",
+      "normalized_terms": [
+        "陈旧性尺骨骨折"
+      ]
+    },
+    {
+      "mention": "右腮腺管状腺瘤",
+      "normalized_terms": [
+        "腮腺良性肿瘤",
+        "管状腺瘤"
+      ]
+    },
+    {
+      "mention": "\"食管胃交界癌术后,纳差\"",
+      "normalized_terms": [
+        "食管胃连接部恶性肿瘤",
+        "癌",
+        "食欲不振"
+      ]
+    },
+    {
+      "mention": "\"上呼吸道感染、发热、咳嗽咳痰,行动不便,纳差\"",
+      "normalized_terms": [
+        "上呼吸道感染",
+        "发热",
+        "咳嗽",
+        "食欲不振"
+      ]
+    },
+    {
+      "mention": "病理性椎体压缩骨折",
+      "normalized_terms": [
+        "病理性骨折",
+        "脊柱骨折"
+      ]
+    },
+    {
+      "mention": "男性功能减退",
+      "normalized_terms": [
+        "\"未特指的性功能障碍,非由器质性障碍或疾病引起\""
+      ]
+    },
+    {
+      "mention": "右侧肾盂癌根治术",
+      "normalized_terms": [
+        "肾盂恶性肿瘤",
+        "癌",
+        "肾术后"
+      ]
+    },
+    {
+      "mention": "右下肢腘动脉血栓栓塞",
+      "normalized_terms": [
+        "腘动脉血栓形成",
+        "腘动脉栓塞"
+      ]
+    },
+    {
+      "mention": "右髂总静脉血栓形成",
+      "normalized_terms": [
+        "髂静脉血栓形成"
+      ]
+    },
+    {
+      "mention": "人工心脏瓣膜移植状态",
+      "normalized_terms": [
+        "具有其他心脏瓣膜置换"
+      ]
+    },
+    {
+      "mention": "左手中指撕脱性骨折",
+      "normalized_terms": [
+        "指骨骨折"
+      ]
+    },
+    {
+      "mention": "特指大便异常直肠病变",
+      "normalized_terms": [
+        "其他大便异常",
+        "肠未特指的疾病"
+      ]
+    },
+    {
+      "mention": "胃窦中低分化腺癌IV期",
+      "normalized_terms": [
+        "胃窦恶性肿瘤",
+        "腺癌"
+      ]
+    },
+    {
+      "mention": "双眼睑多发性化脓性肉芽、霰粒肿",
+      "normalized_terms": [
+        "眼睑肉芽肿",
+        "化脓性肉芽肿",
+        "睑板腺囊肿[霰粒肿]"
+      ]
+    },
+    {
+      "mention": "\"高龄,肺占位,肺癌可能大\"",
+      "normalized_terms": [
+        "肺占位性病变",
+        "肺恶性肿瘤",
+        "癌"
+      ]
+    },
+    {
+      "mention": "慢性肾脏病矿物质和骨代谢异常",
+      "normalized_terms": [
+        "慢性肾病",
+        "矿物质代谢紊乱"
+      ]
+    },
+    {
+      "mention": "绝经后期子宫内膜分泌期改变",
+      "normalized_terms": [
+        "绝经期"
+      ]
+    },
+    {
+      "mention": "原发中枢神经系统恶性淋巴综合治疗后",
+      "normalized_terms": [
+        "淋巴瘤"
+      ]
+    },
+    {
+      "mention": "腰间盘突出伴椎管狭窄",
+      "normalized_terms": [
+        "腰椎间盘突出",
+        "腰椎管狭窄"
+      ]
+    },
+    {
+      "mention": "十二指肠壶腹癌IV期化疗",
+      "normalized_terms": [
+        "法特壶腹恶性肿瘤",
+        "癌",
+        "化学治疗"
+      ]
+    },
+    {
+      "mention": "滤泡性淋巴瘤伴弥漫性大B细胞淋巴瘤转化",
+      "normalized_terms": [
+        "滤泡淋巴瘤",
+        "弥漫大B细胞淋巴瘤"
+      ]
+    },
+    {
+      "mention": "左肺上叶磨玻璃待查",
+      "normalized_terms": [
+        "肺诊断性影像异常"
+      ]
+    },
+    {
+      "mention": "右肾包膜下血肿",
+      "normalized_terms": [
+        "肾血肿"
+      ]
+    },
+    {
+      "mention": "腹腔室间隔综合症",
+      "normalized_terms": [
+        "腹腔筋膜室综合征[腹腔室隔综合征ACS]"
+      ]
+    },
+    {
+      "mention": "右足第3趾皮肤部分缺血坏死",
+      "normalized_terms": [
+        "下肢皮肤坏死",
+        "下肢供血不足"
+      ]
+    },
+    {
+      "mention": "结肠蕈伞型中分化腺癌",
+      "normalized_terms": [
+        "结肠恶性肿瘤",
+        "腺癌"
+      ]
+    },
+    {
+      "mention": "宫内物符合胎盘组织残留",
+      "normalized_terms": [
+        "胎盘部分残留不伴出血"
+      ]
+    },
+    {
+      "mention": "颅内静脉窦血栓形成(治疗后)",
+      "normalized_terms": [
+        "非化脓性颅内静脉窦血栓形成"
+      ]
+    },
+    {
+      "mention": "停经344周B超提示胎儿脑中线无回声区",
+      "normalized_terms": [
+        "妊娠状态"
+      ]
+    },
+    {
+      "mention": "重叠结缔组织综合征",
+      "normalized_terms": [
+        "重叠综合征"
+      ]
+    },
+    {
+      "mention": "右颌下静脉畸形",
+      "normalized_terms": [
+        "血管畸形"
+      ]
+    },
+    {
+      "mention": "胃癌术后骨转移术后",
+      "normalized_terms": [
+        "胃术后",
+        "胃恶性肿瘤",
+        "癌",
+        "骨继发恶性肿瘤",
+        "转移性癌"
+      ]
+    },
+    {
+      "mention": "双侧枕叶散在小缺血梗塞陈旧性",
+      "normalized_terms": [
+        "陈旧性脑梗死"
+      ]
+    },
+    {
+      "mention": "贲门癌术后 进食不畅",
+      "normalized_terms": [
+        "贲门术后",
+        "贲门恶性肿瘤",
+        "进食障碍",
+        "癌"
+      ]
+    },
+    {
+      "mention": "烧伤后全身瘢痕增生",
+      "normalized_terms": [
+        "多处烧伤",
+        "全身多处瘢痕"
+      ]
+    },
+    {
+      "mention": "双枕叶脑挫伤",
+      "normalized_terms": [
+        "多发性大脑挫裂伤"
+      ]
+    },
+    {
+      "mention": "急性迟缓性麻痹",
+      "normalized_terms": [
+        "弛缓性瘫痪[周围性瘫痪]"
+      ]
+    },
+    {
+      "mention": "4慢性肺心病心功能3级",
+      "normalized_terms": [
+        "慢性肺源性心脏病",
+        "心功能III级(NYHA分级)"
+      ]
+    },
+    {
+      "mention": "急性粒细胞性白血病M2型",
+      "normalized_terms": [
+        "急性粒细胞性白血病部分分化型(M2型)"
+      ]
+    },
+    {
+      "mention": "周围神经病变--酒精性周围神经病变可能",
+      "normalized_terms": [
+        "多发性神经病[多发性神经炎/周围神经炎]",
+        "酒精中毒性周围神经病"
+      ]
+    },
+    {
+      "mention": "右输尿管结石右肾积水",
+      "normalized_terms": [
+        "肾积水伴输尿管结石"
+      ]
+    },
+    {
+      "mention": "慢性结石性胆囊炎伴胆固醇沉积",
+      "normalized_terms": [
+        "胆囊结石伴慢性胆囊炎",
+        "胆囊胆固醇沉着症"
+      ]
+    },
+    {
+      "mention": "中低分化肝细胞肝癌",
+      "normalized_terms": [
+        "肝细胞癌"
+      ]
+    },
+    {
+      "mention": "心衰红皮病嗜酸性粒细胞增多症",
+      "normalized_terms": [
+        "嗜酸粒细胞增多综合征",
+        "红皮病",
+        "心力衰竭"
+      ]
+    },
+    {
+      "mention": "冠心病急性心肌梗死肾功能不全",
+      "normalized_terms": [
+        "冠状动脉粥样硬化性心脏病",
+        "急性心肌梗死",
+        "肾功能不全"
+      ]
+    },
+    {
+      "mention": "右膝关节盘状半月板撕裂",
+      "normalized_terms": [
+        "先天性盘状半月板",
+        "膝半月板撕裂"
+      ]
+    },
+    {
+      "mention": "四肢出血点原因待查",
+      "normalized_terms": [
+        "出血斑点"
+      ]
+    },
+    {
+      "mention": "双肺肺炎治疗后",
+      "normalized_terms": [
+        "肺炎"
+      ]
+    },
+    {
+      "mention": "双耳极重度感音性聋",
+      "normalized_terms": [
+        "双侧感音神经性聋"
+      ]
+    },
+    {
+      "mention": "左眼黄斑病变渗出",
+      "normalized_terms": [
+        "视网膜病"
+      ]
+    },
+    {
+      "mention": "骨关节病双膝关节置换术后",
+      "normalized_terms": [
+        "双侧膝关节骨性关节病",
+        "人工关节术后"
+      ]
+    },
+    {
+      "mention": "右半结肠高中分化腺癌",
+      "normalized_terms": [
+        "结肠恶性肿瘤",
+        "腺癌"
+      ]
+    },
+    {
+      "mention": "胃癌化疗后/恶心食欲不振",
+      "normalized_terms": [
+        "胃恶性肿瘤",
+        "恶心",
+        "食欲不振",
+        "癌",
+        "化学治疗"
+      ]
+    },
+    {
+      "mention": "甲状腺易位",
+      "normalized_terms": [
+        "甲状腺异位"
+      ]
+    },
+    {
+      "mention": "发现右肱骨近端骨破坏",
+      "normalized_terms": [
+        "骨质破坏"
+      ]
+    },
+    {
+      "mention": "子宫膀胱脱垂",
+      "normalized_terms": [
+        "子宫阴道脱垂",
+        "膀胱粘膜脱垂"
+      ]
+    },
+    {
+      "mention": "右肺淋巴结增生性病变",
+      "normalized_terms": [
+        "淋巴组织增生"
+      ]
+    },
+    {
+      "mention": "斜方肌筋膜炎",
+      "normalized_terms": [
+        "筋膜炎"
+      ]
+    },
+    {
+      "mention": "右前降支心肌桥",
+      "normalized_terms": [
+        "冠状动脉肌桥"
+      ]
+    },
+    {
+      "mention": "左膝退变伴游离体",
+      "normalized_terms": [
+        "膝骨关节病",
+        "膝关节游离体"
+      ]
+    },
+    {
+      "mention": "先天性胆管囊性扩张症IV型恶性变",
+      "normalized_terms": [
+        "先天性胆管扩张"
+      ]
+    },
+    {
+      "mention": "双下肢犬伤",
+      "normalized_terms": [
+        "下肢开放性损伤",
+        "被狗咬伤"
+      ]
+    },
+    {
+      "mention": "左足皮瓣臃肿术中诊断左足皮瓣臃肿",
+      "normalized_terms": [
+        "皮瓣移植状态"
+      ]
+    },
+    {
+      "mention": "肋骨骨纤维异样增殖症",
+      "normalized_terms": [
+        "肋骨纤维异常增殖症"
+      ]
+    },
+    {
+      "mention": "双肺磨玻璃灶纤维硬结灶",
+      "normalized_terms": [
+        "肺诊断性影像异常"
+      ]
+    },
+    {
+      "mention": "直肠隆起型中分化腺癌",
+      "normalized_terms": [
+        "直肠恶性肿瘤",
+        "腺癌"
+      ]
+    },
+    {
+      "mention": "慢性病引起的贫血",
+      "normalized_terms": [
+        "分类于他处的其他慢性疾病引起的贫血"
+      ]
+    },
+    {
+      "mention": "肝郁犯胃痰气郁结咽异症",
+      "normalized_terms": [
+        "咽异感症"
+      ]
+    },
+    {
+      "mention": "双侧腹股沟清扫后TIP辅助化疗",
+      "normalized_terms": [
+        "化学治疗"
+      ]
+    },
+    {
+      "mention": "塑料锐物刺伤肛门",
+      "normalized_terms": [
+        "肛门损伤"
+      ]
+    },
+    {
+      "mention": "退行性心瓣膜病",
+      "normalized_terms": [
+        "老年性心脏瓣膜病"
+      ]
+    },
+    {
+      "mention": "外耳道腺样囊性Ca",
+      "normalized_terms": [
+        "腺样囊性癌",
+        "外耳道皮肤恶性肿瘤"
+      ]
+    },
+    {
+      "mention": "左乳包块，孕8月",
+      "normalized_terms": [
+        "乳房肿物",
+        "孕32周"
+      ]
+    },
+    {
+      "mention": "左下肢髂总静脉嵌压",
+      "normalized_terms": [
+        "髂总静脉压迫综合征[Cockett综合征]"
+      ]
+    },
+    {
+      "mention": "(腿肿痛)",
+      "normalized_terms": [
+        "下肢肿胀",
+        "下肢疼痛"
+      ]
+    },
+    {
+      "mention": "右胫骨外上髁及股骨外侧髁撕脱性骨折",
+      "normalized_terms": [
+        "胫骨外髁骨折",
+        "股骨外髁骨折"
+      ]
+    },
+    {
+      "mention": "Ebstein畸形术后",
+      "normalized_terms": [
+        "埃布斯坦畸形[Ebstein畸形]"
+      ]
+    },
+    {
+      "mention": "左肺上叶舌段部分支气扩张周围少许纤维灶",
+      "normalized_terms": [
+        "支气管扩张症"
+      ]
+    },
+    {
+      "mention": "双侧急性硬膜下血肿",
+      "normalized_terms": [
+        "硬膜下血肿"
+      ]
+    },
+    {
+      "mention": "垂体发育不全",
+      "normalized_terms": [
+        "垂体发育不良"
+      ]
+    },
+    {
+      "mention": "十二指肠腺瘤",
+      "normalized_terms": [
+        "十二指肠良性肿瘤",
+        "腺瘤"
+      ]
+    },
+    {
+      "mention": "多发子宫肌瘤",
+      "normalized_terms": [
+        "子宫多发性平滑肌瘤"
+      ]
+    },
+    {
+      "mention": "血脂高",
+      "normalized_terms": [
+        "高脂血症"
+      ]
+    },
+    {
+      "mention": "左膝内侧间室OA内侧半月板脱位",
+      "normalized_terms": [
+        "单侧膝关节骨性关节病"
+      ]
+    },
+    {
+      "mention": "冠心病、高血压、贫血？",
+      "normalized_terms": [
+        "冠状动脉粥样硬化性心脏病",
+        "高血压",
+        "贫血"
+      ]
+    },
+    {
+      "mention": "冠心病;上呼吸道感染;外伤",
+      "normalized_terms": [
+        "冠状动脉粥样硬化性心脏病",
+        "上呼吸道感染"
+      ]
+    },
+    {
+      "mention": "支气管哮喘继发感染糖尿病高血压病;冠心病",
+      "normalized_terms": [
+        "支气管哮喘",
+        "感染",
+        "糖尿病",
+        "高血压",
+        "冠状动脉粥样硬化性心脏病"
+      ]
+    },
+    {
+      "mention": "从4米高摔下致伤头部",
+      "normalized_terms": [
+        "自高处坠落",
+        "头部损伤"
+      ]
+    },
+    {
+      "mention": "预防乙肝",
+      "normalized_terms": [
+        "其他特指的预防措施"
+      ]
+    },
+    {
+      "mention": "右肩袖巨大缺损右肱骨头部分坏死取药",
+      "normalized_terms": [
+        "肱骨头缺血性坏死",
+        "肩袖肌腱损伤"
+      ]
+    },
+    {
+      "mention": "右肺上叶鳞癌（pT2aN2M0 IIIa期）术后",
+      "normalized_terms": [
+        "肺术后",
+        "右肺上叶恶性肿瘤",
+        "鳞状细胞癌",
+        "淋巴结继发恶性肿瘤"
+      ]
+    },
+    {
+      "mention": "自身免疫性疾病NK细胞升高",
+      "normalized_terms": [
+        "自身免疫病"
+      ]
+    },
+    {
+      "mention": "送检瘘管内衬复层鳞状上皮符合腮裂瘘管改变",
+      "normalized_terms": [
+        "鳃裂瘘"
+      ]
+    },
+    {
+      "mention": "右 乳腺癌 ？",
+      "normalized_terms": [
+        "乳腺恶性肿瘤",
+        "癌"
+      ]
+    },
+    {
+      "mention": "CGD-MSD-BMT移植后4月",
+      "normalized_terms": [
+        "造血干细胞移植状态"
+      ]
+    },
+    {
+      "mention": "PANCREATICCANCER",
+      "normalized_terms": [
+        "胰腺恶性肿瘤",
+        "癌"
+      ]
+    },
+    {
+      "mention": "滋养细胞肿瘤IV12第二次诱导化疗后",
+      "normalized_terms": [
+        "滋养细胞病",
+        "化学治疗"
+      ]
+    },
+    {
+      "mention": "心律失常高血压肿瘤冠心病脑血管病",
+      "normalized_terms": [
+        "心律失常",
+        "高血压",
+        "性质未特指的肿瘤",
+        "冠状动脉粥样硬化性心脏病",
+        "脑血管病"
+      ]
+    },
+    {
+      "mention": "再次心内电生理检查及射频消融后",
+      "normalized_terms": [
+        "射频消融术后"
+      ]
+    },
+    {
+      "mention": "宫颈腺癌，低分化",
+      "normalized_terms": [
+        "子宫颈恶性肿瘤",
+        "腺癌"
+      ]
+    },
+    {
+      "mention": "鼻炎，传单？",
+      "normalized_terms": [
+        "鼻炎",
+        "传染性单核细胞增多症[腺性热]"
+      ]
+    },
+    {
+      "mention": "乳腺癌晚期复发",
+      "normalized_terms": [
+        "乳腺恶性肿瘤",
+        "癌",
+        "恶性肿瘤复发"
+      ]
+    },
+    {
+      "mention": "急性淋巴细胞白血液病",
+      "normalized_terms": [
+        "急性淋巴细胞白血病"
+      ]
+    }
+  ]
+}

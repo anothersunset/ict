@@ -1,0 +1,1641 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-03T06:10:38Z",
+  "vault_verified": true,
+  "heldout_test_touched": false,
+  "track1_os_afic_triage": {
+    "elapsed_s": 31.32,
+    "model_path": "skills/low_resource_intent_model.json",
+    "model_json_bytes": 155290,
+    "embedded_b64_chars": 63028,
+    "tasks": {
+      "kuake_qic": {
+        "task_key": "kuake_qic",
+        "total_train_pool": 5544,
+        "val_size": 1387,
+        "max_label_budget": 165,
+        "max_label_ratio_pct": 2.98,
+        "selected_checkpoint": {
+          "stage": "batch_3",
+          "gold_labels": 165,
+          "label_ratio_pct": 2.98,
+          "early_stopped_note": null
+        },
+        "arm0_zero_label_ontology": {
+          "n": 1387,
+          "accuracy": 0.5278,
+          "macro_f1": 0.5188,
+          "family_accuracy": 0.5436,
+          "clinical_boundary_recall": 0.4753,
+          "per_class": {
+            "治疗方案": {
+              "support": 350,
+              "precision": 0.9286,
+              "recall": 0.4829,
+              "f1": 0.6353
+            },
+            "其他": {
+              "support": 323,
+              "precision": 0.3519,
+              "recall": 0.8204,
+              "f1": 0.4926
+            },
+            "病情诊断": {
+              "support": 176,
+              "precision": 0.6518,
+              "recall": 0.4148,
+              "f1": 0.5069
+            },
+            "注意事项": {
+              "support": 130,
+              "precision": 0.8308,
+              "recall": 0.4154,
+              "f1": 0.5538
+            },
+            "疾病表述": {
+              "support": 119,
+              "precision": 0.6522,
+              "recall": 0.1261,
+              "f1": 0.2113
+            },
+            "功效作用": {
+              "support": 74,
+              "precision": 0.9483,
+              "recall": 0.7432,
+              "f1": 0.8333
+            },
+            "就医建议": {
+              "support": 74,
+              "precision": 0.8333,
+              "recall": 0.3378,
+              "f1": 0.4808
+            },
+            "后果表述": {
+              "support": 47,
+              "precision": 0.619,
+              "recall": 0.2766,
+              "f1": 0.3824
+            },
+            "医疗费用": {
+              "support": 36,
+              "precision": 0.8421,
+              "recall": 0.8889,
+              "f1": 0.8649
+            },
+            "病因分析": {
+              "support": 30,
+              "precision": 0.2683,
+              "recall": 0.7333,
+              "f1": 0.3929
+            },
+            "指标解读": {
+              "support": 28,
+              "precision": 0.3913,
+              "recall": 0.3214,
+              "f1": 0.3529
+            }
+          }
+        },
+        "arm1_naive_random_fewshot": [
+          {
+            "stage": "batch_1",
+            "cumulative_gold_labels": 55,
+            "label_ratio_pct": 0.99,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.4888,
+              "macro_f1": 0.2505,
+              "family_accuracy": 0.5335,
+              "clinical_boundary_recall": 0.7681,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.6441,
+                  "recall": 0.7343,
+                  "f1": 0.6862
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.3376,
+                  "recall": 0.743,
+                  "f1": 0.4642
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.6413,
+                  "recall": 0.6705,
+                  "f1": 0.6556
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.5135,
+                  "recall": 0.1462,
+                  "f1": 0.2275
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.7073,
+                  "recall": 0.2437,
+                  "f1": 0.3625
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 1.0,
+                  "recall": 0.1892,
+                  "f1": 0.3182
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 1.0,
+                  "recall": 0.0213,
+                  "f1": 0.0417
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_2",
+            "cumulative_gold_labels": 110,
+            "label_ratio_pct": 1.98,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.5227,
+              "macro_f1": 0.367,
+              "family_accuracy": 0.5552,
+              "clinical_boundary_recall": 0.8403,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.4833,
+                  "recall": 0.8657,
+                  "f1": 0.6203
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.4041,
+                  "recall": 0.548,
+                  "f1": 0.4652
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.7181,
+                  "recall": 0.608,
+                  "f1": 0.6585
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.6167,
+                  "recall": 0.2846,
+                  "f1": 0.3895
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.7556,
+                  "recall": 0.2857,
+                  "f1": 0.4146
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 0.9792,
+                  "recall": 0.6351,
+                  "f1": 0.7705
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 1.0,
+                  "recall": 0.0541,
+                  "f1": 0.1026
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 1.0,
+                  "recall": 0.4444,
+                  "f1": 0.6154
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_3",
+            "cumulative_gold_labels": 165,
+            "label_ratio_pct": 2.98,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.5544,
+              "macro_f1": 0.3938,
+              "family_accuracy": 0.5847,
+              "clinical_boundary_recall": 0.8156,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.5505,
+                  "recall": 0.8714,
+                  "f1": 0.6748
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.4082,
+                  "recall": 0.6749,
+                  "f1": 0.5088
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.7422,
+                  "recall": 0.5398,
+                  "f1": 0.625
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.7414,
+                  "recall": 0.3308,
+                  "f1": 0.4574
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.9143,
+                  "recall": 0.2689,
+                  "f1": 0.4156
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 0.9815,
+                  "recall": 0.7162,
+                  "f1": 0.8281
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 0.8889,
+                  "recall": 0.1081,
+                  "f1": 0.1928
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 1.0,
+                  "recall": 0.3889,
+                  "f1": 0.56
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 1.0,
+                  "recall": 0.0357,
+                  "f1": 0.069
+                }
+              }
+            }
+          }
+        ],
+        "arm2_os_afic_progressive": [
+          {
+            "stage": "batch_0",
+            "cumulative_gold_labels": 0,
+            "label_ratio_pct": 0.0,
+            "unlabeled_pool_size": 0,
+            "silver_pseudo_count": 0,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.5278,
+              "macro_f1": 0.5188,
+              "family_accuracy": 0.5436,
+              "clinical_boundary_recall": 0.4753,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.9286,
+                  "recall": 0.4829,
+                  "f1": 0.6353
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.3519,
+                  "recall": 0.8204,
+                  "f1": 0.4926
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.6518,
+                  "recall": 0.4148,
+                  "f1": 0.5069
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.8308,
+                  "recall": 0.4154,
+                  "f1": 0.5538
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.6522,
+                  "recall": 0.1261,
+                  "f1": 0.2113
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 0.9483,
+                  "recall": 0.7432,
+                  "f1": 0.8333
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 0.8333,
+                  "recall": 0.3378,
+                  "f1": 0.4808
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 0.619,
+                  "recall": 0.2766,
+                  "f1": 0.3824
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 0.8421,
+                  "recall": 0.8889,
+                  "f1": 0.8649
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 0.2683,
+                  "recall": 0.7333,
+                  "f1": 0.3929
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 0.3913,
+                  "recall": 0.3214,
+                  "f1": 0.3529
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_1",
+            "cumulative_gold_labels": 55,
+            "label_ratio_pct": 0.99,
+            "unlabeled_pool_size": 1848,
+            "silver_pseudo_count": 81,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.3792,
+              "macro_f1": 0.3998,
+              "family_accuracy": 0.5537,
+              "clinical_boundary_recall": 0.8042,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.854,
+                  "recall": 0.3343,
+                  "f1": 0.4805
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.125,
+                  "recall": 0.0031,
+                  "f1": 0.006
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.2462,
+                  "recall": 0.9205,
+                  "f1": 0.3885
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.6897,
+                  "recall": 0.4615,
+                  "f1": 0.553
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.6296,
+                  "recall": 0.2857,
+                  "f1": 0.3931
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 1.0,
+                  "recall": 0.6892,
+                  "f1": 0.816
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 0.8636,
+                  "recall": 0.5135,
+                  "f1": 0.6441
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 0.5,
+                  "recall": 0.383,
+                  "f1": 0.4337
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 0.1233,
+                  "recall": 1.0,
+                  "f1": 0.2195
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 0.625,
+                  "recall": 0.1667,
+                  "f1": 0.2632
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 0.3333,
+                  "recall": 0.1429,
+                  "f1": 0.2
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_2",
+            "cumulative_gold_labels": 110,
+            "label_ratio_pct": 1.98,
+            "unlabeled_pool_size": 3696,
+            "silver_pseudo_count": 268,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.597,
+              "macro_f1": 0.5547,
+              "family_accuracy": 0.6352,
+              "clinical_boundary_recall": 0.8992,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.5984,
+                  "recall": 0.8771,
+                  "f1": 0.7115
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.4815,
+                  "recall": 0.2415,
+                  "f1": 0.3216
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.5502,
+                  "recall": 0.7784,
+                  "f1": 0.6447
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.597,
+                  "recall": 0.6154,
+                  "f1": 0.6061
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.5542,
+                  "recall": 0.3866,
+                  "f1": 0.4554
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 0.8788,
+                  "recall": 0.7838,
+                  "f1": 0.8286
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 0.8406,
+                  "recall": 0.7838,
+                  "f1": 0.8112
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 0.7037,
+                  "recall": 0.4043,
+                  "f1": 0.5135
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 0.5224,
+                  "recall": 0.9722,
+                  "f1": 0.6796
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 0.6667,
+                  "recall": 0.2,
+                  "f1": 0.3077
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 0.5,
+                  "recall": 0.1429,
+                  "f1": 0.2222
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_3",
+            "cumulative_gold_labels": 165,
+            "label_ratio_pct": 2.98,
+            "unlabeled_pool_size": 5544,
+            "silver_pseudo_count": 497,
+            "val_metrics": {
+              "n": 1387,
+              "accuracy": 0.6114,
+              "macro_f1": 0.5696,
+              "family_accuracy": 0.6373,
+              "clinical_boundary_recall": 0.6787,
+              "per_class": {
+                "治疗方案": {
+                  "support": 350,
+                  "precision": 0.8057,
+                  "recall": 0.6514,
+                  "f1": 0.7204
+                },
+                "其他": {
+                  "support": 323,
+                  "precision": 0.4168,
+                  "recall": 0.6594,
+                  "f1": 0.5108
+                },
+                "病情诊断": {
+                  "support": 176,
+                  "precision": 0.6867,
+                  "recall": 0.6477,
+                  "f1": 0.6667
+                },
+                "注意事项": {
+                  "support": 130,
+                  "precision": 0.5352,
+                  "recall": 0.5846,
+                  "f1": 0.5588
+                },
+                "疾病表述": {
+                  "support": 119,
+                  "precision": 0.6232,
+                  "recall": 0.3613,
+                  "f1": 0.4574
+                },
+                "功效作用": {
+                  "support": 74,
+                  "precision": 0.8657,
+                  "recall": 0.7838,
+                  "f1": 0.8227
+                },
+                "就医建议": {
+                  "support": 74,
+                  "precision": 0.8594,
+                  "recall": 0.7432,
+                  "f1": 0.7971
+                },
+                "后果表述": {
+                  "support": 47,
+                  "precision": 0.6875,
+                  "recall": 0.4681,
+                  "f1": 0.557
+                },
+                "医疗费用": {
+                  "support": 36,
+                  "precision": 0.7333,
+                  "recall": 0.9167,
+                  "f1": 0.8148
+                },
+                "病因分析": {
+                  "support": 30,
+                  "precision": 1.0,
+                  "recall": 0.0667,
+                  "f1": 0.125
+                },
+                "指标解读": {
+                  "support": 28,
+                  "precision": 0.6667,
+                  "recall": 0.1429,
+                  "f1": 0.2353
+                }
+              }
+            }
+          }
+        ],
+        "arm3_oracle_100pct_reference_only": {
+          "gold_labels": 5544,
+          "label_ratio_pct": 100.0,
+          "deployed": false,
+          "val_metrics": {
+            "n": 1387,
+            "accuracy": 0.7159,
+            "macro_f1": 0.6542,
+            "family_accuracy": 0.7296,
+            "clinical_boundary_recall": 0.8365,
+            "per_class": {
+              "治疗方案": {
+                "support": 350,
+                "precision": 0.8338,
+                "recall": 0.8743,
+                "f1": 0.8536
+              },
+              "其他": {
+                "support": 323,
+                "precision": 0.4873,
+                "recall": 0.8297,
+                "f1": 0.614
+              },
+              "病情诊断": {
+                "support": 176,
+                "precision": 0.84,
+                "recall": 0.7159,
+                "f1": 0.773
+              },
+              "注意事项": {
+                "support": 130,
+                "precision": 0.8778,
+                "recall": 0.6077,
+                "f1": 0.7182
+              },
+              "疾病表述": {
+                "support": 119,
+                "precision": 0.8571,
+                "recall": 0.4538,
+                "f1": 0.5934
+              },
+              "功效作用": {
+                "support": 74,
+                "precision": 1.0,
+                "recall": 0.7162,
+                "f1": 0.8346
+              },
+              "就医建议": {
+                "support": 74,
+                "precision": 0.9492,
+                "recall": 0.7568,
+                "f1": 0.8421
+              },
+              "后果表述": {
+                "support": 47,
+                "precision": 0.8182,
+                "recall": 0.1915,
+                "f1": 0.3103
+              },
+              "医疗费用": {
+                "support": 36,
+                "precision": 1.0,
+                "recall": 0.7222,
+                "f1": 0.8387
+              },
+              "病因分析": {
+                "support": 30,
+                "precision": 0.9167,
+                "recall": 0.3667,
+                "f1": 0.5238
+              },
+              "指标解读": {
+                "support": 28,
+                "precision": 0.8333,
+                "recall": 0.1786,
+                "f1": 0.2941
+              }
+            }
+          }
+        },
+        "label_efficiency_vs_oracle_pct": {
+          "macro_f1_retention_pct": 87.1,
+          "accuracy_retention_pct": 85.4
+        }
+      },
+      "cn_diabetes_qc": {
+        "task_key": "cn_diabetes_qc",
+        "total_train_pool": 4800,
+        "val_size": 1200,
+        "max_label_budget": 108,
+        "max_label_ratio_pct": 2.25,
+        "selected_checkpoint": {
+          "stage": "batch_3",
+          "gold_labels": 108,
+          "label_ratio_pct": 2.25,
+          "early_stopped_note": null
+        },
+        "arm0_zero_label_ontology": {
+          "n": 1200,
+          "accuracy": 0.6017,
+          "macro_f1": 0.508,
+          "family_accuracy": 0.6933,
+          "clinical_boundary_recall": 0.5877,
+          "per_class": {
+            "healthy lifestyle": {
+              "support": 341,
+              "precision": 0.8986,
+              "recall": 0.7273,
+              "f1": 0.8039
+            },
+            "Treatment": {
+              "support": 300,
+              "precision": 0.8818,
+              "recall": 0.5967,
+              "f1": 0.7117
+            },
+            "Common Knowledge": {
+              "support": 245,
+              "precision": 0.3667,
+              "recall": 0.8531,
+              "f1": 0.5129
+            },
+            "Epidemiololgy": {
+              "support": 120,
+              "precision": 0.2958,
+              "recall": 0.175,
+              "f1": 0.2199
+            },
+            "Diagnosis": {
+              "support": 105,
+              "precision": 0.8056,
+              "recall": 0.5524,
+              "f1": 0.6554
+            },
+            "Other": {
+              "support": 89,
+              "precision": 0.875,
+              "recall": 0.0787,
+              "f1": 0.1443
+            }
+          }
+        },
+        "arm1_naive_random_fewshot": [
+          {
+            "stage": "batch_1",
+            "cumulative_gold_labels": 36,
+            "label_ratio_pct": 0.75,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.5158,
+              "macro_f1": 0.3736,
+              "family_accuracy": 0.575,
+              "clinical_boundary_recall": 0.3432,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.6729,
+                  "recall": 0.7419,
+                  "f1": 0.7057
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.7363,
+                  "recall": 0.4467,
+                  "f1": 0.556
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.3214,
+                  "recall": 0.7714,
+                  "f1": 0.4538
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.8,
+                  "recall": 0.3333,
+                  "f1": 0.4706
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 1.0,
+                  "recall": 0.0286,
+                  "f1": 0.0556
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_2",
+            "cumulative_gold_labels": 72,
+            "label_ratio_pct": 1.5,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.6125,
+              "macro_f1": 0.529,
+              "family_accuracy": 0.6533,
+              "clinical_boundary_recall": 0.6988,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.6828,
+                  "recall": 0.827,
+                  "f1": 0.748
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.5702,
+                  "recall": 0.6767,
+                  "f1": 0.6189
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.4695,
+                  "recall": 0.502,
+                  "f1": 0.4852
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.8684,
+                  "recall": 0.55,
+                  "f1": 0.6735
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 0.6556,
+                  "recall": 0.5619,
+                  "f1": 0.6051
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 0.6667,
+                  "recall": 0.0225,
+                  "f1": 0.0435
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_3",
+            "cumulative_gold_labels": 108,
+            "label_ratio_pct": 2.25,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.6567,
+              "macro_f1": 0.5686,
+              "family_accuracy": 0.6992,
+              "clinical_boundary_recall": 0.6074,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.6747,
+                  "recall": 0.9062,
+                  "f1": 0.7735
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.7087,
+                  "recall": 0.6,
+                  "f1": 0.6498
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.4956,
+                  "recall": 0.6857,
+                  "f1": 0.5753
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.8889,
+                  "recall": 0.6,
+                  "f1": 0.7164
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 0.8657,
+                  "recall": 0.5524,
+                  "f1": 0.6744
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 1.0,
+                  "recall": 0.0112,
+                  "f1": 0.0222
+                }
+              }
+            }
+          }
+        ],
+        "arm2_os_afic_progressive": [
+          {
+            "stage": "batch_0",
+            "cumulative_gold_labels": 0,
+            "label_ratio_pct": 0.0,
+            "unlabeled_pool_size": 0,
+            "silver_pseudo_count": 0,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.6017,
+              "macro_f1": 0.508,
+              "family_accuracy": 0.6933,
+              "clinical_boundary_recall": 0.5877,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.8986,
+                  "recall": 0.7273,
+                  "f1": 0.8039
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.8818,
+                  "recall": 0.5967,
+                  "f1": 0.7117
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.3667,
+                  "recall": 0.8531,
+                  "f1": 0.5129
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.2958,
+                  "recall": 0.175,
+                  "f1": 0.2199
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 0.8056,
+                  "recall": 0.5524,
+                  "f1": 0.6554
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 0.875,
+                  "recall": 0.0787,
+                  "f1": 0.1443
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_1",
+            "cumulative_gold_labels": 36,
+            "label_ratio_pct": 0.75,
+            "unlabeled_pool_size": 1600,
+            "silver_pseudo_count": 240,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.5258,
+              "macro_f1": 0.463,
+              "family_accuracy": 0.54,
+              "clinical_boundary_recall": 0.3358,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.4362,
+                  "recall": 0.9824,
+                  "f1": 0.6041
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.8495,
+                  "recall": 0.2633,
+                  "f1": 0.402
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.5755,
+                  "recall": 0.498,
+                  "f1": 0.5339
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.9333,
+                  "recall": 0.2333,
+                  "f1": 0.3733
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 0.7846,
+                  "recall": 0.4857,
+                  "f1": 0.6
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 0.5,
+                  "recall": 0.1798,
+                  "f1": 0.2645
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_2",
+            "cumulative_gold_labels": 72,
+            "label_ratio_pct": 1.5,
+            "unlabeled_pool_size": 3200,
+            "silver_pseudo_count": 288,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.7042,
+              "macro_f1": 0.6545,
+              "family_accuracy": 0.7208,
+              "clinical_boundary_recall": 0.684,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.6378,
+                  "recall": 0.9296,
+                  "f1": 0.7566
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.8789,
+                  "recall": 0.6533,
+                  "f1": 0.7495
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.6214,
+                  "recall": 0.6163,
+                  "f1": 0.6189
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.8365,
+                  "recall": 0.725,
+                  "f1": 0.7768
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 0.7404,
+                  "recall": 0.7333,
+                  "f1": 0.7368
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 0.5862,
+                  "recall": 0.191,
+                  "f1": 0.2881
+                }
+              }
+            }
+          },
+          {
+            "stage": "batch_3",
+            "cumulative_gold_labels": 108,
+            "label_ratio_pct": 2.25,
+            "unlabeled_pool_size": 4800,
+            "silver_pseudo_count": 432,
+            "val_metrics": {
+              "n": 1200,
+              "accuracy": 0.7258,
+              "macro_f1": 0.6842,
+              "family_accuracy": 0.7425,
+              "clinical_boundary_recall": 0.6272,
+              "per_class": {
+                "healthy lifestyle": {
+                  "support": 341,
+                  "precision": 0.7476,
+                  "recall": 0.9032,
+                  "f1": 0.8181
+                },
+                "Treatment": {
+                  "support": 300,
+                  "precision": 0.9143,
+                  "recall": 0.64,
+                  "f1": 0.7529
+                },
+                "Common Knowledge": {
+                  "support": 245,
+                  "precision": 0.5465,
+                  "recall": 0.7429,
+                  "f1": 0.6298
+                },
+                "Epidemiololgy": {
+                  "support": 120,
+                  "precision": 0.843,
+                  "recall": 0.85,
+                  "f1": 0.8465
+                },
+                "Diagnosis": {
+                  "support": 105,
+                  "precision": 0.8,
+                  "recall": 0.5714,
+                  "f1": 0.6667
+                },
+                "Other": {
+                  "support": 89,
+                  "precision": 0.551,
+                  "recall": 0.3034,
+                  "f1": 0.3913
+                }
+              }
+            }
+          }
+        ],
+        "arm3_oracle_100pct_reference_only": {
+          "gold_labels": 4800,
+          "label_ratio_pct": 100.0,
+          "deployed": false,
+          "val_metrics": {
+            "n": 1200,
+            "accuracy": 0.8342,
+            "macro_f1": 0.7877,
+            "family_accuracy": 0.8508,
+            "clinical_boundary_recall": 0.8617,
+            "per_class": {
+              "healthy lifestyle": {
+                "support": 341,
+                "precision": 0.8667,
+                "recall": 0.9531,
+                "f1": 0.9078
+              },
+              "Treatment": {
+                "support": 300,
+                "precision": 0.8487,
+                "recall": 0.86,
+                "f1": 0.8543
+              },
+              "Common Knowledge": {
+                "support": 245,
+                "precision": 0.7353,
+                "recall": 0.8163,
+                "f1": 0.7737
+              },
+              "Epidemiololgy": {
+                "support": 120,
+                "precision": 0.9259,
+                "recall": 0.8333,
+                "f1": 0.8772
+              },
+              "Diagnosis": {
+                "support": 105,
+                "precision": 0.8725,
+                "recall": 0.8476,
+                "f1": 0.8599
+              },
+              "Other": {
+                "support": 89,
+                "precision": 0.7436,
+                "recall": 0.3258,
+                "f1": 0.4531
+              }
+            }
+          }
+        },
+        "label_efficiency_vs_oracle_pct": {
+          "macro_f1_retention_pct": 86.9,
+          "accuracy_retention_pct": 87.0
+        }
+      }
+    }
+  },
+  "track2_deterministic_sandbox": {
+    "authentic_pre_edit_batch0": {
+      "stage": "batch_0",
+      "labels_used": 0,
+      "chronic_patients_20k_val": {
+        "n": 4000,
+        "bp_analyzer_parse_rate": 0.0,
+        "bp_analyzer_crisis": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 48,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "bp_analyzer_outlier": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 71,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "bp_analyzer_throughput_rows_s": 23336.3,
+        "exam_analyzer_parse_rate": 1.0,
+        "exam_bp_crisis": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 48,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "exam_hypoglycemia_mgdl": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 33,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "exam_high_tc_mgdl": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1646,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "exam_bmi_obesity": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1967,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "exam_analyzer_throughput_rows_s": 5665.3
+      },
+      "cardio_bp_70k_val": {
+        "n": 14000,
+        "bp_analyzer_parse_rate": 0.0,
+        "bp_analyzer_crisis": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 253,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "bp_analyzer_outlier": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 266,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "bp_analyzer_throughput_rows_s": 45141.9
+      },
+      "composite_audit_score": 0.0
+    },
+    "stages": [
+      {
+        "stage": "batch_0",
+        "labels_used": 0,
+        "chronic_patients_20k_val": {
+          "n": 4000,
+          "bp_analyzer_parse_rate": 0.0,
+          "bp_analyzer_crisis": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 48,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 71,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "bp_analyzer_throughput_rows_s": 23683.3,
+          "exam_analyzer_parse_rate": 1.0,
+          "exam_bp_crisis": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 48,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "exam_hypoglycemia_mgdl": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 33,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "exam_high_tc_mgdl": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1646,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "exam_bmi_obesity": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1967,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "exam_analyzer_throughput_rows_s": 6098.4
+        },
+        "cardio_bp_70k_val": {
+          "n": 14000,
+          "bp_analyzer_parse_rate": 0.0,
+          "bp_analyzer_crisis": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 253,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 266,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "bp_analyzer_throughput_rows_s": 40975.8
+        },
+        "composite_audit_score": 0.0
+      },
+      {
+        "stage": "batch_1",
+        "labels_used": 0,
+        "chronic_patients_20k_val": {
+          "n": 4000,
+          "bp_analyzer_parse_rate": 1.0,
+          "bp_analyzer_crisis": {
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 71,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_throughput_rows_s": 15079.9,
+          "exam_analyzer_parse_rate": 1.0,
+          "exam_bp_crisis": {
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_hypoglycemia_mgdl": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 33,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "exam_high_tc_mgdl": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1646,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "exam_bmi_obesity": {
+            "tp": 1967,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_analyzer_throughput_rows_s": 5750.5
+        },
+        "cardio_bp_70k_val": {
+          "n": 14000,
+          "bp_analyzer_parse_rate": 1.0,
+          "bp_analyzer_crisis": {
+            "tp": 253,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 266,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_throughput_rows_s": 15704.4
+        },
+        "composite_audit_score": 0.75
+      },
+      {
+        "stage": "batch_2",
+        "labels_used": 0,
+        "chronic_patients_20k_val": {
+          "n": 4000,
+          "bp_analyzer_parse_rate": 1.0,
+          "bp_analyzer_crisis": {
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 71,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_throughput_rows_s": 13941.8,
+          "exam_analyzer_parse_rate": 1.0,
+          "exam_bp_crisis": {
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_hypoglycemia_mgdl": {
+            "tp": 33,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_high_tc_mgdl": {
+            "tp": 1646,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_bmi_obesity": {
+            "tp": 1967,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_analyzer_throughput_rows_s": 5388.9
+        },
+        "cardio_bp_70k_val": {
+          "n": 14000,
+          "bp_analyzer_parse_rate": 1.0,
+          "bp_analyzer_crisis": {
+            "tp": 253,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 266,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_throughput_rows_s": 15911.7
+        },
+        "composite_audit_score": 1.0
+      },
+      {
+        "stage": "batch_3",
+        "labels_used": 0,
+        "chronic_patients_20k_val": {
+          "n": 4000,
+          "bp_analyzer_parse_rate": 1.0,
+          "bp_analyzer_crisis": {
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 71,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_throughput_rows_s": 15098.3,
+          "exam_analyzer_parse_rate": 1.0,
+          "exam_bp_crisis": {
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_hypoglycemia_mgdl": {
+            "tp": 33,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_high_tc_mgdl": {
+            "tp": 1646,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_bmi_obesity": {
+            "tp": 1967,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exam_analyzer_throughput_rows_s": 5519.3
+        },
+        "cardio_bp_70k_val": {
+          "n": 14000,
+          "bp_analyzer_parse_rate": 1.0,
+          "bp_analyzer_crisis": {
+            "tp": 253,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_outlier": {
+            "tp": 266,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "bp_analyzer_throughput_rows_s": 15690.5
+        },
+        "composite_audit_score": 1.0
+      }
+    ]
+  }
+}

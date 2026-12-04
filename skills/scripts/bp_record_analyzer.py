@@ -24,6 +24,8 @@ import os
 import re
 import statistics
 import time
+import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -69,20 +71,82 @@ def _resolve_input_file(csv_path: str) -> Optional[Path]:
     return None
 
 
+def _read_xlsx_stdlib_rows(path: Path) -> List[List[str]]:
+    """纯标准库读取 .xlsx 首张工作表（当 openpyxl 不可用时用于隔离沙箱兜底）。"""
+    def _col_idx(ref: str) -> int:
+        m = re.match(r"([A-Za-z]+)", ref or "")
+        if not m:
+            return -1
+        idx = 0
+        for ch in m.group(1).upper():
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+        return idx - 1
+
+    with zipfile.ZipFile(path, "r") as zf:
+        names = set(zf.namelist())
+        ss: List[str] = []
+        if "xl/sharedStrings.xml" in names:
+            with zf.open("xl/sharedStrings.xml") as sfp:
+                for _, elem in ET.iterparse(sfp, events=("end",)):
+                    if elem.tag.rsplit("}", 1)[-1] == "si":
+                        ss.append("".join((t.text or "") for t in elem.iter() if t.tag.rsplit("}", 1)[-1] == "t"))
+                        elem.clear()
+        sheets = sorted(n for n in names if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+        if not sheets:
+            return []
+        target = "xl/worksheets/sheet1.xml" if "xl/worksheets/sheet1.xml" in names else sheets[0]
+        rows: List[List[str]] = []
+        with zf.open(target) as wfp:
+            for _, elem in ET.iterparse(wfp, events=("end",)):
+                if elem.tag.rsplit("}", 1)[-1] != "row":
+                    continue
+                sparse: Dict[int, str] = {}
+                seq = 0
+                for c in elem:
+                    if c.tag.rsplit("}", 1)[-1] != "c":
+                        continue
+                    cidx = _col_idx(c.attrib.get("r", ""))
+                    if cidx < 0:
+                        cidx = seq
+                    seq = cidx + 1
+                    ctype = c.attrib.get("t", "")
+                    v_el = next((ch for ch in c if ch.tag.rsplit("}", 1)[-1] == "v"), None)
+                    is_el = next((ch for ch in c if ch.tag.rsplit("}", 1)[-1] == "is"), None)
+                    val = ""
+                    if ctype == "s" and v_el is not None and v_el.text is not None:
+                        si = int(v_el.text)
+                        val = ss[si] if 0 <= si < len(ss) else ""
+                    elif ctype == "inlineStr" and is_el is not None:
+                        val = "".join((t.text or "") for t in is_el.iter() if t.tag.rsplit("}", 1)[-1] == "t")
+                    elif v_el is not None and v_el.text is not None:
+                        val = v_el.text
+                    sparse[cidx] = val
+                elem.clear()
+                if sparse:
+                    mx = max(sparse.keys())
+                    row = [sparse.get(i, "") for i in range(mx + 1)]
+                    if any(v.strip() for v in row):
+                        rows.append(row)
+        return rows
+
+
 def _read_table_file_as_text(path: Path) -> Tuple[str, str]:
     """读取 CSV（支持 UTF-8-SIG / UTF-8 / GB18030 / UTF-16）或 Excel（.xlsx/.xls）为标准 CSV 文本。"""
     suffix = path.suffix.lower()
     if suffix in (".xlsx", ".xlsm", ".xls"):
         rows: List[List[str]] = []
         if suffix in (".xlsx", ".xlsm"):
-            import openpyxl  # Nexent 沙箱已内置
+            try:
+                import openpyxl  # Nexent 沙箱已内置；无第三方库时自动回退至标准库 XML 解析
 
-            wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
-            ws = wb.active
-            for row in ws.iter_rows(values_only=True):
-                if any(v is not None and str(v).strip() for v in row):
-                    rows.append(["" if v is None else str(v) for v in row])
-            wb.close()
+                wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
+                ws = wb.active
+                for row in ws.iter_rows(values_only=True):
+                    if any(v is not None and str(v).strip() for v in row):
+                        rows.append(["" if v is None else str(v) for v in row])
+                wb.close()
+            except ImportError:
+                rows = _read_xlsx_stdlib_rows(path)
         else:
             import pandas as pd  # Nexent 沙箱已内置
 
@@ -114,6 +178,12 @@ HEADER_ALIASES = {
     "note": {"note", "notes", "备注", "说明", "症状"},
 }
 
+EXTENDED_HEADER_ALIASES = {
+    "date": {"visit_date", "exam_date", "record_date"},
+    "sbp": {"bp_systolic", "ap_hi", "sbp_mmhg", "systolic_bp", "hi_bp"},
+    "dbp": {"bp_diastolic", "ap_lo", "dbp_mmhg", "diastolic_bp", "lo_bp"},
+}
+
 RE_SLASH_BP = re.compile(
     r"(?P<label>(?:\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?|第\s*[0-9一二三四五六七八九十两]+\s*天|周[一二三四五六七日天]|星期[一二三四五六日天]|今[天日]|昨[天日])?\s*(?:早[上晨起]?|晚[上间睡前]?|中?午|上午|下午|\d{1,2}:\d{2})?\s*(?:左[臂手侧]|左上肢|右[臂手侧]|右上肢)?)"
     r"[^\d/\n]{0,12}?"
@@ -139,8 +209,10 @@ def _detect_arm_side(*parts: str) -> str:
     return ""
 
 
-def _match_col(headers: List[str], field: str) -> Optional[str]:
-    aliases = HEADER_ALIASES[field]
+def _match_col(headers: List[str], field: str, enable_schema_aliases: bool = True) -> Optional[str]:
+    aliases = set(HEADER_ALIASES[field])
+    if enable_schema_aliases and field in EXTENDED_HEADER_ALIASES:
+        aliases.update(EXTENDED_HEADER_ALIASES[field])
     for h in headers:
         norm = re.sub(r"\s+", "", (h or "").strip().lower())
         if norm in aliases:
@@ -174,19 +246,19 @@ def _detect_period(time_str: str, label_str: str = "") -> str:
     return "unknown"
 
 
-def _parse_csv_records(raw_text: str) -> Tuple[List[Dict[str, Any]], List[str]]:
+def _parse_csv_records(raw_text: str, enable_schema_aliases: bool = True) -> Tuple[List[Dict[str, Any]], List[str]]:
     reader = csv.DictReader(io.StringIO(raw_text.strip()))
     headers = reader.fieldnames or []
-    col_sbp = _match_col(headers, "sbp")
-    col_dbp = _match_col(headers, "dbp")
+    col_sbp = _match_col(headers, "sbp", enable_schema_aliases=enable_schema_aliases)
+    col_dbp = _match_col(headers, "dbp", enable_schema_aliases=enable_schema_aliases)
     if not col_sbp or not col_dbp:
         return [], []
 
-    col_date = _match_col(headers, "date")
-    col_time = _match_col(headers, "time")
-    col_hr = _match_col(headers, "hr")
-    col_sc = _match_col(headers, "scenario")
-    col_note = _match_col(headers, "note")
+    col_date = _match_col(headers, "date", enable_schema_aliases=enable_schema_aliases)
+    col_time = _match_col(headers, "time", enable_schema_aliases=enable_schema_aliases)
+    col_hr = _match_col(headers, "hr", enable_schema_aliases=enable_schema_aliases)
+    col_sc = _match_col(headers, "scenario", enable_schema_aliases=enable_schema_aliases)
+    col_note = _match_col(headers, "note", enable_schema_aliases=enable_schema_aliases)
 
     records: List[Dict[str, Any]] = []
     notes: List[str] = []
@@ -378,11 +450,24 @@ def _resolve_inter_arm_pairs(
     return kept, paired_excluded, summary
 
 
+def _classify_outlier_subtype(sbp: Optional[float], dbp: Optional[float]) -> str:
+    if sbp is None or dbp is None or sbp <= 0 or dbp <= 0:
+        return "NEGATIVE_OR_ZERO"
+    if sbp > 300 or dbp > 200:
+        return "EXTREME_SCALE_TYPO"
+    if sbp <= dbp:
+        return "PULSE_PRESSURE_INVERTED"
+    return "OUT_OF_RANGE"
+
+
 def analyze_bp_records(
     raw_text: str = "",
     csv_path: Optional[str] = None,
     target_sbp: float = 135.0,
     target_dbp: float = 85.0,
+    enable_schema_aliases: bool = True,
+    enable_outlier_subtypes: bool = True,
+    **_: Any,
 ) -> Dict[str, Any]:
     """
     执行确定性血压记录解析、数据质控与描述性统计。
@@ -406,7 +491,7 @@ def analyze_bp_records(
     quality_issues: List[str] = []
 
     if "," in text and ("\n" in text or "\r" in text):
-        csv_recs, csv_notes = _parse_csv_records(text)
+        csv_recs, csv_notes = _parse_csv_records(text, enable_schema_aliases=enable_schema_aliases)
         if csv_recs:
             records = csv_recs
             quality_issues.extend(csv_notes)
@@ -446,9 +531,10 @@ def analyze_bp_records(
         sbp = rec["sbp"]
         dbp = rec["dbp"]
 
-        # 检测 kPa 误用（典型血压 kPa 范围约 8~30 / 5~18）
+        # 检测 kPa 误用（典型血压 kPa 范围约 8~30 / 5~18；Batch 3 起隐式推断要求 sbp > dbp 防止将 15/20 误标为 kPa）
+        kpa_order_ok = (sbp > dbp) if enable_outlier_subtypes else True
         if (sbp is not None and dbp is not None) and (
-            rec["unit_hint"] == "kpa" or (6.0 <= sbp <= 35.0 and 4.0 <= dbp <= 22.0)
+            rec["unit_hint"] == "kpa" or (6.0 <= sbp <= 35.0 and 4.0 <= dbp <= 22.0 and kpa_order_ok)
         ):
             conv_sbp = round(sbp * 7.5, 1)
             conv_dbp = round(dbp * 7.5, 1)
@@ -464,11 +550,14 @@ def analyze_bp_records(
 
         # 生理极值或高低压倒挂核验（只标记 suspicious，不篡改）
         if sbp is None or dbp is None or sbp < 60 or sbp > 260 or dbp < 35 or dbp > 160 or sbp <= dbp:
-            suspicious_records.append({
+            outlier_entry: Dict[str, Any] = {
                 **rec,
                 "flag": "PHYSIOLOGICAL_OUTLIER",
                 "reason": f"读数 {sbp}/{dbp} 超出常规生理范围或收缩压≤舒张压，请核对录入是否正确",
-            })
+            }
+            if enable_outlier_subtypes:
+                outlier_entry["outlier_subtype"] = _classify_outlier_subtype(sbp, dbp)
+            suspicious_records.append(outlier_entry)
             continue
 
         valid_records.append(rec)

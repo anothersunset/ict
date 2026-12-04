@@ -1,7 +1,7 @@
 {
   "schema_version": "epic-skill-v2.0",
   "nexent_target_version": "v2.7.0",
-  "generated_at": "2026-12-02T20:45:55",
+  "generated_at": "2026-12-03T16:32:27",
   "total_skills": 16,
   "medical_skills": 8,
   "generic_skills": 8,
@@ -63,7 +63,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "bp-record-review.zip",
-        "size_bytes": 14258,
+        "size_bytes": 15590,
         "skill_name": "bp-record-review",
         "skill_md_lines": 46,
         "n_files": 5,
@@ -190,7 +190,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "guideline-evidence-search.zip",
-        "size_bytes": 15474,
+        "size_bytes": 70779,
         "skill_name": "guideline-evidence-search",
         "skill_md_lines": 42,
         "n_files": 5,
@@ -316,7 +316,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "health-plan-draft.zip",
-        "size_bytes": 59557,
+        "size_bytes": 118258,
         "skill_name": "health-plan-draft",
         "skill_md_lines": 55,
         "n_files": 9,
@@ -379,7 +379,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "chronic-exam-report-review.zip",
-        "size_bytes": 26888,
+        "size_bytes": 28952,
         "skill_name": "chronic-exam-report-review",
         "skill_md_lines": 50,
         "n_files": 6,
@@ -703,7 +703,7 @@
       "nexent_validation": {
         "ok": true,
         "zip_name": "generic-evidence-trace.zip",
-        "size_bytes": 22064,
+        "size_bytes": 77369,
         "skill_name": "generic-evidence-trace",
         "skill_md_lines": 45,
         "n_files": 6,

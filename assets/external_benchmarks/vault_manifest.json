@@ -1,0 +1,1267 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-04T05:39:55Z",
+  "seed": 20261203,
+  "access_policy": {
+    "train_batch_1": "Unlocked for Batch 1 feature learning and rule/synonym induction",
+    "train_batch_2": "Unlocked sequentially after Batch 1 validation acceptance",
+    "train_batch_3": "Unlocked sequentially after Batch 2 validation acceptance (subject to early stopping)",
+    "val": "Aggregate metrics and confusion matrix only; NEVER inspect sample rows or tune rules directly on val text",
+    "heldout_test": "SEALED until final pre-submission evaluation; single final run only"
+  },
+  "dataset_count": 14,
+  "datasets": {
+    "kuake_qic": {
+      "dataset_key": "kuake_qic",
+      "task": "medical_query_intent_classification",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 8886,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/KUAKE-QIC.zip",
+          "bytes": 270434,
+          "sha256": "a40fb804cd4827a8417da7aea93ddf962f59e070370dd0d9b924fcb20da16183"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/kuake_qic/train_batch_1.jsonl",
+          "count": 1848,
+          "sha256": "9e80f9e08e726c8dc03a6c5306de13130a116ef47d8f9393f9c2c5ffe880942a",
+          "stratum_distinct_count": 11,
+          "stratum_counts": {
+            "其他": 431,
+            "功效作用": 99,
+            "医疗费用": 47,
+            "后果表述": 63,
+            "就医建议": 99,
+            "指标解读": 36,
+            "治疗方案": 467,
+            "注意事项": 173,
+            "疾病表述": 158,
+            "病因分析": 41,
+            "病情诊断": 234
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/kuake_qic/train_batch_2.jsonl",
+          "count": 1848,
+          "sha256": "d6df5ed620ea2888f8e4e70ff23fdd595bdb451f8356970557498bee3cab3e1a",
+          "stratum_distinct_count": 11,
+          "stratum_counts": {
+            "其他": 431,
+            "功效作用": 99,
+            "医疗费用": 47,
+            "后果表述": 62,
+            "就医建议": 99,
+            "指标解读": 36,
+            "治疗方案": 467,
+            "注意事项": 174,
+            "疾病表述": 158,
+            "病因分析": 41,
+            "病情诊断": 234
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/kuake_qic/train_batch_3.jsonl",
+          "count": 1848,
+          "sha256": "43a0dca20fbbb0f8af1b658eb854bcdd041e4343dd2927569be174b816d48005",
+          "stratum_distinct_count": 11,
+          "stratum_counts": {
+            "其他": 432,
+            "功效作用": 98,
+            "医疗费用": 47,
+            "后果表述": 63,
+            "就医建议": 99,
+            "指标解读": 37,
+            "治疗方案": 466,
+            "注意事项": 173,
+            "疾病表述": 159,
+            "病因分析": 41,
+            "病情诊断": 233
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/kuake_qic/val.jsonl",
+          "count": 1387,
+          "sha256": "986060582fe77b0fed9fb6b00cc43fad3a5f268d240305b090f69e1c11a2b2cc",
+          "stratum_distinct_count": 11,
+          "stratum_counts": {
+            "其他": 323,
+            "功效作用": 74,
+            "医疗费用": 36,
+            "后果表述": 47,
+            "就医建议": 74,
+            "指标解读": 28,
+            "治疗方案": 350,
+            "注意事项": 130,
+            "疾病表述": 119,
+            "病因分析": 30,
+            "病情诊断": 176
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/kuake_qic/heldout_test.jsonl",
+          "count": 1955,
+          "sha256": "82d6ad68039cca552b3ab07fc1b56d9195a52f2a577e12febeb183313ef91dfe",
+          "stratum_distinct_count": 11,
+          "stratum_counts": {
+            "其他": 395,
+            "功效作用": 28,
+            "医疗费用": 50,
+            "后果表述": 45,
+            "就医建议": 134,
+            "指标解读": 32,
+            "治疗方案": 676,
+            "注意事项": 120,
+            "疾病表述": 158,
+            "病因分析": 29,
+            "病情诊断": 288
+          }
+        }
+      }
+    },
+    "chip_cdn": {
+      "dataset_key": "chip_cdn",
+      "task": "clinical_diagnosis_terminology_normalization",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 8000,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/CHIP-CDN.zip",
+          "bytes": 1670079,
+          "sha256": "1c33680d7c1668b2e4ebde5c5fbbaa95aa3caadd13b3969f5fae091905430553"
+        }
+      ],
+      "meta_files": [
+        "assets/external_benchmarks/splits/chip_cdn/meta/reference_1.tsv",
+        "assets/external_benchmarks/splits/chip_cdn/meta/reference_4.xlsx"
+      ],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/chip_cdn/train_batch_1.jsonl",
+          "count": 1600,
+          "sha256": "2cc5e4f8aa8520fb8e064f17d31d6d09ba0f7a191273e06ab06caa318ffd6252",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "multi_len0": 644,
+            "multi_len1": 214,
+            "multi_len2": 25,
+            "single_len0": 600,
+            "single_len1": 115,
+            "single_len2": 2
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/chip_cdn/train_batch_2.jsonl",
+          "count": 1600,
+          "sha256": "d24e1f69df23cb51cd802f9d9eb41f89090858f7356b3475e9f2efc29c00afe6",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "multi_len0": 645,
+            "multi_len1": 214,
+            "multi_len2": 25,
+            "single_len0": 600,
+            "single_len1": 115,
+            "single_len2": 1
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/chip_cdn/train_batch_3.jsonl",
+          "count": 1600,
+          "sha256": "1d0798961cf55af919c58ac5b1454bdf0282f16467cef8934e92eaccd5e5ef18",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "multi_len0": 645,
+            "multi_len1": 214,
+            "multi_len2": 25,
+            "single_len0": 601,
+            "single_len1": 114,
+            "single_len2": 1
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/chip_cdn/val.jsonl",
+          "count": 1200,
+          "sha256": "0a04ed580a7c3854543ace03f341b63ff661fbbb77b30e24f7cbf0fdcefb545a",
+          "stratum_distinct_count": 5,
+          "stratum_counts": {
+            "multi_len0": 484,
+            "multi_len1": 160,
+            "multi_len2": 19,
+            "single_len0": 451,
+            "single_len1": 86
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/chip_cdn/heldout_test.jsonl",
+          "count": 2000,
+          "sha256": "9611663f6a3b5be595bd4747dbecf38436906cbf6280aba51758d8fe853f8e03",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "multi_len0": 752,
+            "multi_len1": 264,
+            "multi_len2": 24,
+            "single_len0": 817,
+            "single_len1": 141,
+            "single_len2": 2
+          }
+        }
+      }
+    },
+    "kuake_qtr": {
+      "dataset_key": "kuake_qtr",
+      "task": "query_title_retrieval_relevance",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 27087,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/KUAKE-QTR.zip",
+          "bytes": 871499,
+          "sha256": "f778d850fce98b72a694408c479cdeb66b54d6b73fba1db2eb55c26ba6d0f2c3"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/kuake_qtr/train_batch_1.jsonl",
+          "count": 6447,
+          "sha256": "11fa370e28340b9eb05ef5189be4962a8cbe5a51b77f88904bb3d7282c3ef9b5",
+          "stratum_distinct_count": 4,
+          "stratum_counts": {
+            "0": 1035,
+            "1": 1436,
+            "2": 1470,
+            "3": 2506
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/kuake_qtr/train_batch_2.jsonl",
+          "count": 6446,
+          "sha256": "62c1476fee5c5c8355db00c729fcdc5b2b3726a55b7f91fad93a04337090c5d7",
+          "stratum_distinct_count": 4,
+          "stratum_counts": {
+            "0": 1035,
+            "1": 1435,
+            "2": 1471,
+            "3": 2505
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/kuake_qtr/train_batch_3.jsonl",
+          "count": 6446,
+          "sha256": "21dea8728441c34624a2bed2f3cf2f412e4161771ae0e6bbf5966eedde0427c5",
+          "stratum_distinct_count": 4,
+          "stratum_counts": {
+            "0": 1034,
+            "1": 1436,
+            "2": 1471,
+            "3": 2505
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/kuake_qtr/val.jsonl",
+          "count": 4835,
+          "sha256": "2eea92171bae83f1ebb9c3042fd4c847e6daf15cca28660afa763f83b2d1994d",
+          "stratum_distinct_count": 4,
+          "stratum_counts": {
+            "0": 776,
+            "1": 1077,
+            "2": 1102,
+            "3": 1880
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/kuake_qtr/heldout_test.jsonl",
+          "count": 2913,
+          "sha256": "f4ce16808f4bbc0883cf511935fd61b6e883f317971492a97b58ae248a5d5bf1",
+          "stratum_distinct_count": 4,
+          "stratum_counts": {
+            "0": 495,
+            "1": 652,
+            "2": 653,
+            "3": 1113
+          }
+        }
+      }
+    },
+    "kuake_qqr": {
+      "dataset_key": "kuake_qqr",
+      "task": "query_query_semantic_equivalence",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 16600,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/KUAKE-QQR.zip",
+          "bytes": 243658,
+          "sha256": "07f870f44ec824ab16757bf563017b9c53f3e967815e2a201caeb4226c86aa03"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/kuake_qqr/train_batch_1.jsonl",
+          "count": 4000,
+          "sha256": "922b7ba94851b385e1d968e6189b31dfa5a4c9f3ada2a93d8757d683b764fbb1",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "0": 2385,
+            "1": 694,
+            "2": 921
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/kuake_qqr/train_batch_2.jsonl",
+          "count": 4000,
+          "sha256": "4021f08aff7619276397c1348ce33b8a93ad7106d239f866fb24a2de412967c4",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "0": 2386,
+            "1": 694,
+            "2": 920
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/kuake_qqr/train_batch_3.jsonl",
+          "count": 4000,
+          "sha256": "c6d209e30b7e1a6cd483572460e275d489c0641bad98a7a3b98999f776ce1e8d",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "0": 2386,
+            "1": 694,
+            "2": 920
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/kuake_qqr/val.jsonl",
+          "count": 3000,
+          "sha256": "d785d94c4693c4a6abc2d1df4cf9823167e672dd6acb1207e1e0dc13fbd03cf4",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "0": 1789,
+            "1": 521,
+            "2": 690
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/kuake_qqr/heldout_test.jsonl",
+          "count": 1600,
+          "sha256": "58d96bf53a4950060dba09f36a2d6ce63f994bfe1a64a825c8f54fd97a89a658",
+          "stratum_distinct_count": 4,
+          "stratum_counts": {
+            "0": 1006,
+            "1": 260,
+            "2": 333,
+            "NA": 1
+          }
+        }
+      }
+    },
+    "cmeie_v2": {
+      "dataset_key": "cmeie_v2",
+      "task": "medical_relation_spo_extraction",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 17924,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/CMeIE-V2.zip",
+          "bytes": 4673139,
+          "sha256": "1b71892ea8dfb11169442aaef024551fd66502cca1f0c52cc4b1af65fa4bc048"
+        }
+      ],
+      "meta_files": [
+        "assets/external_benchmarks/splits/cmeie_v2/meta/53_schemas.json"
+      ],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/cmeie_v2/train_batch_1.jsonl",
+          "count": 3824,
+          "sha256": "57537370a5b0308711b3d2f00ef837ee39e6d9b50ce51bcef31bf7f2462cb04b",
+          "stratum_distinct_count": 45
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/cmeie_v2/train_batch_2.jsonl",
+          "count": 3824,
+          "sha256": "ef31cdbef32f83a29f61cda12fa17a1c30fbcc4f66a2b855c9638999b7f31541",
+          "stratum_distinct_count": 44
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/cmeie_v2/train_batch_3.jsonl",
+          "count": 3823,
+          "sha256": "6563e80bcdfd9e78b6f2a96e6f68d821992b94953a00e91d2bda1c46f24366b3",
+          "stratum_distinct_count": 44
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/cmeie_v2/val.jsonl",
+          "count": 2868,
+          "sha256": "c8adf765dfc6b2cc6ea32a0731e277dd76ceca6d7256d064356b2bf135a819dc",
+          "stratum_distinct_count": 44
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/cmeie_v2/heldout_test.jsonl",
+          "count": 3585,
+          "sha256": "2116c0b2a95685a821743f0842f1d497d11a41bc2526865f33f6a8db5eebaafe",
+          "stratum_distinct_count": 44
+        }
+      }
+    },
+    "cmeee_v2": {
+      "dataset_key": "cmeee_v2",
+      "task": "medical_named_entity_recognition",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 20000,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/CMeEE-V2.zip",
+          "bytes": 3615759,
+          "sha256": "bbd6beb390ddd2ac79f3ca7ec15aa5ba8564ed90bff1da269c71d38ec67c600b"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/cmeee_v2/train_batch_1.jsonl",
+          "count": 4000,
+          "sha256": "79b52ee903fced6e52f144bee011d35940477dbc743fdae23c08f80bb92d9363",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "bod": 633,
+            "dep": 25,
+            "dis": 1354,
+            "dru": 258,
+            "empty": 18,
+            "equ": 58,
+            "ite": 152,
+            "mic": 123,
+            "pro": 719,
+            "sym": 660
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/cmeee_v2/train_batch_2.jsonl",
+          "count": 4000,
+          "sha256": "5f2741c4b670a5ac018c38d12b3030130b542689fd93672a97c8a8dd657333c2",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "bod": 633,
+            "dep": 25,
+            "dis": 1354,
+            "dru": 258,
+            "empty": 18,
+            "equ": 57,
+            "ite": 153,
+            "mic": 122,
+            "pro": 719,
+            "sym": 661
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/cmeee_v2/train_batch_3.jsonl",
+          "count": 4000,
+          "sha256": "c5795928f07481493f906b0f4b7d0067fe593164fc3908611e1f7abca6b41665",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "bod": 633,
+            "dep": 25,
+            "dis": 1354,
+            "dru": 257,
+            "empty": 18,
+            "equ": 57,
+            "ite": 153,
+            "mic": 122,
+            "pro": 720,
+            "sym": 661
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/cmeee_v2/val.jsonl",
+          "count": 3000,
+          "sha256": "3a220f5f9a2a1946ff17b96e9480a8722603452cb06c4f4ad3996793bbfdf534",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "bod": 475,
+            "dep": 18,
+            "dis": 1015,
+            "dru": 194,
+            "empty": 14,
+            "equ": 42,
+            "ite": 115,
+            "mic": 92,
+            "pro": 540,
+            "sym": 495
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/cmeee_v2/heldout_test.jsonl",
+          "count": 5000,
+          "sha256": "0d7590e7e812d3a2052609c634997df6a58b8df3ceb04c9589bfb1f0afc7a595",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "bod": 786,
+            "dep": 19,
+            "dis": 1747,
+            "dru": 381,
+            "empty": 18,
+            "equ": 58,
+            "ite": 141,
+            "mic": 103,
+            "pro": 993,
+            "sym": 754
+          }
+        }
+      }
+    },
+    "text2dt": {
+      "dataset_key": "text2dt",
+      "task": "clinical_guideline_decision_tree_extraction",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 400,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/Text2DT.zip",
+          "bytes": 75995,
+          "sha256": "798550bb71f378d8f7736522d690238a80b22922b3be787c1cfc3dc6e8b27a33"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/text2dt/train_batch_1.jsonl",
+          "count": 80,
+          "sha256": "372f91cc1115eaee820262ff5282deb6535baf5a4557e304a9820c7f753284ef",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "nodes_3": 25,
+            "nodes_5": 45,
+            "nodes_6": 10
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/text2dt/train_batch_2.jsonl",
+          "count": 80,
+          "sha256": "48060435488f7dca4f57aa164d03c97b714ce978760204ae2fccefd7d9103972",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "nodes_3": 25,
+            "nodes_5": 44,
+            "nodes_6": 11
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/text2dt/train_batch_3.jsonl",
+          "count": 80,
+          "sha256": "72742a456d7601895a4ca4849b132744885b8fa2bd750c9caf58c4bdd742d3b5",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "nodes_3": 25,
+            "nodes_5": 44,
+            "nodes_6": 11
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/text2dt/val.jsonl",
+          "count": 60,
+          "sha256": "6feb5b6e83325c3cb43ad101661a3671bbcbcfb1b29d048d34865b4f8aa394bf",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "nodes_3": 18,
+            "nodes_5": 34,
+            "nodes_6": 8
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/text2dt/heldout_test.jsonl",
+          "count": 100,
+          "sha256": "1b66ce80b0d8dc5eb2d61d846a4c1aeed5c07c0e98b7dedbb3912399d4cf9b8d",
+          "stratum_distinct_count": 3,
+          "stratum_counts": {
+            "nodes_3": 29,
+            "nodes_5": 56,
+            "nodes_6": 15
+          }
+        }
+      }
+    },
+    "imcs_v2_dac": {
+      "dataset_key": "imcs_v2_dac",
+      "task": "dialogue_act_and_symptom_intent",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_by_diagnosis",
+      "unique_keys": [
+        "_vault_id",
+        "dialogue_id"
+      ],
+      "total_records": 3305,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/IMCS-V2-DAC.zip",
+          "bytes": 6369580,
+          "sha256": "d9c048e664b035c794c30e0ee4ded5e7d5f6c4e119ed3fceb106ea17e1ca6d19"
+        }
+      ],
+      "meta_files": [
+        "assets/external_benchmarks/splits/imcs_v2_dac/meta/mappings.json"
+      ],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/imcs_v2_dac/train_batch_1.jsonl",
+          "count": 659,
+          "sha256": "dbeece2ac1bd47a295885f3d02dabf64374984fd6895beb6ab5686d91f8e5f4a",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "上呼吸道感染": 81,
+            "小儿便秘": 37,
+            "小儿发热": 86,
+            "小儿咳嗽": 57,
+            "小儿感冒": 75,
+            "小儿支气管炎": 88,
+            "小儿支气管肺炎": 31,
+            "小儿消化不良": 76,
+            "小儿腹泻": 82,
+            "新生儿黄疸": 46
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/imcs_v2_dac/train_batch_2.jsonl",
+          "count": 659,
+          "sha256": "57cb6cce7ead3094c7385eace16ffa0aca3e943c8dc5c7b14d42edeb4c489fa1",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "上呼吸道感染": 80,
+            "小儿便秘": 36,
+            "小儿发热": 87,
+            "小儿咳嗽": 57,
+            "小儿感冒": 75,
+            "小儿支气管炎": 88,
+            "小儿支气管肺炎": 31,
+            "小儿消化不良": 76,
+            "小儿腹泻": 83,
+            "新生儿黄疸": 46
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/imcs_v2_dac/train_batch_3.jsonl",
+          "count": 659,
+          "sha256": "0fb7cf377907106f6a40934164a6986ae8cc02f1b8e57654e32030b8e8368dd0",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "上呼吸道感染": 80,
+            "小儿便秘": 36,
+            "小儿发热": 87,
+            "小儿咳嗽": 57,
+            "小儿感冒": 75,
+            "小儿支气管炎": 87,
+            "小儿支气管肺炎": 31,
+            "小儿消化不良": 77,
+            "小儿腹泻": 83,
+            "新生儿黄疸": 46
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/imcs_v2_dac/val.jsonl",
+          "count": 495,
+          "sha256": "279529b2c1e2be9306e803013f70514a8052ce29c717500741f07164bfd68dce",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "上呼吸道感染": 61,
+            "小儿便秘": 28,
+            "小儿发热": 65,
+            "小儿咳嗽": 43,
+            "小儿感冒": 56,
+            "小儿支气管炎": 65,
+            "小儿支气管肺炎": 24,
+            "小儿消化不良": 57,
+            "小儿腹泻": 62,
+            "新生儿黄疸": 34
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/imcs_v2_dac/heldout_test.jsonl",
+          "count": 833,
+          "sha256": "a0db51b1240ef7db1b1ab6b1739415c4ea7752fd68a823bdca3985088197b227",
+          "stratum_distinct_count": 10,
+          "stratum_counts": {
+            "上呼吸道感染": 87,
+            "小儿便秘": 39,
+            "小儿发热": 108,
+            "小儿咳嗽": 80,
+            "小儿感冒": 96,
+            "小儿支气管炎": 106,
+            "小儿支气管肺炎": 42,
+            "小儿消化不良": 94,
+            "小儿腹泻": 117,
+            "新生儿黄疸": 64
+          }
+        }
+      }
+    },
+    "cn_diabetes_qc": {
+      "dataset_key": "cn_diabetes_qc",
+      "task": "diabetes_question_intent_classification",
+      "split_strategy": "official_dev_locked_as_heldout_test__official_train_stratified_by_label",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 7000,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/CN-Diabetes-QC.zip",
+          "bytes": 98388,
+          "sha256": "d0402e2970b13ff66f923e5506d290390a4da8f0216c314bf63be2cdfd403c91"
+        }
+      ],
+      "meta_files": [
+        "assets/external_benchmarks/splits/cn_diabetes_qc/meta/CN-Diabetes-QC_class.txt"
+      ],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/cn_diabetes_qc/train_batch_1.jsonl",
+          "count": 1600,
+          "sha256": "c2cb2b2a9de6a2065dd20c11250f750517ebafabd82727c0a390fd15aa216628",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "0": 141,
+            "1": 400,
+            "2": 327,
+            "3": 454,
+            "4": 160,
+            "5": 118
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/cn_diabetes_qc/train_batch_2.jsonl",
+          "count": 1600,
+          "sha256": "33993112d769427d431eae8009fc13e6c0a43aeeb8ea976388dfa844cceece85",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "0": 141,
+            "1": 400,
+            "2": 327,
+            "3": 453,
+            "4": 160,
+            "5": 119
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/cn_diabetes_qc/train_batch_3.jsonl",
+          "count": 1600,
+          "sha256": "03e1e32a7f29f0e3fcca0ea7abbb60d945e62acade2aa9a170e2d8dc4f5d467f",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "0": 140,
+            "1": 401,
+            "2": 327,
+            "3": 454,
+            "4": 159,
+            "5": 119
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/cn_diabetes_qc/val.jsonl",
+          "count": 1200,
+          "sha256": "057fa7b78dbc3ecfe14ca6c77b9590c5e56bc2e59c30ebf37325741a20919963",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "0": 105,
+            "1": 300,
+            "2": 245,
+            "3": 341,
+            "4": 120,
+            "5": 89
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/cn_diabetes_qc/heldout_test.jsonl",
+          "count": 1000,
+          "sha256": "542c710dc46eddc47c12b4cb390345466f2a65f329091a2bca27b2cb46176e67",
+          "stratum_distinct_count": 6,
+          "stratum_counts": {
+            "0": 103,
+            "1": 260,
+            "2": 212,
+            "3": 251,
+            "4": 118,
+            "5": 56
+          }
+        }
+      }
+    },
+    "cmdd_lab_ocr": {
+      "dataset_key": "cmdd_lab_ocr",
+      "task": "real_medical_lab_sheet_ocr_table_structure",
+      "split_strategy": "official_52_val_test_doc_stems_locked_as_heldout__186_train_doc_stems_stratified_val20_b123",
+      "unique_keys": [
+        "_vault_id",
+        "doc_stem"
+      ],
+      "total_records": 238,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/cmdd.zip",
+          "bytes": 536858370,
+          "sha256": "1114d1e73865f5597af1f9816bea23f389aa32b997016fa3df89c2e9b92eb96a"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/cmdd_lab_ocr/train_batch_1.jsonl",
+          "count": 50,
+          "sha256": "e39fd1f1c8c9602dd5451e0952b33ac1b81108de1cd22cc6aa8c9bb8f03ff15a",
+          "stratum_distinct_count": 2,
+          "stratum_counts": {
+            "image|illu": 25,
+            "image|scan": 25
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/cmdd_lab_ocr/train_batch_2.jsonl",
+          "count": 49,
+          "sha256": "cfc02f86e8bb706700a8c464640f98c3ffe617b741be97ead58cebe18a6a22ec",
+          "stratum_distinct_count": 2,
+          "stratum_counts": {
+            "image|illu": 25,
+            "image|scan": 24
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/cmdd_lab_ocr/train_batch_3.jsonl",
+          "count": 49,
+          "sha256": "921dfd121f3a0bdb45ce529cc067de9a3ccf427336f5ed7caa076217be589c07",
+          "stratum_distinct_count": 2,
+          "stratum_counts": {
+            "image|illu": 25,
+            "image|scan": 24
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/cmdd_lab_ocr/val.jsonl",
+          "count": 38,
+          "sha256": "2e50fa7c96ca87326b9173aaef9222a8a84a77bd6fd489b8dc02bad6d460d02e",
+          "stratum_distinct_count": 2,
+          "stratum_counts": {
+            "image|illu": 19,
+            "image|scan": 19
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/cmdd_lab_ocr/heldout_test.jsonl",
+          "count": 52,
+          "sha256": "c709948603b17307ffb64820ef06f7d44a9bae3504afaeaa794b9392b9c1fae4",
+          "stratum_distinct_count": 2,
+          "stratum_counts": {
+            "image|illu": 25,
+            "image|scan": 27
+          }
+        }
+      },
+      "images_dir": "assets/external_benchmarks/splits/cmdd_lab_ocr/images",
+      "image_count": 238
+    },
+    "chronic_patients_20k": {
+      "dataset_key": "chronic_patients_20k",
+      "task": "chronic_disease_physiological_table_and_anomaly_audit",
+      "split_strategy": "stratified_5way_20pct_each_by_disease_and_bp_risk_stratum",
+      "unique_keys": [
+        "_vault_id",
+        "patient_id"
+      ],
+      "total_records": 20000,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/chronic_patients.csv",
+          "bytes": 2117671,
+          "sha256": "8e820ab6933131b7a67c3d2c6f43b8af77292d8d9da2eecfe4ceeaa38c5ba378"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/chronic_patients_20k/train_batch_1.jsonl",
+          "count": 4000,
+          "sha256": "997ea53a2194d995d50f4e11f0c79f60e0d492e3c28069faa91ee213e73b7d05",
+          "stratum_distinct_count": 40
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/chronic_patients_20k/train_batch_2.jsonl",
+          "count": 4000,
+          "sha256": "0ba07c251184528433bcb957df765e55bda0fb12b6c4a43e8197e6e90f2ecc7b",
+          "stratum_distinct_count": 40
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/chronic_patients_20k/train_batch_3.jsonl",
+          "count": 4000,
+          "sha256": "103fd56649893215493d623e94d6fb07c520fa4d604004ffc55c3f3f794d801a",
+          "stratum_distinct_count": 40
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/chronic_patients_20k/val.jsonl",
+          "count": 4000,
+          "sha256": "1852f30d34df3df82f7dc6710875e104d0db043d2999be5cf0863609d5dc8077",
+          "stratum_distinct_count": 40
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/chronic_patients_20k/heldout_test.jsonl",
+          "count": 4000,
+          "sha256": "09a1e7538148d78ffe6fb54b8696622d84cd2a9ed64a5639f32fac70423defe7",
+          "stratum_distinct_count": 40
+        }
+      }
+    },
+    "cardio_bp_70k": {
+      "dataset_key": "cardio_bp_70k",
+      "task": "cardiovascular_bp_lipid_glucose_anomaly_and_crisis_audit",
+      "split_strategy": "stratified_5way_20pct_each_by_cardio_target_and_bp_risk_stratum",
+      "unique_keys": [
+        "_vault_id"
+      ],
+      "total_records": 70000,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/cardio_70k.xlsx",
+          "bytes": 4348163,
+          "sha256": "b3b1040e1ba0dbff5d5f7c29344d5ff4849a1465290b5d808628d5da3443dc37"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/cardio_bp_70k/train_batch_1.jsonl",
+          "count": 14000,
+          "sha256": "84b7f82cb0db897a904443d126a0c6b2391743a061affbe7d7603f456192726f",
+          "stratum_distinct_count": 8,
+          "stratum_counts": {
+            "0|crisis": 35,
+            "0|elevated": 1001,
+            "0|invalid_order": 63,
+            "0|normal": 5905,
+            "1|crisis": 218,
+            "1|elevated": 3456,
+            "1|invalid_order": 201,
+            "1|normal": 3121
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/cardio_bp_70k/train_batch_2.jsonl",
+          "count": 14000,
+          "sha256": "ffc2aa27c288663ecab941f2fb567742ea18e89ee85fd5728edb45d2c8958c84",
+          "stratum_distinct_count": 8,
+          "stratum_counts": {
+            "0|crisis": 34,
+            "0|elevated": 1001,
+            "0|invalid_order": 64,
+            "0|normal": 5905,
+            "1|crisis": 219,
+            "1|elevated": 3455,
+            "1|invalid_order": 201,
+            "1|normal": 3121
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/cardio_bp_70k/train_batch_3.jsonl",
+          "count": 14000,
+          "sha256": "273bab2764aac594fc5cea0c11155edb945ecd8e2550031bd6008fd57ddfa1eb",
+          "stratum_distinct_count": 8,
+          "stratum_counts": {
+            "0|crisis": 34,
+            "0|elevated": 1001,
+            "0|invalid_order": 64,
+            "0|normal": 5905,
+            "1|crisis": 219,
+            "1|elevated": 3455,
+            "1|invalid_order": 201,
+            "1|normal": 3121
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/cardio_bp_70k/val.jsonl",
+          "count": 14000,
+          "sha256": "326f4624bfeb7bca40f6a76d7227cf2420f70d0417567b4f9b7183a439e02e58",
+          "stratum_distinct_count": 8,
+          "stratum_counts": {
+            "0|crisis": 34,
+            "0|elevated": 1001,
+            "0|invalid_order": 64,
+            "0|normal": 5905,
+            "1|crisis": 219,
+            "1|elevated": 3456,
+            "1|invalid_order": 200,
+            "1|normal": 3121
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/cardio_bp_70k/heldout_test.jsonl",
+          "count": 14000,
+          "sha256": "a9613fa8552c837e202ae681734f605fa1afe17a0b813900cca45366c32c6f37",
+          "stratum_distinct_count": 8,
+          "stratum_counts": {
+            "0|crisis": 35,
+            "0|elevated": 1001,
+            "0|invalid_order": 64,
+            "0|normal": 5905,
+            "1|crisis": 219,
+            "1|elevated": 3456,
+            "1|invalid_order": 200,
+            "1|normal": 3120
+          }
+        }
+      }
+    },
+    "ccks2021_insurance_pdf": {
+      "dataset_key": "ccks2021_insurance_pdf",
+      "task": "real_insurance_pdf_low_resource_hierarchy_and_clause_ie",
+      "split_strategy": "official_47_val_pdfs_locked_as_heldout__54_train_pdfs_stratified_by_insurer_val20_b123",
+      "unique_keys": [
+        "_vault_id",
+        "doc_id"
+      ],
+      "total_records": 101,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/ccks2021_insurance_train.zip",
+          "bytes": 30594979,
+          "sha256": "dc221c0fe2e48f08d133628c7bc51ff635364b20fc26038e77ffdad2bcf497df"
+        },
+        {
+          "path": "assets/external_benchmarks/raw/ccks2021_insurance_val.zip",
+          "bytes": 55840699,
+          "sha256": "af1ed586482cf817bc447a8ee565ee632cecf211ad085957a08448ee1f211210"
+        }
+      ],
+      "meta_files": [],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/ccks2021_insurance_pdf/train_batch_1.jsonl",
+          "count": 15,
+          "sha256": "d804d735801281ffc061b09e843abfe298320a6d15fb6993ed3a7dda5c9c1ebe",
+          "stratum_distinct_count": 5,
+          "stratum_counts": {
+            "中华联合人寿保险股份有限公司": 3,
+            "中国人寿保险股份有限公司": 2,
+            "中国人民人寿保险股份有限公司": 3,
+            "中国太平洋人寿保险股份有限公司": 3,
+            "泰康人寿保险有限责任公司": 4
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/ccks2021_insurance_pdf/train_batch_2.jsonl",
+          "count": 14,
+          "sha256": "5ad08e827b48cb62fd24d6567f4852e8080e8bf54bc6945560a8d30ee59f07b7",
+          "stratum_distinct_count": 5,
+          "stratum_counts": {
+            "中华联合人寿保险股份有限公司": 3,
+            "中国人寿保险股份有限公司": 1,
+            "中国人民人寿保险股份有限公司": 3,
+            "中国太平洋人寿保险股份有限公司": 3,
+            "泰康人寿保险有限责任公司": 4
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/ccks2021_insurance_pdf/train_batch_3.jsonl",
+          "count": 14,
+          "sha256": "34692904aebc9d09e193dad1e49fda733e446db0d2e3ae6672c51fd3eb349ff3",
+          "stratum_distinct_count": 5,
+          "stratum_counts": {
+            "中华联合人寿保险股份有限公司": 2,
+            "中国人寿保险股份有限公司": 2,
+            "中国人民人寿保险股份有限公司": 3,
+            "中国太平洋人寿保险股份有限公司": 4,
+            "泰康人寿保险有限责任公司": 3
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/ccks2021_insurance_pdf/val.jsonl",
+          "count": 11,
+          "sha256": "89b4f0397625b53d4e28b7eb9a007e2228db1902d74a2dd0c6ad75878303e001",
+          "stratum_distinct_count": 5,
+          "stratum_counts": {
+            "中华联合人寿保险股份有限公司": 2,
+            "中国人寿保险股份有限公司": 1,
+            "中国人民人寿保险股份有限公司": 3,
+            "中国太平洋人寿保险股份有限公司": 3,
+            "泰康人寿保险有限责任公司": 2
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/ccks2021_insurance_pdf/heldout_test.jsonl",
+          "count": 47,
+          "sha256": "a4027315c2a7ed1fb48e73d87f2d8a6e93ede52a6e40957bd10cb4362e68988f",
+          "stratum_distinct_count": 5,
+          "stratum_counts": {
+            "中华联合人寿保险股份有限公司": 10,
+            "中国人寿保险股份有限公司": 9,
+            "中国人民人寿保险股份有限公司": 8,
+            "中国太平洋人寿保险有限公司": 10,
+            "泰康人寿保险有限责任公司": 10
+          }
+        }
+      },
+      "docs_dir": "assets/external_benchmarks/splits/ccks2021_insurance_pdf/docs",
+      "pdf_count": 101,
+      "skipped_legacy_xls_count": 2
+    },
+    "tianchi_mfg_quality": {
+      "dataset_key": "tianchi_mfg_quality",
+      "task": "tft_lcd_multi_station_manufacturing_quality_and_anomaly",
+      "split_strategy": "official_299_test_a_lots_locked_as_heldout__765_train_lots_stratified_by_tool_and_y_val20_b123",
+      "unique_keys": [
+        "_vault_id",
+        "lot_id"
+      ],
+      "total_records": 1064,
+      "raw_files": [
+        {
+          "path": "assets/external_benchmarks/raw/tianchi_mfg_140667_train.xlsx",
+          "bytes": 24847032,
+          "sha256": "4db8b211a7d2c93eedaa2251d54e2d7055276fb2021b3c3a743b5b0f6686c613"
+        },
+        {
+          "path": "assets/external_benchmarks/raw/tianchi_mfg_140667_test_a.xlsx",
+          "bytes": 8912293,
+          "sha256": "f9d98dc51361b8be6ad1699a8adb85c1ef412113db708082da33bee8b8269fcf"
+        },
+        {
+          "path": "assets/external_benchmarks/raw/tianchi_mfg_140667_test_a_labels.csv",
+          "bytes": 5965,
+          "sha256": "bf1985c8598631af76baf07b15707366cdbaf6588e2d0f5145ac88f572d51235"
+        }
+      ],
+      "meta_files": [
+        "assets/external_benchmarks/splits/tianchi_mfg_quality/meta/sensor_schema.json"
+      ],
+      "splits": {
+        "train_batch_1": {
+          "path": "assets/external_benchmarks/splits/tianchi_mfg_quality/train_batch_1.jsonl",
+          "count": 204,
+          "sha256": "ba203e191a93f61c330482b422af9f94588de468df31bb31a3bdf49e1b09c1d5",
+          "stratum_distinct_count": 13,
+          "stratum_counts": {
+            "J|2.5": 5,
+            "J|3.0": 30,
+            "J|3.5": 3,
+            "L|2.5": 17,
+            "L|3.0": 29,
+            "M|2.5": 17,
+            "M|3.0": 16,
+            "M|3.5": 1,
+            "N|2.5": 29,
+            "N|3.0": 39,
+            "O|2.5": 4,
+            "O|3.0": 13,
+            "O|3.5": 1
+          }
+        },
+        "train_batch_2": {
+          "path": "assets/external_benchmarks/splits/tianchi_mfg_quality/train_batch_2.jsonl",
+          "count": 204,
+          "sha256": "2151259dec9c819840f1282374541e19600ae62484b406512da6e576e3426daa",
+          "stratum_distinct_count": 13,
+          "stratum_counts": {
+            "J|2.5": 5,
+            "J|3.0": 30,
+            "J|3.5": 3,
+            "L|2.5": 17,
+            "L|3.0": 30,
+            "L|3.5": 1,
+            "M|2.5": 17,
+            "M|3.0": 16,
+            "N|2.5": 29,
+            "N|3.0": 38,
+            "N|3.5": 1,
+            "O|2.5": 4,
+            "O|3.0": 13
+          }
+        },
+        "train_batch_3": {
+          "path": "assets/external_benchmarks/splits/tianchi_mfg_quality/train_batch_3.jsonl",
+          "count": 204,
+          "sha256": "00767a789293a463f9381093df58cdcccfde0e55ca7afd8193d1203f7986f181",
+          "stratum_distinct_count": 13,
+          "stratum_counts": {
+            "J|2.5": 5,
+            "J|3.0": 30,
+            "J|3.5": 3,
+            "L|2.5": 17,
+            "L|3.0": 30,
+            "M|2.5": 16,
+            "M|3.0": 17,
+            "M|3.5": 1,
+            "N|2.5": 29,
+            "N|3.0": 39,
+            "O|1.5": 1,
+            "O|2.5": 3,
+            "O|3.0": 13
+          }
+        },
+        "val": {
+          "path": "assets/external_benchmarks/splits/tianchi_mfg_quality/val.jsonl",
+          "count": 153,
+          "sha256": "f53a3c0776345f9c19ee7874d939c52b9ac0e8b549697e81163e6b5d1bfc5245",
+          "stratum_distinct_count": 13,
+          "stratum_counts": {
+            "J|2.5": 4,
+            "J|3.0": 22,
+            "J|3.5": 2,
+            "L|2.5": 13,
+            "L|3.0": 22,
+            "M|2.5": 13,
+            "M|3.0": 12,
+            "M|3.5": 1,
+            "N|2.5": 22,
+            "N|3.0": 29,
+            "N|3.5": 1,
+            "O|2.5": 3,
+            "O|3.0": 9
+          }
+        },
+        "heldout_test": {
+          "path": "assets/external_benchmarks/splits/tianchi_mfg_quality/heldout_test.jsonl",
+          "count": 299,
+          "sha256": "d97c5479ef6c0101938e8f119a0dc63cc4bc9790ae7ba3328986e0992b69245c",
+          "stratum_distinct_count": 16,
+          "stratum_counts": {
+            "J|2.5": 9,
+            "J|3.0": 13,
+            "K|2.5": 4,
+            "K|3.0": 2,
+            "L|2.0": 2,
+            "L|2.5": 24,
+            "L|3.0": 16,
+            "L|3.5": 3,
+            "M|2.5": 19,
+            "M|3.0": 21,
+            "M|3.5": 1,
+            "N|2.5": 61,
+            "N|3.0": 24,
+            "O|2.5": 37,
+            "O|3.0": 59,
+            "O|3.5": 4
+          }
+        }
+      },
+      "sensor_dim": 5899,
+      "dropped_error_cols": 39
+    }
+  }
+}

@@ -166,8 +166,8 @@ def main() -> int:
         "honesty_tiering": {
             "medical": "生产级全链路实证（5份真实权威指南136页 + Neo4j/MCP/OS-MemRAG/FGA/A2A/驾驶舱）",
             "gov_affairs": "第二行业真实语料 Mini-E2E（潮州采购公告真实PDF，evaluation/gov_mini_e2e_report.json）+ DomainPack StateGraph 动态迁移（evaluation/migration_smoke_report.json）",
-            "finance_compliance": "配置级零代码迁移适配验证（未接入银行内部真实信贷数据）",
-            "manufacturing_sop": "配置级零代码迁移适配验证（未接入工厂内部真实设备ECN数据）",
+            "finance_compliance": "第三行业真实语料 Mini-E2E（CCKS2021 5家险企真实合同PDF，evaluation/track5_finance_insurance_report.json；零代码资产激活+跨页溯源+A2A双签，未接入银行私有信贷生产系统）",
+            "manufacturing_sop": "第四行业真实语料 Mini-E2E（天池智能制造 TFT-LCD 5,954 维产线质量预测 XLSX ID 140667，evaluation/track6_manufacturing_sop_report.json；零代码资产激活+ECN双时序仲裁+LOTO双签，未接入工厂私有MES/PLC实时控制总线）",
         },
         "tested_at": datetime.datetime.now().isoformat(timespec="seconds"),
         "results": results,

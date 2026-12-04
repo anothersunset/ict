@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "task_key": "tianchi_mfg_quality",
+  "total_train_pool": 612,
+  "gold_labels_used": 18,
+  "label_ratio_pct": 2.94,
+  "dropped_error_formula_cols": 39,
+  "clean_sensor_cols": 5899,
+  "kept_low_missing_cols": 4969,
+  "feature_dims": 44,
+  "loocv_alpha_b2": 85.0,
+  "loocv_alpha_b3": 18.0,
+  "low_yield_threshold": 2.6438,
+  "active_labeled_lot_ids": [
+    "NH1494",
+    "NH1852",
+    "NH1624",
+    "NH1482",
+    "NH1922",
+    "NH1311",
+    "NH1249",
+    "NH1178",
+    "NH1811",
+    "NH1383",
+    "NH1566",
+    "NH1362",
+    "NH1733",
+    "NH0995",
+    "NH1185",
+    "NH1475",
+    "NH1818",
+    "NH1053"
+  ],
+  "top_station_weights": [
+    {
+      "feature": "311_pc1",
+      "weight": -0.0355
+    },
+    {
+      "feature": "220_mean",
+      "weight": 0.02626
+    },
+    {
+      "feature": "344_pc1",
+      "weight": 0.02392
+    },
+    {
+      "feature": "360_pc1",
+      "weight": -0.02194
+    },
+    {
+      "feature": "400_pc1",
+      "weight": -0.01942
+    },
+    {
+      "feature": "220_pc1",
+      "weight": -0.01537
+    },
+    {
+      "feature": "310_pc1",
+      "weight": -0.01484
+    },
+    {
+      "feature": "360_mean",
+      "weight": -0.01293
+    }
+  ]
+}

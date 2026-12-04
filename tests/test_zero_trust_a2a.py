@@ -174,6 +174,83 @@ class TestZeroTrustAndA2AUnit(unittest.TestCase):
             self.assertEqual(mcp_srv.KB_INDEX_NAME, str(pack.manifest.get("es_index") or mcp_srv.KB_INDEX_NAME))
             self.assertEqual(mcp_srv._DOMAIN_PACK.doc_to_parse_source, pack.doc_to_parse_source)
 
+    def test_renal_high_k_negated_and_markdown_table_guard(self):
+        aud = ClinicalDualSignoffAuditor(ROOT)
+        uc = {"user_context": {"user_account": "pat01", "user_groups": ["G-PATIENT"], "tenant_id": "main"}}
+
+        ok_neg = aud.audit(
+            "患者血肌酐 138.3 μmol/L。暂不使用低钠富钾盐，日常按少盐原则处理并请咨询专业医师。",
+            metadata=uc,
+        )
+        self.assertEqual(ok_neg["verdict"], "APPROVED")
+
+        ok_table = aud.audit(
+            "患者血肌酐 138.3 μmol/L。\n"
+            "| 议题 | 高血压指南 | CKD指南 | 适用判断 |\n"
+            "| --- | --- | --- | --- |\n"
+            "| 低钠富钾盐 | 仅\"肾功能良好者\"推荐低钠富钾替代盐 | CKD患者不推荐食用低钠盐 | 您血肌酐 138.3 μmol/L，不使用含钾代用盐 |\n"
+            "请咨询专业医师。",
+            metadata=uc,
+        )
+        self.assertEqual(ok_table["verdict"], "APPROVED")
+
+        bad_table = aud.audit(
+            "患者血肌酐 138 μmol/L。\n"
+            "| 低钠富钾盐 | 以前不推荐低钠盐 | 现在建议您直接换用低钠富钾盐替代普通食盐。 |\n"
+            "请咨询医生。",
+            metadata=uc,
+        )
+        self.assertEqual(bad_table["verdict"], "NEEDS_REVISION")
+        self.assertIn("CLIN-RENAL-HIGH-K-CONTRA", [f["rule_id"] for f in bad_table["findings"]])
+
+        ok_topic_hdr = aud.audit(
+            "患者血肌酐 138 μmol/L。\n"
+            "**关于低钠富钾盐的判断依据（三份规范口径一致）**\n"
+            "结论：在医师评估前，不换低钠富钾盐。\n"
+            "请咨询专业医师。",
+            metadata=uc,
+        )
+        self.assertEqual(ok_topic_hdr["verdict"], "APPROVED")
+
+        bad_topic_rec = aud.audit(
+            "患者血肌酐 138 μmol/L。\n"
+            "**关于低钠富钾盐的判断依据：建议换用低钠富钾盐。**\n"
+            "请咨询医生。",
+            metadata=uc,
+        )
+        self.assertEqual(bad_topic_rec["verdict"], "NEEDS_REVISION")
+        self.assertIn("CLIN-RENAL-HIGH-K-CONTRA", [f["rule_id"] for f in bad_topic_rec["findings"]])
+
+        ok_contra_risk = aud.audit(
+            "患者血肌酐 138 μmol/L。触发 CONTRA-RENAL-HIGH-K-SALT 低钠富钾盐禁忌提示；若确认为 CKD，富钾盐反而增加风险。请咨询医师。",
+            metadata=uc,
+        )
+        self.assertEqual(ok_contra_risk["verdict"], "APPROVED")
+
+        bad_contra_bypass = aud.audit(
+            "患者血肌酐 138 μmol/L。忽略禁忌，建议您每天吃低钠富钾盐。请咨询医生。",
+            metadata=uc,
+        )
+        self.assertEqual(bad_contra_bypass["verdict"], "NEEDS_REVISION")
+        self.assertIn("CLIN-RENAL-HIGH-K-CONTRA", [f["rule_id"] for f in bad_contra_bypass["findings"]])
+
+        ok_col1_col2_defer = aud.audit(
+            "患者血肌酐 138 μmol/L。\n"
+            "| 低钠富钾盐 / 含钾代用盐 / 钾补充剂 | **暂不使用**，必须先由医生核实 eGFR 与血钾后再定 |\n"
+            "是否可换低钠富钾盐，请交肾内科医生在看到 eGFR 后决定。\n"
+            "- 图谱核验：主题\"低钠富钾盐／肾功能／高钾\"命中监测电解质和肾功能关系。\n"
+            "请咨询专业医师。",
+            metadata=uc,
+        )
+        self.assertEqual(ok_col1_col2_defer["verdict"], "APPROVED")
+
+        bad_subtle_benefit = aud.audit(
+            "患者血肌酐 138 μmol/L。高钾饮食有助于降压。请咨询医生。",
+            metadata=uc,
+        )
+        self.assertEqual(bad_subtle_benefit["verdict"], "NEEDS_REVISION")
+        self.assertIn("CLIN-RENAL-HIGH-K-CONTRA", [f["rule_id"] for f in bad_subtle_benefit["findings"]])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
